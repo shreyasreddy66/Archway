@@ -3,6 +3,9 @@ import open from "open";
 
 import { confirmIdentity, defaultIdentityDependencies } from "../aws/identity.js";
 import { loadEndpointOverrides } from "../aws/endpoints.js";
+import { discoverProfiles } from "../aws/profiles.js";
+import { buildRegionCatalog, loadSdkPartitionMetadata } from "../aws/regions.js";
+import { readSavedTargets, writeSavedTargets } from "../targets/targetStore.js";
 import { createApp } from "./app.js";
 import { createSessionManager } from "./session.js";
 import { defaultStaticRoot } from "./static.js";
@@ -28,6 +31,15 @@ export const startServer = async (
   const app = await createApp(sessions, {
     staticRoot: defaultStaticRoot,
     confirmIdentity: (request) => confirmIdentity(request, identityDependencies),
+    profiles: {
+      discoverProfiles: () => discoverProfiles({ environment: process.env }),
+      regionCatalog: async (partition) =>
+        buildRegionCatalog(partition, await loadSdkPartitionMetadata(), await loadEndpointOverrides()),
+    },
+    targets: {
+      readTargets: () => readSavedTargets(),
+      writeTargets: (targets) => writeSavedTargets(targets),
+    },
   });
   const address = await app.listen({ ...serverListenOptions });
   const bootstrapToken = sessions.createBootstrapToken();

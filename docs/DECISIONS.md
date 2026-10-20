@@ -180,3 +180,16 @@ derived from the caller ARN.
 **Reason:** The partition is read from the caller ARN (spec), so it cannot be
 used to pick the STS endpoint that returns that ARN; no region-name heuristic is
 introduced.
+
+### B5 — Profile, region, and target API shapes (PROVISIONAL – review)
+
+**Decision:** `GET /api/profiles` returns `{ usingEnvironmentCredentials,
+profileSelectionEnabled, profiles }`; with credential environment variables
+active the list is empty and selection is disabled. `GET /api/regions` requires
+`?partition=` and returns `{ regions }`. `GET /api/targets` returns `{ targets }`
+and `PUT /api/targets` replaces the whole list with a strict `{ targets }` body.
+SDK region metadata is read from the partition table bundled in
+`@aws-sdk/core` (the SDK exports no listing API) and validated with Zod.
+
+**Reason:** Simplest shapes that satisfy Task 6.2; whole-list replacement
+matches the existing atomic target-store write.

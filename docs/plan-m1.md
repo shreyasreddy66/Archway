@@ -563,7 +563,7 @@ Acceptance:
   `ListAccountAliases`; both are allowlisted and present in the least-privilege
   IAM policy.
 
-#### Task 6.2 — Expose safe profile metadata to the frontend (35 min)
+#### [x] Task 6.2 — Expose safe profile metadata to the frontend (35 min)
 
 Add authenticated read-only endpoints for profile names/default regions, the
 region catalog, and saved targets from Tasks 4.5–4.6. Unsupported profiles

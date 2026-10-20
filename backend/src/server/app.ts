@@ -9,6 +9,8 @@ import {
   type SessionManager,
 } from "./session.js";
 import { registerIdentityRoute, type ConfirmIdentity } from "./routes/identity.js";
+import { registerProfileRoutes, type ProfileRouteDependencies } from "./routes/profiles.js";
+import { registerTargetRoutes, type TargetRouteDependencies } from "./routes/targets.js";
 import { registerStaticFrontend } from "./static.js";
 
 export type AppOptions = Readonly<{
@@ -16,6 +18,8 @@ export type AppOptions = Readonly<{
   staticRoot?: string;
   /** Identity confirmation service; omitted in tests that do not need AWS. */
   confirmIdentity?: ConfirmIdentity;
+  profiles?: ProfileRouteDependencies;
+  targets?: TargetRouteDependencies;
 }>;
 
 const singleHeader = (value: string | string[] | undefined): string | undefined =>
@@ -63,6 +67,12 @@ export const createApp = async (
   app.get("/api/session-check", () => ({ authenticated: true }));
   if (options.confirmIdentity !== undefined) {
     registerIdentityRoute(app, options.confirmIdentity);
+  }
+  if (options.profiles !== undefined) {
+    registerProfileRoutes(app, options.profiles);
+  }
+  if (options.targets !== undefined) {
+    registerTargetRoutes(app, options.targets);
   }
 
   return app;

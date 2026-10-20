@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 6.2 Expose safe profile metadata to the frontend
+NEXT: 7.2 Collect VPCs and subnets
 
 ## Run summary
 
@@ -510,4 +510,30 @@ NEXT: 6.2 Expose safe profile metadata to the frontend
   the confirmation screen; same SDK release as the other clients).
   `GetCallerIdentity` and `ListAccountAliases` were already allowlisted and in
   the least-privilege policy.
+- Golden files: none.
+
+### Task 6.2 — Safe profile metadata, regions, and saved targets API
+
+- Summary: Added authenticated `GET /api/profiles` (sanitized, strict DTO;
+  unsupported IAM Identity Center profiles stay visible with a reason; with
+  environment credentials only the boolean state is returned and selection is
+  disabled), `GET /api/regions?partition=` (SDK partition metadata plus
+  endpoint-override regions, no AWS call), and `GET`/`PUT /api/targets`
+  (strict label/profile/optional role ARN; external IDs and credential fields
+  rejected). Failures return fixed messages. Added `loadSdkPartitionMetadata`,
+  which reads the SDK's bundled partition table as validated JSON, and a shared
+  `startAuthenticatedApp` test helper. Shapes logged as decision B5
+  (provisional).
+- Files: `backend/src/server/routes/profiles.ts`, `profiles.test.ts`,
+  `targets.ts`, `targets.test.ts`, `backend/src/server/test/authenticatedApp.ts`,
+  `backend/src/aws/regions.ts` (+ test), `app.ts`, `start.ts`, `docs/DECISIONS.md`.
+- Tests: fixture profile DTO with no credential/process/SSO fields; environment
+  credentials state; unexpected catalog fields dropped; sanitized parse error;
+  override-only region merged with zero STS/EC2 calls; invalid region input;
+  target list/save round trip through a temp file; external ID, credential
+  field, malformed role ARN, missing profile, and extra body fields rejected
+  with nothing persisted; cookie/Host/Origin enforcement on every route;
+  sanitized store errors; real SDK metadata loader and malformed-format cases.
+  285 tests pass.
+- New dependencies: none.
 - Golden files: none.

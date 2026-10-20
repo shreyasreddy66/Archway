@@ -1,6 +1,6 @@
 import { describe, expect, test } from "@jest/globals";
 
-import { buildRegionCatalog, type SdkPartitionMetadata } from "./regions.js";
+import { buildRegionCatalog, loadSdkPartitionMetadata, type SdkPartitionMetadata } from "./regions.js";
 import type { SupportedAwsPartition } from "./partition.js";
 
 const sdkMetadata: SdkPartitionMetadata = {
@@ -45,5 +45,26 @@ describe("buildRegionCatalog", () => {
 
     expect(regions).not.toContain("aws-global");
     expect(regions).toEqual(["us-east-1", "us-west-2"]);
+  });
+});
+
+describe("loadSdkPartitionMetadata", () => {
+  test("reads every supported partition's regions from the installed SDK", async () => {
+    const metadata = await loadSdkPartitionMetadata();
+
+    expect(metadata.aws).toContain("us-east-1");
+    expect(metadata["aws-us-gov"]).toEqual(expect.arrayContaining(["us-gov-east-1", "us-gov-west-1"]));
+    expect(metadata["aws-iso"]).toContain("us-iso-east-1");
+    expect(metadata["aws-iso-b"]).toContain("us-isob-east-1");
+    expect(metadata.aws).not.toContain("us-gov-west-1");
+  });
+
+  test("rejects an unexpected SDK metadata format", async () => {
+    await expect(loadSdkPartitionMetadata(() => Promise.resolve("module.exports = {};"))).rejects.toThrow(
+      "unexpected format",
+    );
+    await expect(
+      loadSdkPartitionMetadata(() => Promise.resolve('export const partitionsInfo = {"partitions": 1};')),
+    ).rejects.toThrow();
   });
 });
