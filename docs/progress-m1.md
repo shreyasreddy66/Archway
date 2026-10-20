@@ -4,13 +4,15 @@
 
 - Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5,
   4.6, 5.1.
-- Blocked: 5.2 and 7.1. Task 5.2's integration tests still
+- Blocked: 5.2, 7.1, and 8.1. Task 5.2's integration tests still
   received 403 for valid loopback requests because the test/default origin
   canonicalized the default HTTP port differently from the injected Host. The
   task implementation was reverted as required and will receive the end-of-run
   retry. Task 7.1 passed typecheck/lint, but its third check exposed an expected
   `$metadata` difference for the empty page and an over-broad synthetic-ID
   assertion; its implementation and dependencies were also reverted.
+  Task 8.1 reached passing typecheck and then stopped on two unused-binding
+  lint errors in its third run; its graph/schema/golden changes were reverted.
 - Provisional decisions to review: none.
 - Remaining: 5.2 through 11.2; 5.3 and 6.1–6.2 are skipped while 5.2 is
   blocked, and 7.2–7.4 are skipped while 7.1 is blocked.
@@ -267,3 +269,17 @@
   suite failed, so Task 7.1 is not done.
 - New dependencies: none retained.
 - Golden files: none.
+
+### Task 8.1 — BLOCKED: deterministic containment graph
+
+- Summary: Implemented deterministic Region/VPC/AZ/subnet containment, shared
+  dangling-reference validation, and a minimal golden graph, then reverted the
+  task after the mandated third unsuccessful full-check run. Typecheck passed;
+  lint reported one unused type import and one unused destructured binding.
+- Files: only `docs/plan-m1.md` and this progress log retain the blocked status;
+  all Task 8.1 source, schema, workspace-wiring, decision, and golden changes
+  were discarded.
+- Tests: the new tests were not reached in the final run because lint failed,
+  so Task 8.1 is not done.
+- New dependencies: none.
+- Golden files: the proposed minimal graph golden was discarded with the task.
