@@ -4,13 +4,16 @@
 
 - Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5,
   4.6, 5.1.
-- Blocked: 5.2. After three full-check attempts, its integration tests still
+- Blocked: 5.2 and 7.1. Task 5.2's integration tests still
   received 403 for valid loopback requests because the test/default origin
   canonicalized the default HTTP port differently from the injected Host. The
   task implementation was reverted as required and will receive the end-of-run
-  retry.
+  retry. Task 7.1 passed typecheck/lint, but its third check exposed an expected
+  `$metadata` difference for the empty page and an over-broad synthetic-ID
+  assertion; its implementation and dependencies were also reverted.
 - Provisional decisions to review: none.
-- Remaining: 5.2 through 11.2; 5.3 is skipped while 5.2 is blocked.
+- Remaining: 5.2 through 11.2; 5.3 and 6.1–6.2 are skipped while 5.2 is
+  blocked, and 7.2–7.4 are skipped while 7.1 is blocked.
 - Review first: the Task 5.2 default-port Host canonicalization described above,
   then the bootstrap/session cookie flow and direct `light-my-request@6.6.0`
   compatibility pin.
@@ -248,4 +251,19 @@
 - Tests: the proposed policy unit suite passed. Existing server integration
   tests failed at bootstrap and cookie-auth requests, so Task 5.2 is not done.
 - New dependencies: none.
+- Golden files: none.
+
+### Task 7.1 — BLOCKED: EC2 fixture mock harness
+
+- Summary: Built the two-region scrubbed fixture set and an isolated
+  `aws-sdk-client-mock` replay harness, then reverted the task after three
+  unsuccessful full-check attempts. The final attempt passed typecheck and
+  lint, but the empty response included the mock's synthetic `$metadata` and
+  the identifier audit regex classified one fixture string too broadly.
+- Files: only `docs/plan-m1.md` and this progress log retain the blocked status;
+  all Task 7.1 source, fixtures, dependency, allowlist, and policy changes were
+  discarded.
+- Tests: pagination/network-fallback behavior passed; two assertions in the new
+  suite failed, so Task 7.1 is not done.
+- New dependencies: none retained.
 - Golden files: none.
