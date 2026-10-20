@@ -418,7 +418,7 @@ Acceptance:
 
 ### 5. Local Fastify server
 
-#### Task 5.1 — Create the localhost server and one-time bootstrap (55 min)
+#### [x] Task 5.1 — Create the localhost server and one-time bootstrap (55 min)
 
 Build a Fastify application factory and launcher that listens on `127.0.0.1`
 with port `0`, generates a cryptographically random one-time bootstrap URL, and

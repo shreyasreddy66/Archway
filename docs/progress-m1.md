@@ -3,13 +3,13 @@
 ## Run summary
 
 - Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5,
-  4.6.
+  4.6, 5.1.
 - Blocked: none.
 - Provisional decisions to review: none.
-- Remaining: 5.1 through 11.2.
-- Review first: region catalog accepts SDK partition metadata as an injected
-  source, then merges endpoint-only regions; saved targets strictly reject
-  external IDs and credential-shaped fields.
+- Remaining: 5.2 through 11.2.
+- Review first: bootstrap/session cookie flow and the direct pin of
+  `light-my-request@6.6.0`, needed because its newer transitive release pulls a
+  Node 22-only ESM cookie package while this project targets Node 20+.
 
 ## Task log
 
@@ -210,4 +210,24 @@
   duplicate rejection, interrupted rename preserving the old file, and default
   path injection. All required checks pass (119 tests total across workspaces).
 - New dependencies: none.
+- Golden files: none.
+
+### Task 5.1 — Localhost server and one-time bootstrap
+
+- Summary: Added a Fastify application/launcher bound by configuration to
+  `127.0.0.1:0`, one-time bootstrap-token exchange, opaque in-memory sessions,
+  `HttpOnly; SameSite=Strict` cookie authentication for APIs, no CORS, and an
+  injectable browser opener. Tokens are absent from response bodies and logs.
+- Files: `backend/src/server/{app,bootstrap,session,start}.ts`, server tests,
+  backend entry point, backend/root dependency manifests.
+- Tests: distinct token creation, one-time bootstrap invalidation, strict cookie
+  attributes, missing/invalid/valid session behavior, no CORS header, and exact
+  loopback/random-port listen options. All required checks pass (123 tests total
+  across workspaces).
+- New dependencies: Fastify supplies the required local server; `@fastify/cookie`
+  provides standards-based cookie parsing/serialization; `open` launches the
+  one-time bootstrap URL. `light-my-request@6.6.0` is pinned as a test-only
+  compatibility dependency because the newer transitive version requires a
+  Node 22-only ESM cookie package, conflicting with the specified Node 20+
+  baseline. All packages are installed locally and require no runtime download.
 - Golden files: none.
