@@ -4,7 +4,7 @@
 
 - Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5,
   4.6, 5.1.
-- Blocked: 5.2, 7.1, and 8.1. Task 5.2's integration tests still
+- Blocked: 5.2, 7.1, 8.1, and 9.1. Task 5.2's integration tests still
   received 403 for valid loopback requests because the test/default origin
   canonicalized the default HTTP port differently from the injected Host. The
   task implementation was reverted as required and will receive the end-of-run
@@ -13,12 +13,17 @@
   assertion; its implementation and dependencies were also reverted.
   Task 8.1 reached passing typecheck and then stopped on two unused-binding
   lint errors in its third run; its graph/schema/golden changes were reverted.
+  Task 9.1 passed typecheck/lint and all but its concurrency assertion; the
+  injected write hook had not been reached by the test's timing checkpoint, so
+  its cache/workspace changes were reverted after the third run.
 - Provisional decisions to review: none.
 - Remaining: 5.2 through 11.2; 5.3 and 6.1–6.2 are skipped while 5.2 is
-  blocked, and 7.2–7.4 are skipped while 7.1 is blocked.
-- Review first: the Task 5.2 default-port Host canonicalization described above,
-  then the bootstrap/session cookie flow and direct `light-my-request@6.6.0`
-  compatibility pin.
+  blocked, 7.2–7.4 are skipped while 7.1 is blocked, and 9.2–9.3 are skipped
+  while their request-policy/collector/graph/cache prerequisites are blocked.
+- Review first: Task 5.2's default-port Host canonicalization, then the three
+  narrowly failing blocked tasks (7.1 fixture assertions, 8.1 unused bindings,
+  and 9.1 concurrency-test synchronization). Also review the bootstrap/session
+  cookie flow and direct `light-my-request@6.6.0` compatibility pin.
 
 ## Task log
 
@@ -283,3 +288,17 @@
   so Task 8.1 is not done.
 - New dependencies: none.
 - Golden files: the proposed minimal graph golden was discarded with the task.
+
+### Task 9.1 — BLOCKED: atomic scan cache
+
+- Summary: Implemented validated secret-free cache writes, atomic temp-file
+  rename, last-five retention, per-account/region-set paths, and per-key
+  in-memory locking, then reverted after the third unsuccessful full-check run.
+- Files: only `docs/plan-m1.md` and this progress log retain the blocked status;
+  all Task 9.1 cache, test, package, lockfile, and Jest wiring changes were
+  discarded.
+- Tests: typecheck and lint passed. Round-trip, retention, separation,
+  interruption, validation, and secret-rejection tests passed; the concurrency
+  test observed zero writes at its early checkpoint instead of two.
+- New dependencies: none.
+- Golden files: none.
