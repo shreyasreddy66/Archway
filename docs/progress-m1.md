@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 9.1 Write scans atomically and retain the last five
+NEXT: 5.3 Serve the built frontend from the same origin
 
 ## Run summary
 
@@ -427,3 +427,28 @@ NEXT: 9.1 Write scans atomically and retain the last five
 - Golden files: added `fixtures/golden/minimal-network-graph.json`
   (intentional new baseline; identical content to the minimal scan fixture's
   graph, ordered by node ID).
+
+### Task 9.1 — Atomic scan cache (unblocked)
+
+- Summary: `createScanCache` (closure state, injected root/file system/ID
+  factory) validates each scan with `scanSchema`, refuses credential-shaped keys
+  or access-key values anywhere in it, writes to
+  `<root>/<accountId>/<sorted regions joined by +>/<UTC yyyymmddThhmmssmmmZ>--<scanId>.json`
+  through a temp file + rename, removes the temp file on failure, and prunes
+  the key's directory to the newest five. Writes are serialized by a per-key
+  promise chain that survives failed writes; different keys run concurrently.
+  Production root defaults to `~/.aws-diagrammer/cache` only when none is
+  injected. Also added `/dist/` to Jest's ignored test paths (a backend build
+  had made Jest pick up compiled test copies).
+- Files: `backend/src/cache/scanCache.ts`, `scanCache.test.ts`, `jest.preset.cjs`.
+- Tests: region-set key and file-name helpers; default root; round trip in a
+  `mkdtemp` directory; newest-five retention from shuffled timestamps with no
+  leftover temp files; account and region-set separation; concurrency
+  synchronized with explicit deferred `entered`/`release` barriers in the
+  injected write hook (first same-key write blocks the second while another key
+  enters; the second enters only after the first exits; repeated 5 runs green);
+  lock recovery after a failed write; interrupted rename leaves the previous
+  cache intact; invalid scan rejected before any write; credential-shaped
+  content refused; written JSON audited. 229 tests pass across workspaces.
+- New dependencies: none.
+- Golden files: none.

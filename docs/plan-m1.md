@@ -756,7 +756,7 @@ Acceptance:
 
 ### 9. Local scan cache
 
-#### [BLOCKED] Task 9.1 — Write scans atomically and retain the last five (55 min)
+#### [x] Task 9.1 — Write scans atomically and retain the last five (55 min)
 
 Implement an injected cache root with one directory per account and an
 unambiguous region-set key. Validate before writing, use an atomic temporary
