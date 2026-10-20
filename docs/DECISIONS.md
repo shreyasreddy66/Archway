@@ -206,3 +206,16 @@ region's subnets are skipped because they have no VPC to be drawn in.
 
 **Reason:** Unreadable tags must be unknown, not empty, and warnings feed the
 coverage banner without leaking ARNs or request details.
+
+### B7 — External route-target stubs (PROVISIONAL – review)
+
+**Decision:** Route targets outside the collected inventory (ENIs, instances,
+virtual private gateways, transit gateways, peering connections, egress-only,
+carrier, and local gateways, and IGW/NAT gateways whose discovery failed) become
+one stub node per target ID with ID `external:<partition>:<region>:<target-id>`,
+type `external:<kind>`, unknown tag state, and no parent, so the graph builder
+places them in the Region container. Routes whose target is a VPC endpoint are
+left to the endpoint slice (Task 7.4).
+
+**Reason:** A stub may be shared by several VPCs (a transit gateway), so the
+Region is the only parent that is always correct; IDs stay deterministic.

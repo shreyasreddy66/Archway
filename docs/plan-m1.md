@@ -660,7 +660,7 @@ Acceptance:
 - The collector returns `{ nodes, edges, warnings }` and performs only mocked
   read calls.
 
-#### Task 7.3 — Collect route tables, IGWs, and NAT gateways (55 min)
+#### [x] Task 7.3 — Collect route tables, IGWs, and NAT gateways (55 min)
 
 Extend the EC2 collector with normalized route-table and gateway nodes and
 traffic-direction route edges. Handle main-route-table association when a

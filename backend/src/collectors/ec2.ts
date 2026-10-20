@@ -1,4 +1,7 @@
 import {
+  paginateDescribeInternetGateways,
+  paginateDescribeNatGateways,
+  paginateDescribeRouteTables,
   paginateDescribeSubnets,
   paginateDescribeVpcs,
   type EC2Client,
@@ -6,18 +9,36 @@ import {
 import type { AwsPartition, CollectorResult, Node, ScanWarning } from "@aws-diagrammer/shared";
 import { z } from "zod";
 
+import {
+  definedAttrs,
+  ec2Arn,
+  nameFrom,
+  readTags,
+  tagsSchema,
+  type Ec2RegionContext,
+} from "./ec2Common.js";
+
+import {
+  internetGatewaySchema,
+  natGatewaySchema,
+  normalizeRouteNetwork,
+  routeTableSchema,
+} from "./ec2Routes.js";
+
+export type { Ec2RegionContext } from "./ec2Common.js";
+
 /** Collector declaration: one regional EC2 collector and the IAM actions it calls. */
 export const ec2Collector = {
   service: "ec2",
   regionScope: "regional",
-  iamActions: ["ec2:DescribeSubnets", "ec2:DescribeVpcs"],
+  iamActions: [
+    "ec2:DescribeInternetGateways",
+    "ec2:DescribeNatGateways",
+    "ec2:DescribeRouteTables",
+    "ec2:DescribeSubnets",
+    "ec2:DescribeVpcs",
+  ],
 } as const;
-
-export type Ec2RegionContext = Readonly<{
-  partition: AwsPartition;
-  accountId: string;
-  region: string;
-}>;
 
 export type Ec2CollectorInput = Readonly<{
   partition: AwsPartition;
@@ -25,8 +46,6 @@ export type Ec2CollectorInput = Readonly<{
   regions: readonly string[];
   createClient: (region: string) => EC2Client;
 }>;
-
-const tagsSchema = z.array(z.object({ Key: z.string().optional(), Value: z.string().optional() }));
 
 const vpcSchema = z.object({
   VpcId: z.string().min(1),
@@ -52,43 +71,14 @@ const subnetSchema = z.object({
 
 const vpcPageSchema = z.object({ Vpcs: z.array(vpcSchema).optional() });
 const subnetPageSchema = z.object({ Subnets: z.array(subnetSchema).optional() });
+const routeTablePageSchema = z.object({ RouteTables: z.array(routeTableSchema).optional() });
+const internetGatewayPageSchema = z.object({
+  InternetGateways: z.array(internetGatewaySchema).optional(),
+});
+const natGatewayPageSchema = z.object({ NatGateways: z.array(natGatewaySchema).optional() });
 
 type Vpc = z.infer<typeof vpcSchema>;
 type Subnet = z.infer<typeof subnetSchema>;
-type Tags = z.infer<typeof tagsSchema>;
-
-export const ec2Arn = (
-  context: Ec2RegionContext,
-  resourceType: string,
-  resourceId: string,
-  ownerId: string = context.accountId,
-): string => `arn:${context.partition}:ec2:${context.region}:${ownerId}:${resourceType}/${resourceId}`;
-
-/**
- * EC2 returns tags inline. A present `Tags` array is authoritative; EC2 omits
- * the field for untagged resources, so its absence is recorded as unknown.
- */
-const readTags = (tags: Tags | undefined): Pick<Node, "tags" | "tagReadState"> =>
-  tags === undefined
-    ? { tags: {}, tagReadState: "unknown" }
-    : {
-        tags: Object.fromEntries(
-          tags.flatMap(({ Key, Value }) => (Key === undefined ? [] : [[Key, Value ?? ""]])),
-        ),
-        tagReadState: "known",
-      };
-
-const nameFrom = (tags: Readonly<Record<string, string>>, fallback: string): string => {
-  const name = tags.Name?.trim();
-  return name === undefined || name === "" ? fallback : name;
-};
-
-const definedAttrs = (attrs: Record<string, string | boolean | undefined>) =>
-  Object.fromEntries(Object.entries(attrs).filter(([, value]) => value !== undefined)) as Record<
-    string,
-    string | boolean
-  >;
-
 export const normalizeVpc = (vpc: Vpc, context: Ec2RegionContext): Node => {
   const tagState = readTags(vpc.Tags);
   return {
@@ -186,7 +176,10 @@ const collectPages = async <T>(
   }
 };
 
-/** Collects one region. VPC failure skips subnets, which need a VPC parent. */
+/**
+ * Collects one region. A VPC failure ends the region (nothing can be placed);
+ * any later failure keeps what was collected and adds a warning.
+ */
 export const collectEc2Region = async (
   client: EC2Client,
   context: Ec2RegionContext,
@@ -198,35 +191,67 @@ export const collectEc2Region = async (
     return { nodes: [], edges: [], warnings: [vpcs.warning] };
   }
   const vpcNodes = vpcs.items.map((vpc) => normalizeVpc(vpc, context));
-  const vpcIds = new Map(vpcs.items.map((vpc, index) => [vpc.VpcId, vpcNodes[index]?.id ?? ""]));
+  const vpcNodeIds = new Map(vpcs.items.map((vpc, index) => [vpc.VpcId, vpcNodes[index]?.id ?? ""]));
+  const warnings: ScanWarning[] = [];
 
-  const subnets = await collectPages(
-    "DescribeSubnets",
-    context.region,
-    paginateDescribeSubnets({ client }, {}),
-    (page) => subnetPageSchema.parse(page).Subnets ?? [],
-  );
-  if (!subnets.ok) {
-    return { nodes: vpcNodes, edges: [], warnings: [subnets.warning] };
+  const [subnets, routeTables, internetGateways, natGateways] = await Promise.all([
+    collectPages("DescribeSubnets", context.region, paginateDescribeSubnets({ client }, {}), (page) =>
+      subnetPageSchema.parse(page).Subnets ?? [],
+    ),
+    collectPages("DescribeRouteTables", context.region, paginateDescribeRouteTables({ client }, {}), (page) =>
+      routeTablePageSchema.parse(page).RouteTables ?? [],
+    ),
+    collectPages(
+      "DescribeInternetGateways",
+      context.region,
+      paginateDescribeInternetGateways({ client }, {}),
+      (page) => internetGatewayPageSchema.parse(page).InternetGateways ?? [],
+    ),
+    collectPages("DescribeNatGateways", context.region, paginateDescribeNatGateways({ client }, {}), (page) =>
+      natGatewayPageSchema.parse(page).NatGateways ?? [],
+    ),
+  ]);
+  for (const outcome of [subnets, routeTables, internetGateways, natGateways]) {
+    if (!outcome.ok) {
+      warnings.push(outcome.warning);
+    }
   }
-  const subnetNodes = subnets.items.flatMap((subnet) => {
-    const vpcNodeId = vpcIds.get(subnet.VpcId);
-    return vpcNodeId === undefined ? [] : [normalizeSubnet(subnet, vpcNodeId, context)];
-  });
-  const orphaned = subnets.items.length - subnetNodes.length;
-  const warnings: ScanWarning[] =
-    orphaned === 0
-      ? []
-      : [
-          {
-            service: "ec2",
-            region: context.region,
-            code: "missing-parent",
-            message: `${orphaned} subnet(s) reference a VPC that was not returned`,
-          },
-        ];
 
-  return { nodes: [...vpcNodes, ...subnetNodes], edges: [], warnings };
+  const subnetItems = subnets.ok ? subnets.items : [];
+  const placedSubnets = subnetItems.flatMap((subnet) => {
+    const vpcNodeId = vpcNodeIds.get(subnet.VpcId);
+    return vpcNodeId === undefined ? [] : [{ subnet, node: normalizeSubnet(subnet, vpcNodeId, context) }];
+  });
+  const subnetNodes = placedSubnets.map(({ node }) => node);
+  const orphaned = subnetItems.length - subnetNodes.length;
+  if (orphaned > 0) {
+    warnings.push({
+      service: "ec2",
+      region: context.region,
+      code: "missing-parent",
+      message: `${orphaned} subnet(s) reference a VPC that was not returned`,
+    });
+  }
+
+  const routing = normalizeRouteNetwork({
+    context,
+    vpcNodeIds,
+    subnets: placedSubnets.map(({ subnet, node }) => ({
+      subnetId: subnet.SubnetId,
+      vpcId: subnet.VpcId,
+      nodeId: node.id,
+      az: subnet.AvailabilityZone,
+    })),
+    routeTables: routeTables.ok ? routeTables.items : [],
+    internetGateways: internetGateways.ok ? internetGateways.items : undefined,
+    natGateways: natGateways.ok ? natGateways.items : undefined,
+  });
+
+  return {
+    nodes: [...vpcNodes, ...subnetNodes, ...routing.nodes],
+    edges: routing.edges,
+    warnings: [...warnings, ...routing.warnings],
+  };
 };
 
 /** Collects every requested region; one region's failure never rejects the rest. */

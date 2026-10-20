@@ -45,8 +45,11 @@ describe("EC2 collector: VPCs and subnets", () => {
   test("normalizes paginated VPC and subnet pages into stable IDs and parents", async () => {
     const result = collectorResultSchema.parse(await collectEc2Region(createClient(west), context));
     const byId = new Map(result.nodes.map((node) => [node.id, node]));
+    const vpcAndSubnetIds = result.nodes
+      .filter((node) => node.type === "ec2:vpc" || node.type === "ec2:subnet")
+      .map((node) => node.id);
 
-    expect(result.nodes.map((node) => node.id)).toEqual([
+    expect(vpcAndSubnetIds).toEqual([
       arn("vpc/vpc-fixture-a"),
       arn("vpc/vpc-fixture-b"),
       arn("subnet/subnet-fixture-a1"),
@@ -57,8 +60,7 @@ describe("EC2 collector: VPCs and subnets", () => {
     expect(byId.get(arn("vpc/vpc-fixture-a"))?.parentId).toBeUndefined();
     expect(byId.get(arn("subnet/subnet-fixture-a1"))?.parentId).toBe(arn("vpc/vpc-fixture-a"));
     expect(byId.get(arn("subnet/subnet-fixture-b1"))?.parentId).toBe(arn("vpc/vpc-fixture-b"));
-    expect(result.edges).toEqual([]);
-    expect(result.warnings).toEqual([]);
+    expect(result.warnings.filter((warning) => warning.code !== "route-blackhole")).toEqual([]);
   });
 
   test("preserves AZ, CIDR attributes, Name fallback, and tag-read state", async () => {
@@ -124,14 +126,19 @@ describe("EC2 collector: VPCs and subnets", () => {
     mock.on(DescribeSubnetsCommand).rejects(sdkError("UnauthorizedOperation"));
     const result = await collectEc2Region(createClient(west), context);
 
-    expect(result.nodes.map((node) => node.type)).toEqual(["ec2:vpc", "ec2:vpc"]);
-    expect(result.warnings.map((warning) => warning.code)).toEqual(["access-denied"]);
+    expect(result.nodes.filter((node) => node.type === "ec2:vpc")).toHaveLength(2);
+    expect(result.nodes.filter((node) => node.type === "ec2:subnet")).toEqual([]);
+    expect(result.edges).toEqual([]);
+    expect(result.warnings).toContainEqual(
+      expect.objectContaining({ code: "access-denied", message: expect.stringContaining("DescribeSubnets") }),
+    );
   });
 
   test("warns on a malformed response instead of crashing", async () => {
     mock.on(DescribeVpcsCommand).resolves({ Vpcs: [{ CidrBlock: "192.0.2.0/24" }] });
     const result = await collectEc2Region(createClient(west), context);
     expect(result.warnings.map((warning) => warning.code)).toEqual(["invalid-response"]);
+    expect(result.nodes).toEqual([]);
   });
 
   test("drops and reports subnets whose VPC was not returned", async () => {
@@ -139,9 +146,9 @@ describe("EC2 collector: VPCs and subnets", () => {
     const result = await collectEc2Region(createClient(west), context);
 
     expect(result.nodes.some((node) => node.id === arn("subnet/subnet-fixture-b1"))).toBe(false);
-    expect(result.warnings).toEqual([
-      expect.objectContaining({ code: "missing-parent", region: west }),
-    ]);
+    expect(result.warnings).toContainEqual(
+      expect.objectContaining({ code: "missing-parent", message: expect.stringContaining("1 subnet(s)") }),
+    );
   });
 
   test("a failed region becomes a warning without rejecting other regions", async () => {
@@ -152,9 +159,10 @@ describe("EC2 collector: VPCs and subnets", () => {
       createClient,
     });
 
-    expect(result.nodes).toHaveLength(6);
-    expect(result.warnings).toEqual([
-      expect.objectContaining({ region: "us-gov-central-9", code: "region-failed" }),
+    expect(result.nodes.filter((node) => node.region === west).length).toBeGreaterThan(0);
+    expect(result.nodes.filter((node) => node.region === "us-gov-central-9")).toEqual([]);
+    expect(result.warnings.filter((warning) => warning.region === "us-gov-central-9")).toEqual([
+      expect.objectContaining({ code: "region-failed" }),
     ]);
   });
 

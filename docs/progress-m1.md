@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 7.3 Collect route tables, IGWs, and NAT gateways
+NEXT: 7.4 Collect VPC endpoints and endpoint routes
 
 ## Run summary
 
@@ -557,4 +557,30 @@ NEXT: 7.3 Collect route tables, IGWs, and NAT gateways
   VPC dropped and reported; failed region isolated; declared IAM actions and
   regions match the invoked commands and the allowlist. 299 tests pass.
 - New dependencies: none (DescribeVpcs/DescribeSubnets were allowlisted in 7.1).
+- Golden files: none.
+
+### Task 7.3 — Route tables, IGWs, and NAT gateways
+
+- Summary: Added pure `ec2Routes.ts` (schemas, `routeTarget`,
+  `routeDestination`, `routeTableForSubnet`, `normalizeRouteNetwork`) and moved
+  shared EC2 helpers to `ec2Common.ts`. The EC2 collector now also pages route
+  tables, IGWs, and NAT gateways in parallel. IGWs sit in their VPC, NAT
+  gateways in their subnet, route tables in their VPC (with `main`,
+  `propagatingVgws`, and `blackholeRoutes` attributes). Each subnet uses its
+  explicit association or its VPC's main table; edges run subnet → target with
+  the CIDR or prefix-list ID as label. `local` routes are omitted, propagated
+  routes included, blackhole routes kept as attributes plus a `route-blackhole`
+  warning, and out-of-inventory targets become stubs (decision B7). Partial
+  failures add warnings and keep the rest.
+- Files: `backend/src/collectors/ec2Routes.ts`, `ec2Routes.test.ts`,
+  `ec2Common.ts`, `ec2.ts`, `ec2.test.ts` (7.2 assertions narrowed to VPC/subnet
+  nodes now that the collector returns more), `docs/DECISIONS.md`.
+- Tests: explicit/main/disassociated association mapping; IGW and NAT edges
+  with CIDR labels; local routes omitted; propagated VGW route included;
+  blackhole kept in attributes and warnings with no edge or stub; prefix-list
+  label; ENI/VGW/instance stubs; IGW/NAT/route-table placement; gateway-denied
+  fallback to stubs; route-table-denied partial result; every edge resolves and
+  the built graph validates; identical output from reversed, repaginated
+  input. 312 tests pass.
+- New dependencies: none (all three Describe actions were allowlisted in 7.1).
 - Golden files: none.
