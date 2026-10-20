@@ -11,8 +11,8 @@ outside the npm registry, an explicit hard stop for this autonomous run.
 - Blocked: 5.2, 7.1, 8.1, and 9.1. Task 5.2's integration tests still
   received 403 for valid loopback requests because the test/default origin
   canonicalized the default HTTP port differently from the injected Host. The
-  task implementation was reverted as required and will receive the end-of-run
-  retry. Task 7.1 passed typecheck/lint, but its third check exposed an expected
+  task implementation was reverted as required; later work did not unblock an
+  end-of-run retry. Task 7.1 passed typecheck/lint, but its third check exposed an expected
   `$metadata` difference for the empty page and an over-broad synthetic-ID
   assertion; its implementation and dependencies were also reverted.
   Task 8.1 reached passing typecheck and then stopped on two unused-binding
@@ -21,9 +21,9 @@ outside the npm registry, an explicit hard stop for this autonomous run.
   injected write hook had not been reached by the test's timing checkpoint, so
   its cache/workspace changes were reverted after the third run.
 - Provisional decisions to review: none.
-- Remaining: 5.2 through 11.2; 5.3 and 6.1–6.2 are skipped while 5.2 is
-  blocked, 7.2–7.4 are skipped while 7.1 is blocked, and 9.2–9.3 are skipped
-  while their request-policy/collector/graph/cache prerequisites are blocked.
+- Remaining: 5.2–5.3, 6.1–6.2, 7.1–7.4, 8.1, 9.1–9.3, 10.2–10.3, and 11.2.
+  Tasks 5.3/6.1–6.2 depend on 5.2; 7.2–7.4 depend on 7.1; 9.2–9.3 and
+  10.2–10.3 depend on currently blocked backend prerequisites.
 - Review first: Task 5.2's default-port Host canonicalization, then the three
   narrowly failing blocked tasks (7.1 fixture assertions, 8.1 unused bindings,
   and 9.1 concurrency-test synchronization). Also review the bootstrap/session
