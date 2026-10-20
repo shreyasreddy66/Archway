@@ -152,7 +152,7 @@ Acceptance:
 
 ### 3. Shared schemas
 
-#### Task 3.1 — Define Node and Edge schemas (45 min)
+#### [x] Task 3.1 — Define Node and Edge schemas (45 min)
 
 Model resource nodes, synthetic containment nodes, tag-read state, attachments,
 type-specific attributes, and the Milestone 1 edge kinds without weakening

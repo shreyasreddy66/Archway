@@ -2,12 +2,12 @@
 
 ## Run summary
 
-- Completed: 1.1, 1.2, 2.1.
+- Completed: 1.1, 1.2, 2.1, 3.1.
 - Blocked: none.
 - Provisional decisions to review: none.
-- Remaining: 3.1 through 11.2.
-- Review first: the all-`backend/src` AWS SDK import guard and its strict ban on
-  default/namespace imports from SDK client packages.
+- Remaining: 3.2 through 11.2.
+- Review first: shared Node/Edge field choices, especially explicit
+  `tagReadState` and JSON-only `attrs`.
 
 ## Task log
 
@@ -67,4 +67,19 @@
   total across workspaces).
 - New dependencies: none; the guard uses the TypeScript compiler API already
   installed for strict compilation.
+- Golden files: none.
+
+### Task 3.1 — Shared Node and Edge schemas
+
+- Summary: Added strict shared Zod schemas/types for normalized nodes, JSON-safe
+  attributes, known/unknown tag state, attachments/grouping, and all v1 edge
+  kinds/origins. Re-exported the graph model from the shared package.
+- Files: `shared/src/schema/node.ts`, `shared/src/schema/edge.ts`, their adjacent
+  tests, `shared/src/index.ts`, and shared/root dependency manifests.
+- Tests: minimal/full node parsing, invalid fields/tag state, duplicate
+  attachments, non-JSON attributes, every v1 edge kind, and invalid endpoints,
+  kinds, origins, labels, and extra fields. All required checks pass (40 tests
+  total across workspaces).
+- New dependencies: Zod provides the mandated shared runtime validation and
+  inferred TypeScript types; it is bundled locally for offline runtime.
 - Golden files: none.
