@@ -241,7 +241,7 @@ Acceptance:
 
 ### 4. Credentials, partitions, and endpoints
 
-#### Task 4.1 — Parse and validate local endpoint overrides (45 min)
+#### [x] Task 4.1 — Parse and validate local endpoint overrides (45 min)
 
 Parse `~/.aws-diagrammer/endpoints.yaml` with Zod using the exact hierarchy
 `partition -> service -> region -> https URL`, and expose a pure lookup by those

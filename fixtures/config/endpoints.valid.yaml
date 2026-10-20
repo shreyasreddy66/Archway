@@ -1,0 +1,12 @@
+aws:
+  ec2:
+    us-east-1: https://ec2.us-east-1.example.invalid
+aws-us-gov:
+  ec2:
+    us-gov-west-1: https://ec2.us-gov-west-1.example.invalid
+aws-iso:
+  ec2:
+    us-iso-east-1: https://ec2.us-iso-east-1.example.invalid
+aws-iso-b:
+  ec2:
+    us-isob-east-1: https://ec2.us-isob-east-1.example.invalid

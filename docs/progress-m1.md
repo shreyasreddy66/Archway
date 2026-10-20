@@ -2,12 +2,12 @@
 
 ## Run summary
 
-- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3.
+- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1.
 - Blocked: none.
 - Provisional decisions to review: none.
-- Remaining: 4.1 through 11.2.
-- Review first: shared Scan metadata/warning fields and the reusable scrubbed
-  GovCloud fixture.
+- Remaining: 4.2 through 11.2.
+- Review first: endpoint override validation and the explicit override-before-
+  SDK/FIPS precedence exercised by the lookup test.
 
 ## Task log
 
@@ -114,3 +114,20 @@
   validation. All required checks pass (61 tests total across workspaces).
 - New dependencies: none.
 - Golden files: none; the new scan is an input fixture for later golden tests.
+
+### Task 4.1 — Local endpoint overrides
+
+- Summary: Implemented the injectable
+  `~/.aws-diagrammer/endpoints.yaml` loader, strict four-partition/service/region
+  schema, HTTPS-only validation, absent-file fallback, and pure override lookup.
+- Files: `backend/src/aws/endpoints.ts` and adjacent tests,
+  `fixtures/config/endpoints.{valid,invalid}.yaml`, backend/root dependency
+  manifests.
+- Tests: all four partitions, absent service/region/file, injected path and
+  UTF-8 read, default path construction without home access, explicit override
+  precedence, malformed YAML, unsupported partition, and insecure URL
+  rejection. All required checks pass (72 tests total across workspaces).
+- New dependencies: backend declarations for Zod (external-input validation)
+  and `yaml` (the decided local override format); both were already installed
+  in the workspace, bundle locally, and perform no network access at runtime.
+- Golden files: none.
