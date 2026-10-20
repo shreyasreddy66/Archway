@@ -1,0 +1,126 @@
+# Decisions Log
+
+## 2026-10-20 — Milestone 1 skeleton details
+
+### A1 — Best-effort account alias lookup
+
+**Decision:** Add the read-only `iam:ListAccountAliases` action to
+`backend/src/aws/allowedCommands.ts` and the least-privilege IAM policy. After
+`sts:GetCallerIdentity`, attempt alias lookup. If it fails or is denied, omit
+the alias silently and never block identity confirmation.
+
+**Reason:** `GetCallerIdentity` does not return an alias, while the confirmation
+screen should show one when the principal is permitted to read it. Alias access
+must not become a prerequisite for scanning.
+
+### A2 — One-time bootstrap URL and session cookie
+
+**Decision:** The launcher opens a one-time bootstrap URL. The server exchanges
+its token for an `HttpOnly`, `SameSite=Strict` session cookie and immediately
+invalidates the URL token. No token is stored in localStorage or sessionStorage,
+and bootstrap/session tokens are never logged.
+
+**Reason:** This delivers the per-session secret to the launched browser without
+leaving the reusable credential in browser-managed script storage or logs.
+
+### A3 — Host, Origin, and Fetch Metadata policy
+
+**Decision:** Static and SPA `GET` requests require a valid Host only. Every
+`/api/*` request requires the session cookie and either an exact matching Origin
+or `Sec-Fetch-Site: same-origin`; reject the request if neither is present.
+
+**Reason:** Top-level navigation commonly omits Origin, while protected API
+requests need an additional same-origin signal to prevent DNS rebinding and
+cross-site use.
+
+### A4 — Endpoint override file and precedence
+
+**Decision:** Endpoint overrides live at
+`~/.aws-diagrammer/endpoints.yaml`, with an injectable path for tests. The YAML
+shape is `partition -> service -> region -> https URL`. A matching override wins
+over SDK endpoint resolution and `AWS_USE_FIPS_ENDPOINT` for that service and
+region. An absent file means no overrides.
+
+**Reason:** A fixed, validated hierarchy keeps isolated/custom endpoints
+deterministic and makes override precedence explicit.
+
+### A5 — Credential-source precedence
+
+**Decision:** If AWS credential environment variables are present, they win;
+the UI displays `Using environment credentials` and disables profile selection.
+Otherwise, use the selected profile, or the SDK default chain when no profile
+is selected.
+
+**Reason:** This preserves the spec's environment-first behavior while avoiding
+a UI selection that would misleadingly appear to override active environment
+credentials.
+
+### A6 — Saved account targets
+
+**Decision:** The account picker uses saved targets containing a label, profile,
+and optional role ARN. Persist them in
+`~/.aws-diagrammer/targets.json`. Never persist the external ID; request it anew
+for each scan.
+
+**Reason:** Reusable non-secret target metadata improves account selection while
+keeping the external ID out of local storage.
+
+### A7 — Region catalog source
+
+**Decision:** Build the region picker from AWS SDK partition metadata plus any
+regions named in `endpoints.yaml`. Do not call a region-discovery API.
+
+**Reason:** This works offline, covers endpoint overrides and isolated
+partitions, and avoids another AWS permission/call.
+
+### A8 — EC2 collector module boundary
+
+**Decision:** Use one public `backend/src/collectors/ec2.ts` collector with
+small pure normalization modules for VPCs, subnets, routes, gateways, and
+endpoints.
+
+**Reason:** VPC networking is exposed through one collector per AWS service, as
+required by the repository architecture rules, while pure modules keep each
+unit small and testable.
+
+### A9 — Route normalization
+
+**Decision:** Omit `local` routes. Do not draw blackhole routes as edges; retain
+them for the side panel and emit warnings. Include propagated routes. Label
+prefix-list destinations with the prefix-list ID. Represent ENI, virtual private
+gateway, and instance targets outside the collected inventory as external stub
+nodes.
+
+**Reason:** The graph stays focused on actionable traffic paths without hiding
+broken or unsupported targets from review.
+
+### A10 — Cache retention and locking
+
+**Decision:** Keep the last five scans per account-plus-region-set. Use a
+single-process in-memory lock per key and write atomically through a temporary
+file followed by rename.
+
+**Reason:** Region selections are distinct scan scopes; per-key serialization
+prevents races while allowing unrelated scans to write concurrently.
+
+### A11 — Job-style scan API
+
+**Decision:** `POST /api/scans` returns a `jobId`.
+`GET /api/scans/:jobId` returns status, per-region progress, and warnings.
+Milestone 1 has no cancellation. A duplicate active scan for the same target
+returns HTTP 409 with the existing `jobId`.
+
+**Reason:** Regional progress and partial warnings need polling-friendly state,
+and reusing an active job prevents duplicate AWS work.
+
+### A12 — AWS Architecture Icons release and subset
+
+**Decision:** Use AWS Architecture Icons package `Icon-package_04302026`, dated
+April 30, 2026—the current package linked by the official AWS Architecture Icons
+page when verified on 2026-10-20. Bundle only the network icons required by
+Milestone 1.
+
+**Reason:** Pinning the source package makes visual assets reproducible, while a
+minimal checked-in subset supports fully offline runtime without unnecessary
+files. AWS publishes icon packages quarterly and advises using the current set:
+<https://aws.amazon.com/architecture/icons/>.
