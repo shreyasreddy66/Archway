@@ -1,0 +1,5 @@
+{
+  "UserId": "AROAFIXTUREROLEID:example-session",
+  "Account": "111122223333",
+  "Arn": "arn:aws-us-gov:sts::111122223333:assumed-role/ExampleRole/example-session"
+}

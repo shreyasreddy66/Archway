@@ -39,6 +39,21 @@ describe("AWS client configuration", () => {
     expect(config.useFipsEndpoint).toBe(false);
   });
 
+  test("finds a region's override before the partition is known", async () => {
+    const overrides: EndpointOverrides = {
+      aws: { sts: { "us-east-1": "https://sts.commercial.example.invalid" } },
+      "aws-iso-b": { sts: { "us-isob-east-1": "https://sts.isob.example.invalid" } },
+    };
+    const withoutPartition = { environment: {} } as const;
+
+    await expect(
+      buildAwsClientConfig({ ...withoutPartition, overrides, region: "us-isob-east-1", service: "sts" }),
+    ).resolves.toMatchObject({ endpoint: "https://sts.isob.example.invalid" });
+    await expect(
+      buildAwsClientConfig({ ...withoutPartition, overrides, region: "us-gov-west-1", service: "sts" }),
+    ).resolves.not.toHaveProperty("endpoint");
+  });
+
   test("leaves endpoint resolution to the SDK when no override exists", async () => {
     await expect(buildAwsClientConfig(baseInput)).resolves.toEqual({
       region: "us-gov-west-1",

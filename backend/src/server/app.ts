@@ -8,11 +8,14 @@ import {
   sessionCookieName,
   type SessionManager,
 } from "./session.js";
+import { registerIdentityRoute, type ConfirmIdentity } from "./routes/identity.js";
 import { registerStaticFrontend } from "./static.js";
 
 export type AppOptions = Readonly<{
   /** Directory holding the built frontend; omitted in API-only tests. */
   staticRoot?: string;
+  /** Identity confirmation service; omitted in tests that do not need AWS. */
+  confirmIdentity?: ConfirmIdentity;
 }>;
 
 const singleHeader = (value: string | string[] | undefined): string | undefined =>
@@ -58,6 +61,9 @@ export const createApp = async (
     await registerStaticFrontend(app, options.staticRoot);
   }
   app.get("/api/session-check", () => ({ authenticated: true }));
+  if (options.confirmIdentity !== undefined) {
+    registerIdentityRoute(app, options.confirmIdentity);
+  }
 
   return app;
 };

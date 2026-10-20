@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 6.1 Add identity service and GET /api/identity
+NEXT: 6.2 Expose safe profile metadata to the frontend
 
 ## Run summary
 
@@ -479,4 +479,35 @@ NEXT: 6.1 Add identity service and GET /api/identity
   exercised). 244 tests pass.
 - New dependencies: `@fastify/static@8.3.0` serves the prebuilt local frontend
   from the protected localhost origin; works offline.
+- Golden files: none.
+
+### Task 6.1 — Identity service and `GET /api/identity`
+
+- Summary: `confirmIdentity` resolves the requested credential source (existing
+  resolver; role ARN and external ID passed only there), builds partition-aware
+  STS config (override found by region before the partition is known, decision
+  B4), validates `GetCallerIdentity` output with Zod, derives the partition from
+  the ARN, and makes a best-effort `ListAccountAliases` call whose failure,
+  emptiness, or malformed output omits the alias silently. All other failures
+  become a sanitized `IdentityConfirmationError`. The authenticated route
+  validates query input and the `X-AWS-External-Id` header (decision B3,
+  provisional) and maps failures to HTTP 502 with a fixed message. The launcher
+  wires the real service; nothing is persisted.
+- Files: `backend/src/aws/identity.ts`, `identity.test.ts`,
+  `backend/src/server/routes/identity.ts`, `identity.test.ts`,
+  `backend/src/aws/endpoints.ts` (+ test), `clientConfig.ts` (+ test),
+  `backend/src/server/app.ts`, `start.ts`, `fixtures/aws/sts/get-caller-identity.json`,
+  `fixtures/aws/iam/list-account-aliases.json`, `docs/DECISIONS.md`,
+  `backend/package.json`, lockfile.
+- Tests: identity, partition, alias, client regions, and STS override from
+  fixtures; role ARN/external ID routing; alias omitted when denied, empty, or
+  malformed; malformed STS output (missing/malformed account, unsupported
+  partition, malformed ARN) rejected; STS and credential failures sanitized;
+  no credential fields in the result. Route: valid request, invalid query
+  inputs, malformed external ID, cookie/Host/Origin enforcement before the
+  service runs, sanitized 502. Region-only override lookup tests. 265 tests pass.
+- New dependencies: `@aws-sdk/client-iam` (read-only `ListAccountAliases` for
+  the confirmation screen; same SDK release as the other clients).
+  `GetCallerIdentity` and `ListAccountAliases` were already allowlisted and in
+  the least-privilege policy.
 - Golden files: none.

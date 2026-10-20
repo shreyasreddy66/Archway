@@ -525,7 +525,7 @@ to serve the prebuilt local frontend from the protected localhost origin.
 
 ### 6. Identity confirmation
 
-#### Task 6.1 — Add identity service and `GET /api/identity` (55 min)
+#### [x] Task 6.1 — Add identity service and `GET /api/identity` (55 min)
 
 Resolve the selected credential source, call `GetCallerIdentity`, validate the
 response, derive the partition from its ARN, and make a best-effort

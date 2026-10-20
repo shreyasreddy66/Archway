@@ -1,6 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import open from "open";
 
+import { confirmIdentity, defaultIdentityDependencies } from "../aws/identity.js";
+import { loadEndpointOverrides } from "../aws/endpoints.js";
 import { createApp } from "./app.js";
 import { createSessionManager } from "./session.js";
 import { defaultStaticRoot } from "./static.js";
@@ -20,7 +22,13 @@ export const startServer = async (
   openBrowser: BrowserOpener = defaultBrowserOpener,
 ): Promise<Readonly<{ address: string; app: FastifyInstance }>> => {
   const sessions = createSessionManager();
-  const app = await createApp(sessions, { staticRoot: defaultStaticRoot });
+  const identityDependencies = defaultIdentityDependencies(process.env, () =>
+    loadEndpointOverrides(),
+  );
+  const app = await createApp(sessions, {
+    staticRoot: defaultStaticRoot,
+    confirmIdentity: (request) => confirmIdentity(request, identityDependencies),
+  });
   const address = await app.listen({ ...serverListenOptions });
   const bootstrapToken = sessions.createBootstrapToken();
   const bootstrapUrl = `${address}/bootstrap?token=${encodeURIComponent(bootstrapToken)}`;

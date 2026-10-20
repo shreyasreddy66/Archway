@@ -66,3 +66,16 @@ export const getEndpointOverride = (
   service: string,
   region: string,
 ): string | undefined => overrides[partition]?.[service]?.[region];
+
+/**
+ * Finds a service/region override without knowing the partition yet (before
+ * `GetCallerIdentity`). Region names are unique across partitions.
+ */
+export const findEndpointOverrideForRegion = (
+  overrides: EndpointOverrides,
+  service: string,
+  region: string,
+): string | undefined =>
+  Object.values(overrides)
+    .map((services) => services?.[service]?.[region])
+    .find((endpoint) => endpoint !== undefined);

@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  findEndpointOverrideForRegion,
   getDefaultEndpointsPath,
   getEndpointOverride,
   loadEndpointOverrides,
@@ -32,6 +33,22 @@ describe("endpoint overrides", () => {
     expect(
       getEndpointOverride(overrides, partition, "ec2", region),
     ).toBe(`https://ec2.${region}.example.invalid`);
+  });
+
+  test("finds an override by region alone for every partition", async () => {
+    const overrides = await loadEndpointOverrides({
+      path: resolve(fixtureRoot, "endpoints.valid.yaml"),
+    });
+    for (const [partition, region] of partitionCases) {
+      const services = overrides[partition] ?? {};
+      for (const service of Object.keys(services)) {
+        expect(findEndpointOverrideForRegion(overrides, service, region)).toBe(
+          getEndpointOverride(overrides, partition, service, region),
+        );
+      }
+    }
+    expect(findEndpointOverrideForRegion(overrides, "no-such-service", "us-east-1")).toBeUndefined();
+    expect(findEndpointOverrideForRegion({}, "sts", "us-gov-west-1")).toBeUndefined();
   });
 
   test("returns no override for an absent service or region", async () => {

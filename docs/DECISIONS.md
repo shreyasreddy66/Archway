@@ -160,3 +160,23 @@ committed (it is git-ignored). Supersedes the package named in A12.
 
 **Reason:** This is the release the project owner supplied; a copied subset
 keeps the runtime offline and the repository small.
+
+### B3 — Identity request shape (PROVISIONAL – review)
+
+**Decision:** `GET /api/identity` takes `region`, optional `profile`, and
+optional `roleArn` as query parameters; the per-scan external ID travels only in
+the `X-AWS-External-Id` request header. Unknown query fields are rejected.
+
+**Reason:** The plan fixes the method as `GET`. Keeping the external ID out of
+the URL keeps it out of browser history and any access log.
+
+### B4 — Endpoint override lookup before the partition is known
+
+**Decision:** Before `GetCallerIdentity`, the STS client's endpoint override is
+found by service and region across all partitions in `endpoints.yaml` (region
+names are unique across partitions). After identity, lookups use the partition
+derived from the caller ARN.
+
+**Reason:** The partition is read from the caller ARN (spec), so it cannot be
+used to pick the STS endpoint that returns that ARN; no region-name heuristic is
+introduced.

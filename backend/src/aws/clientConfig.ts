@@ -3,6 +3,7 @@ import { Agent } from "node:https";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 
 import {
+  findEndpointOverrideForRegion,
   getEndpointOverride,
   type EndpointOverrides,
   type SupportedPartition,
@@ -50,7 +51,8 @@ export const buildAwsClientConfig = async (
   input: Readonly<{
     environment: Environment;
     overrides: EndpointOverrides;
-    partition: SupportedPartition;
+    /** Omitted before the caller's partition is known (identity confirmation). */
+    partition?: SupportedPartition;
     region: string;
     service: string;
   }>,
@@ -59,12 +61,10 @@ export const buildAwsClientConfig = async (
     readTextFile?: ReadTextFile;
   }> = {},
 ): Promise<AwsClientRuntimeConfig> => {
-  const endpoint = getEndpointOverride(
-    input.overrides,
-    input.partition,
-    input.service,
-    input.region,
-  );
+  const endpoint =
+    input.partition === undefined
+      ? findEndpointOverrideForRegion(input.overrides, input.service, input.region)
+      : getEndpointOverride(input.overrides, input.partition, input.service, input.region);
   const fipsSetting = parseFipsEnvironmentValue(
     input.environment.AWS_USE_FIPS_ENDPOINT,
   );
