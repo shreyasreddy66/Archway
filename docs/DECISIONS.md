@@ -219,3 +219,16 @@ left to the endpoint slice (Task 7.4).
 
 **Reason:** A stub may be shared by several VPCs (a transit gateway), so the
 Region is the only parent that is always correct; IDs stay deterministic.
+
+### B8 — VPC endpoint placement and edge direction (PROVISIONAL – review)
+
+**Decision:** Gateway endpoints sit in their VPC and receive `endpoint` edges
+from each subnet whose governing route table is listed on the endpoint or routes
+to it (labelled with the prefix-list ID). Interface endpoints with one subnet sit
+in that subnet; with several they sit at VPC level, list the subnets in
+`attachments`, and emit `subnet-attachment` edges from the endpoint to each
+subnet. When endpoint discovery fails, endpoint routes target
+`external:vpc-endpoint` stubs.
+
+**Reason:** Matches the spec's multi-AZ placement rule and its traffic-direction
+rule for routed paths.

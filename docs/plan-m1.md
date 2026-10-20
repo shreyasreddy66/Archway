@@ -699,7 +699,7 @@ Acceptance:
 - No route edge points to a resource that lacks either a node or an explicitly
   modeled external target.
 
-#### Task 7.4 — Collect VPC endpoints and endpoint routes (50 min)
+#### [x] Task 7.4 — Collect VPC endpoints and endpoint routes (50 min)
 
 Extend the EC2 collector for gateway and interface VPC endpoints, including
 subnet attachments and route-table relationships needed by the Skeleton graph.

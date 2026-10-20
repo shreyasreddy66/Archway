@@ -212,7 +212,8 @@ describe("gateway nodes and partial failures", () => {
     mock.on(DescribeRouteTablesCommand).rejects(Object.assign(new Error("x"), { name: "AccessDenied" }));
     const result = await collect();
 
-    expect(result.edges).toEqual([]);
+    // Only route-table-independent endpoint attachments remain.
+    expect(result.edges.filter((edge) => edge.kind !== "subnet-attachment")).toEqual([]);
     expect(result.nodes.some((node) => node.id === igw)).toBe(true);
     expect(result.warnings).toContainEqual(
       expect.objectContaining({ code: "access-denied", message: expect.stringContaining("DescribeRouteTables") }),

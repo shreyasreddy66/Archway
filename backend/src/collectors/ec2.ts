@@ -3,6 +3,7 @@ import {
   paginateDescribeNatGateways,
   paginateDescribeRouteTables,
   paginateDescribeSubnets,
+  paginateDescribeVpcEndpoints,
   paginateDescribeVpcs,
   type EC2Client,
 } from "@aws-sdk/client-ec2";
@@ -18,6 +19,7 @@ import {
   type Ec2RegionContext,
 } from "./ec2Common.js";
 
+import { normalizeEndpoints, vpcEndpointSchema } from "./ec2Endpoints.js";
 import {
   internetGatewaySchema,
   natGatewaySchema,
@@ -36,6 +38,7 @@ export const ec2Collector = {
     "ec2:DescribeNatGateways",
     "ec2:DescribeRouteTables",
     "ec2:DescribeSubnets",
+    "ec2:DescribeVpcEndpoints",
     "ec2:DescribeVpcs",
   ],
 } as const;
@@ -76,6 +79,7 @@ const internetGatewayPageSchema = z.object({
   InternetGateways: z.array(internetGatewaySchema).optional(),
 });
 const natGatewayPageSchema = z.object({ NatGateways: z.array(natGatewaySchema).optional() });
+const vpcEndpointPageSchema = z.object({ VpcEndpoints: z.array(vpcEndpointSchema).optional() });
 
 type Vpc = z.infer<typeof vpcSchema>;
 type Subnet = z.infer<typeof subnetSchema>;
@@ -194,7 +198,7 @@ export const collectEc2Region = async (
   const vpcNodeIds = new Map(vpcs.items.map((vpc, index) => [vpc.VpcId, vpcNodes[index]?.id ?? ""]));
   const warnings: ScanWarning[] = [];
 
-  const [subnets, routeTables, internetGateways, natGateways] = await Promise.all([
+  const [subnets, routeTables, internetGateways, natGateways, endpoints] = await Promise.all([
     collectPages("DescribeSubnets", context.region, paginateDescribeSubnets({ client }, {}), (page) =>
       subnetPageSchema.parse(page).Subnets ?? [],
     ),
@@ -210,8 +214,11 @@ export const collectEc2Region = async (
     collectPages("DescribeNatGateways", context.region, paginateDescribeNatGateways({ client }, {}), (page) =>
       natGatewayPageSchema.parse(page).NatGateways ?? [],
     ),
+    collectPages("DescribeVpcEndpoints", context.region, paginateDescribeVpcEndpoints({ client }, {}), (page) =>
+      vpcEndpointPageSchema.parse(page).VpcEndpoints ?? [],
+    ),
   ]);
-  for (const outcome of [subnets, routeTables, internetGateways, natGateways]) {
+  for (const outcome of [subnets, routeTables, internetGateways, natGateways, endpoints]) {
     if (!outcome.ok) {
       warnings.push(outcome.warning);
     }
@@ -233,24 +240,33 @@ export const collectEc2Region = async (
     });
   }
 
+  const collectedSubnets = placedSubnets.map(({ subnet, node }) => ({
+    subnetId: subnet.SubnetId,
+    vpcId: subnet.VpcId,
+    nodeId: node.id,
+    az: subnet.AvailabilityZone,
+  }));
+  const routeTableItems = routeTables.ok ? routeTables.items : [];
   const routing = normalizeRouteNetwork({
     context,
     vpcNodeIds,
-    subnets: placedSubnets.map(({ subnet, node }) => ({
-      subnetId: subnet.SubnetId,
-      vpcId: subnet.VpcId,
-      nodeId: node.id,
-      az: subnet.AvailabilityZone,
-    })),
-    routeTables: routeTables.ok ? routeTables.items : [],
+    subnets: collectedSubnets,
+    routeTables: routeTableItems,
     internetGateways: internetGateways.ok ? internetGateways.items : undefined,
     natGateways: natGateways.ok ? natGateways.items : undefined,
   });
+  const endpointResult = normalizeEndpoints({
+    context,
+    vpcNodeIds,
+    subnets: collectedSubnets,
+    routeTables: routeTableItems,
+    endpoints: endpoints.ok ? endpoints.items : undefined,
+  });
 
   return {
-    nodes: [...vpcNodes, ...subnetNodes, ...routing.nodes],
-    edges: routing.edges,
-    warnings: [...warnings, ...routing.warnings],
+    nodes: [...vpcNodes, ...subnetNodes, ...routing.nodes, ...endpointResult.nodes],
+    edges: [...routing.edges, ...endpointResult.edges],
+    warnings: [...warnings, ...routing.warnings, ...endpointResult.warnings],
   };
 };
 

@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 7.4 Collect VPC endpoints and endpoint routes
+NEXT: 9.2 Read the latest cached scan through the API
 
 ## Run summary
 
@@ -583,4 +583,23 @@ NEXT: 7.4 Collect VPC endpoints and endpoint routes
   the built graph validates; identical output from reversed, repaginated
   input. 312 tests pass.
 - New dependencies: none (all three Describe actions were allowlisted in 7.1).
+- Golden files: none.
+
+### Task 7.4 — VPC endpoints and endpoint routes
+
+- Summary: Added pure `ec2Endpoints.ts` and wired `DescribeVpcEndpoints` into
+  the EC2 collector (now declaring all six Describe actions). Gateway endpoints
+  get subnet → endpoint `endpoint` edges labelled with the prefix list;
+  interface endpoints are placed per decision B8 with deduplicated, sorted
+  attachments and endpoint → subnet `subnet-attachment` edges. Denied discovery
+  warns and endpoint routes fall back to stubs.
+- Files: `backend/src/collectors/ec2Endpoints.ts`, `ec2Endpoints.test.ts`,
+  `ec2.ts`, `ec2Routes.test.ts` (route-denied assertion now ignores
+  route-table-independent attachment edges), `docs/DECISIONS.md`.
+- Tests: gateway/interface normalization; edge kinds and directions; a
+  multi-subnet endpoint appears once at VPC level in the built graph;
+  single-subnet placement with duplicate subnet IDs; denied discovery warning,
+  stubs, and a valid graph; the single collector returns every M1 network type.
+  318 tests pass.
+- New dependencies: none.
 - Golden files: none.
