@@ -1,0 +1,6 @@
+import {
+  GetCallerIdentityCommand as IdentityCommand,
+} from "@aws-sdk/client-sts";
+import { ListAccountAliasesCommand } from "@aws-sdk/client-iam";
+
+export { IdentityCommand, ListAccountAliasesCommand };

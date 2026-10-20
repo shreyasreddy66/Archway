@@ -2,12 +2,12 @@
 
 ## Run summary
 
-- Completed: 1.1, 1.2.
+- Completed: 1.1, 1.2, 2.1.
 - Blocked: none.
 - Provisional decisions to review: none.
-- Remaining: 2.1 through 11.2.
-- Review first: Jest 29/ts-jest 29 ESM invocation uses Node's
-  `--experimental-vm-modules` flag and repository-local caches.
+- Remaining: 3.1 through 11.2.
+- Review first: the all-`backend/src` AWS SDK import guard and its strict ban on
+  default/namespace imports from SDK client packages.
 
 ## Task log
 
@@ -50,4 +50,21 @@
   tests); React Testing Library and jest-dom (required frontend component test
   stack); Jest type declarations (strict test compilation). All are development
   dependencies and need no runtime network access.
+- Golden files: none.
+
+### Task 2.1 — AWS command allowlist and backend import guard
+
+- Summary: Added the typed initial allowlist, mutating-command prefix check,
+  recursive TypeScript-AST scan of every `.ts`/`.tsx` file under
+  `backend/src`, and a synchronized read-only least-privilege policy containing
+  STS identity and best-effort IAM alias lookup.
+- Files: `backend/src/aws/allowedCommands.ts` and test,
+  `backend/test/fixtures/{allowed-import,disallowed-import}.ts.txt`,
+  `backend/policies/least-privilege.json`, and the collectors directory marker.
+- Tests: 15 new assertions cover allowed/aliased imports, unlisted/default/
+  namespace imports, every prohibited mutation prefix, recursive real-source
+  scanning, and IAM-policy synchronization. All required checks pass (18 tests
+  total across workspaces).
+- New dependencies: none; the guard uses the TypeScript compiler API already
+  installed for strict compilation.
 - Golden files: none.

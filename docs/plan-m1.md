@@ -113,7 +113,7 @@ Library implement the test stack required by the spec.
 
 ### 2. AWS command allowlist
 
-#### Task 2.1 — Add the command allowlist and backend import guard (45 min)
+#### [x] Task 2.1 — Add the command allowlist and backend import guard (45 min)
 
 Create a typed allowlist containing only the read-only SDK v3 command imports
 needed by Milestone 1. The guard must recursively inspect every TypeScript file

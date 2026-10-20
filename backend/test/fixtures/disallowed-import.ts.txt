@@ -1,0 +1,6 @@
+import DefaultEc2, * as Ec2 from "@aws-sdk/client-ec2";
+import {
+  DeleteVpcCommand as RemoveVpcCommand,
+} from "@aws-sdk/client-ec2";
+
+export { DefaultEc2, Ec2, RemoveVpcCommand };
