@@ -2,12 +2,12 @@
 
 ## Run summary
 
-- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1.
+- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2.
 - Blocked: none.
 - Provisional decisions to review: none.
-- Remaining: 4.2 through 11.2.
-- Review first: endpoint override validation and the explicit override-before-
-  SDK/FIPS precedence exercised by the lookup test.
+- Remaining: 4.3 through 11.2.
+- Review first: client configuration makes an explicit endpoint override set
+  `useFipsEndpoint: false`, enforcing the recorded precedence decision.
 
 ## Task log
 
@@ -130,4 +130,21 @@
 - New dependencies: backend declarations for Zod (external-input validation)
   and `yaml` (the decided local override format); both were already installed
   in the workspace, bundle locally, and perform no network access at runtime.
+- Golden files: none.
+
+### Task 4.2 — Partition-aware AWS client configuration
+
+- Summary: Added injectable AWS SDK client configuration with adaptive retries,
+  strict FIPS environment parsing, explicit endpoint override precedence, and
+  `AWS_CA_BUNDLE` loading into a Smithy Node HTTPS handler. CA read errors are
+  sanitized and contents are never persisted/logged.
+- Files: `backend/src/aws/clientConfig.ts` and adjacent tests,
+  `fixtures/certs/test-ca.pem`, backend/root dependency manifests.
+- Tests: adaptive retry, SDK fallback, override-over-FIPS behavior, true/false
+  environment forms, invalid FIPS input, injected CA content/handler, and
+  sanitized unreadable-file errors. All required checks pass (85 tests total
+  across workspaces).
+- New dependencies: `@smithy/node-http-handler` creates the SDK-compatible
+  HTTPS transport needed to honor private CA bundles; it is local/offline at
+  runtime.
 - Golden files: none.

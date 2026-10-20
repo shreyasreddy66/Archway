@@ -270,7 +270,7 @@ Acceptance:
 Dependency justification to report: a YAML parser is needed for the local
 endpoint and tag-rules formats and operates fully offline at runtime.
 
-#### Task 4.2 — Build partition-aware AWS client configuration (50 min)
+#### [x] Task 4.2 — Build partition-aware AWS client configuration (50 min)
 
 Add pure configuration assembly for SDK adaptive retry, endpoint overrides,
 `AWS_USE_FIPS_ENDPOINT`, and an HTTPS agent using the CA bundle named by
