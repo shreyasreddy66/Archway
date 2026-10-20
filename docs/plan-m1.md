@@ -458,7 +458,7 @@ Acceptance:
 - Tokens are absent from logs, response bodies after exchange, persistent
   storage, localStorage, and sessionStorage.
 
-#### [BLOCKED] Task 5.2 — Enforce Host and Origin policy (45 min)
+#### [x] Task 5.2 — Enforce Host and Origin policy (45 min)
 
 Validate authority syntax and require every request Host to equal the actual
 session origin. Static and SPA `GET` requests need only that valid Host. Every

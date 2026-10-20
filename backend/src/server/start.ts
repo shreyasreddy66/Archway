@@ -20,7 +20,7 @@ export const startServer = async (
 ): Promise<Readonly<{ address: string; app: FastifyInstance }>> => {
   const sessions = createSessionManager();
   const app = await createApp(sessions);
-  const address = await app.listen(serverListenOptions);
+  const address = await app.listen({ ...serverListenOptions });
   const bootstrapToken = sessions.createBootstrapToken();
   const bootstrapUrl = `${address}/bootstrap?token=${encodeURIComponent(bootstrapToken)}`;
   await openBrowser(bootstrapUrl);

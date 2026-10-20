@@ -1,8 +1,6 @@
 # Milestone 1 Progress
 
-STOPPED: Task 11.2 requires the official AWS Architecture Icons package, which
-is not present in the repository. Obtaining it would require network access
-outside the npm registry, an explicit hard stop for this autonomous run.
+NEXT: 7.1 Add scrubbed EC2 network fixtures and collector test harness
 
 ## Run summary
 
@@ -347,3 +345,26 @@ outside the npm registry, an explicit hard stop for this autonomous run.
 - Golden files: added `fixtures/golden/minimal-network-layout.json` as the
   intentional deterministic baseline for the minimal GovCloud containment
   fixture.
+
+### Task 5.2 — Host and Origin policy (unblocked)
+
+- Summary: Added a pure request policy that compares every request's Host with
+  the authority the server actually bound (`127.0.0.1:<port>` from
+  `server.address()`), so no default-port canonicalization is involved. It
+  validates authority syntax, fails closed before binding, rejects duplicate
+  Host headers, and for `/api/*` (and non-GET requests) requires an exact
+  `http://` Origin or `Sec-Fetch-Site: same-origin`; a present Origin that
+  mismatches, or cross-site Fetch Metadata, is rejected. The policy runs in the
+  `onRequest` hook before the cookie check and all route handlers. The launcher
+  now passes a copy of the listen options (Fastify mutated the shared constant).
+- Files: `backend/src/server/requestPolicy.ts`, `requestPolicy.test.ts`,
+  `app.ts`, `app.test.ts`, `start.ts`.
+- Tests: authority parsing/malformed cases; foreign Host, deceptive suffix,
+  localhost alias, wrong/missing port, malformed Host; foreign Origin, wrong
+  scheme, wrong/default port, `null` Origin; static GET without Origin; API with
+  exact Origin; API with same-origin Fetch Metadata; API with neither; bootstrap
+  with foreign Host leaves the token unused; unbound app fails closed. Server
+  integration tests now listen on 127.0.0.1:0 and inject explicit Host/Origin
+  with the session port. 183 tests pass across workspaces.
+- New dependencies: none.
+- Golden files: none.
