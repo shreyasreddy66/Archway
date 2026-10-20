@@ -813,7 +813,7 @@ Acceptance:
 
 - A valid cache can be read with AWS/network access disabled.
 
-#### Task 9.3 — Orchestrate and expose a Milestone 1 scan (55 min)
+#### [x] Task 9.3 — Orchestrate and expose a Milestone 1 scan (55 min)
 
 Compose identity confirmation, bounded parallel regional EC2 collection,
 containment graph building, and cache writing as an in-memory job. Authenticated

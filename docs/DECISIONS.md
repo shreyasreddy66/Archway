@@ -245,3 +245,19 @@ newest valid scan is returned.
 
 **Reason:** Simplest shape for the scan-age header and offline load; quarantine
 preserves evidence while keeping bad data out of the UI.
+
+### B10 — Scan job API shape (PROVISIONAL – review)
+
+**Decision:** `POST /api/scans` takes a strict body `{ accountId, regions,
+profile?, roleArn? }` plus the optional `X-AWS-External-Id` header and returns
+`202 { jobId }` (or `409 { jobId }` for an active job on the same account and
+normalized region set). `GET /api/scans/:jobId` returns `{ jobId, status,
+accountId, regions, regionProgress[], warnings[], scanId?, error? }` with
+status `queued | running | completed | failed`. The job re-confirms identity
+(STS in the first sorted region) and fails with a fixed message if the account
+differs from `accountId`. A region that throws is marked `failed`, adds a
+`region-failed` warning, and the partial graph is still cached. Jobs live in
+memory only.
+
+**Reason:** Implements decision A11 with the smallest request surface; the
+account check prevents scanning the wrong account after credentials change.

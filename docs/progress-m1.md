@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 9.3 Orchestrate and expose a Milestone 1 scan
+NEXT: 10.2 Add profile/account controls and identity confirmation
 
 ## Run summary
 
@@ -621,5 +621,31 @@ NEXT: 9.3 Orchestrate and expose a Milestone 1 scan
   or deleted; token/Host/Origin enforcement; summaries newest first; direct
   cache quarantine/miss/summary test. Reads use only the file system. 329 tests
   pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 9.3 — Orchestrate and expose a Milestone 1 scan
+
+- Summary: Added `createScanJobs` (closure state): per-target duplicate
+  detection, identity re-confirmation with account check, bounded parallel
+  regional collection (`mapWithConcurrency`, default cap 8), per-region
+  progress and accumulated warnings, containment graph building, and a cache
+  write through the 9.1 per-key lock. `ec2RegionCollectorFactory` resolves
+  credentials once per job and builds partition-aware, adaptive-retry EC2
+  clients per region. Added `POST /api/scans` and `GET /api/scans/:jobId`
+  (decision B10) and wired everything into the launcher, reading the app
+  version from `backend/package.json`.
+- Files: `backend/src/scan/runScan.ts`, `runScan.test.ts`,
+  `backend/src/server/routes/runScan.ts`, `runScan.test.ts`, `app.ts`,
+  `start.ts`, `docs/DECISIONS.md`.
+- Tests: concurrency cap and ordering (deferred barriers); two fixture regions
+  end to end through mocked EC2 with cap 1 and adaptive retry, cached and
+  readable; partial graph cached when one region fails; account mismatch
+  fails before collection and writes nothing; queued → running → completed
+  with per-region progress; 409 duplicate across reordered regions and
+  release after completion; no external ID, keys, profile, or role in job
+  JSON, cached file, or captured stdout/stderr. Routes: 202 + polling, 409,
+  seven invalid bodies, job ID validation/unknown job, no cancellation route,
+  token/Host/Origin. 348 tests pass; backend build passes.
 - New dependencies: none.
 - Golden files: none.
