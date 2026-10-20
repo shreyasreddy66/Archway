@@ -4,12 +4,16 @@
 
 - Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5,
   4.6, 5.1.
-- Blocked: none.
+- Blocked: 5.2. After three full-check attempts, its integration tests still
+  received 403 for valid loopback requests because the test/default origin
+  canonicalized the default HTTP port differently from the injected Host. The
+  task implementation was reverted as required and will receive the end-of-run
+  retry.
 - Provisional decisions to review: none.
-- Remaining: 5.2 through 11.2.
-- Review first: bootstrap/session cookie flow and the direct pin of
-  `light-my-request@6.6.0`, needed because its newer transitive release pulls a
-  Node 22-only ESM cookie package while this project targets Node 20+.
+- Remaining: 5.2 through 11.2; 5.3 is skipped while 5.2 is blocked.
+- Review first: the Task 5.2 default-port Host canonicalization described above,
+  then the bootstrap/session cookie flow and direct `light-my-request@6.6.0`
+  compatibility pin.
 
 ## Task log
 
@@ -230,4 +234,18 @@
   compatibility dependency because the newer transitive version requires a
   Node 22-only ESM cookie package, conflicting with the specified Node 20+
   baseline. All packages are installed locally and require no runtime download.
+- Golden files: none.
+
+### Task 5.2 — BLOCKED: Host and Origin policy
+
+- Summary: Implemented the request-policy module and server hook, but reverted
+  all implementation changes after the required three unsuccessful full-check
+  attempts. The last attempt passed typecheck and lint; two server integration
+  tests returned 403 because the default HTTP port was canonicalized out of the
+  configured origin while the injected Host retained it.
+- Files: only `docs/plan-m1.md` and this progress log retain the blocked status;
+  all Task 5.2 source/test changes were discarded.
+- Tests: the proposed policy unit suite passed. Existing server integration
+  tests failed at bootstrap and cookie-auth requests, so Task 5.2 is not done.
+- New dependencies: none.
 - Golden files: none.
