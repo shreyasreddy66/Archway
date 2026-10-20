@@ -8,3 +8,11 @@ export {
 export type { JsonValue, Node, TagReadState } from "./schema/node.js";
 export { edgeKindSchema, edgeOriginSchema, edgeSchema } from "./schema/edge.js";
 export type { Edge, EdgeKind, EdgeOrigin } from "./schema/edge.js";
+export {
+  deriveTagKeys,
+  expandRequiredTagKey,
+  isConnectsToTagKey,
+  parseRulesConfigYaml,
+  rulesConfigSchema,
+} from "./schema/rulesConfig.js";
+export type { RulesConfig } from "./schema/rulesConfig.js";

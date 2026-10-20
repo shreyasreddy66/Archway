@@ -2,12 +2,12 @@
 
 ## Run summary
 
-- Completed: 1.1, 1.2, 2.1, 3.1.
+- Completed: 1.1, 1.2, 2.1, 3.1, 3.2.
 - Blocked: none.
 - Provisional decisions to review: none.
-- Remaining: 3.2 through 11.2.
-- Review first: shared Node/Edge field choices, especially explicit
-  `tagReadState` and JSON-only `attrs`.
+- Remaining: 3.3 through 11.2.
+- Review first: strict rules-config union and the choice to accept numbered
+  connection keys starting at `.2`, matching the spec examples.
 
 ## Task log
 
@@ -82,4 +82,21 @@
   total across workspaces).
 - New dependencies: Zod provides the mandated shared runtime validation and
   inferred TypeScript types; it is bundled locally for offline runtime.
+- Golden files: none.
+
+### Task 3.2 — Rules-config schema and prefix helpers
+
+- Summary: Added strict Zod validation and YAML parsing for system/tag suffixes,
+  markings, default requirements, type/value rules, and exemptions. Added pure
+  prefix expansion, derived subsystem/connection keys, and exact numbered-key
+  recognition with no production hard-coding of the example prefix.
+- Files: `shared/src/schema/rulesConfig.ts` and adjacent tests,
+  `fixtures/config/tag-rules.egis.yaml`, shared exports, and dependency
+  manifests.
+- Tests: example YAML parsing, invalid section shapes, duplicate/empty entries,
+  non-default prefix derivation, placeholder expansion, valid base/numbered
+  connection keys, and near-match rejection. All required checks pass (54 tests
+  total across workspaces).
+- New dependencies: `yaml` parses the user-edited rules file and will be reused
+  for endpoint overrides; it is bundled locally and performs no network access.
 - Golden files: none.

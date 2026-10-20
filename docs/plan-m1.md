@@ -181,7 +181,7 @@ Acceptance:
 - Backend and frontend can import both schemas and inferred types from
   `shared`.
 
-#### Task 3.2 — Define the rules-config schema and prefix helpers (45 min)
+#### [x] Task 3.2 — Define the rules-config schema and prefix helpers (45 min)
 
 Represent the YAML rules shown in the spec and add pure helpers that derive the
 subsystem and numbered `ConnectsTo` keys from `tagPrefix` and suffixes. Do not

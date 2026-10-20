@@ -1,0 +1,19 @@
+system:
+  name: EGIS
+  tagPrefix: EGIS
+  subsystemSuffix: Subsystem
+  connectsToSuffix: ConnectsTo
+  connectsToDelimiter: ":"
+markings:
+  enabled: true
+  text: "UNCLASSIFIED"
+  color: "#007a33"
+defaults:
+  required: ["{prefix}.Subsystem", Owner, Environment]
+rules:
+  - types: ["ec2:*", "rds:*", "lambda:function"]
+    required: [CostCenter]
+  - key: Environment
+    allowed: [dev, test, prod]
+exempt:
+  types: ["ec2:route-table", "ec2:network-acl"]
