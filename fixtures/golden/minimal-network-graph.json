@@ -1,0 +1,58 @@
+{
+  "nodes": [
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture",
+      "type": "ec2:subnet",
+      "name": "fixture-subnet",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1a",
+      "parentId": "az:aws-us-gov:us-gov-west-1a:vpc-fixture",
+      "attachments": [],
+      "tags": {
+        "Name": "fixture-subnet"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "cidr": "192.0.2.0/28"
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture",
+      "type": "ec2:vpc",
+      "name": "fixture-vpc",
+      "region": "us-gov-west-1",
+      "parentId": "region:aws-us-gov:us-gov-west-1",
+      "attachments": [],
+      "tags": {
+        "Name": "fixture-vpc"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "cidr": "192.0.2.0/24"
+      }
+    },
+    {
+      "id": "az:aws-us-gov:us-gov-west-1a:vpc-fixture",
+      "type": "container:availability-zone",
+      "name": "us-gov-west-1a",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1a",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture",
+      "attachments": [],
+      "tags": {},
+      "tagReadState": "known",
+      "attrs": {}
+    },
+    {
+      "id": "region:aws-us-gov:us-gov-west-1",
+      "type": "container:region",
+      "name": "us-gov-west-1",
+      "region": "us-gov-west-1",
+      "attachments": [],
+      "tags": {},
+      "tagReadState": "known",
+      "attrs": {}
+    }
+  ],
+  "edges": []
+}

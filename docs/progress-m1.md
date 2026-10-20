@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 8.1 Build deterministic Region > VPC > AZ > subnet containment
+NEXT: 9.1 Write scans atomically and retain the last five
 
 ## Run summary
 
@@ -399,3 +399,31 @@ NEXT: 8.1 Build deterministic Region > VPC > AZ > subnet containment
   `DescribeRouteTables`, `DescribeInternetGateways`, `DescribeNatGateways`,
   `DescribeVpcEndpoints` to the allowlist and least-privilege policy.
 - Golden files: none.
+
+### Task 8.1 — Deterministic containment graph (unblocked)
+
+- Summary: Same design as the reverted attempt. `buildNetworkGraph` merges
+  collector results, creates `region:<partition>:<region>` containers for every
+  selected/observed region, synthesizes `az:<partition>:<az>:<vpc-id>`
+  containers under each VPC, moves subnets into them, places unparented
+  resources under their Region, and keeps multi-AZ/VPC-level resources at the
+  collector-assigned parent. Nodes, attachments, tags, edges, and warnings are
+  sorted by code-unit comparison and the graph is validated by the shared
+  `graphSchema`, which now also rejects dangling parent, attachment, and edge
+  references. Lint issues from the earlier attempt avoided (no unused bindings).
+- Files: `backend/src/graph/buildNetworkGraph.ts`, `buildNetworkGraph.test.ts`,
+  `shared/src/schema/scan.ts`, `scan.test.ts`,
+  `fixtures/golden/minimal-network-graph.json`, `backend/package.json`
+  (internal `@aws-diagrammer/shared` dependency), `backend/jest.config.cjs`
+  (shared source mapping), lockfile.
+- Tests: golden comparison (byte-exact) that also equals the minimal scan
+  fixture's graph; Region > VPC > AZ > subnet placement across two VPCs/AZs;
+  VPC-level IGW/endpoint and subnet-level NAT placement with sorted
+  attachments; empty selected region; byte-equivalent JSON from shuffled and
+  split collector input; duplicate IDs and dangling parent/edge references
+  rejected. Shared schema test for dangling references. 217 tests pass.
+- New dependencies: none external (backend now declares the internal shared
+  workspace so it consumes the canonical graph model).
+- Golden files: added `fixtures/golden/minimal-network-graph.json`
+  (intentional new baseline; identical content to the minimal scan fixture's
+  graph, ordered by node ID).

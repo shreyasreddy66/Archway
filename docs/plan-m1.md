@@ -728,7 +728,7 @@ Acceptance:
 
 ### 8. Containment graph
 
-#### [BLOCKED] Task 8.1 — Build deterministic Region > VPC > AZ > subnet containment (55 min)
+#### [x] Task 8.1 — Build deterministic Region > VPC > AZ > subnet containment (55 min)
 
 Convert the collector result into a validated `Scan` graph, synthesize stable
 Region and AZ container IDs, connect each node to its drawing parent, and sort

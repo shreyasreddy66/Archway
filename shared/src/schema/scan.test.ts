@@ -60,6 +60,41 @@ describe("scanSchema", () => {
     ).toBe(false);
   });
 
+  test("rejects dangling parent, attachment, and edge references", async () => {
+    const fixture = scanSchema.parse(await loadFixture());
+    const [first, ...rest] = fixture.graph.nodes;
+    expect(first).toBeDefined();
+    const withGraph = (graph: unknown) => scanSchema.safeParse({ ...fixture, graph });
+    const subnetId = "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture";
+
+    expect(
+      withGraph({ ...fixture.graph, nodes: [{ ...first, parentId: "missing-parent" }, ...rest] })
+        .success,
+    ).toBe(false);
+    expect(
+      withGraph({ ...fixture.graph, nodes: [{ ...first, attachments: ["missing"] }, ...rest] })
+        .success,
+    ).toBe(false);
+    expect(
+      withGraph({
+        ...fixture.graph,
+        edges: [{ source: subnetId, target: "missing", kind: "route", origin: "discovered" }],
+      }).success,
+    ).toBe(false);
+    expect(
+      withGraph({
+        ...fixture.graph,
+        edges: [{ source: "missing", target: subnetId, kind: "route", origin: "discovered" }],
+      }).success,
+    ).toBe(false);
+    expect(
+      withGraph({
+        ...fixture.graph,
+        edges: [{ source: subnetId, target: first?.id, kind: "route", origin: "discovered" }],
+      }).success,
+    ).toBe(true);
+  });
+
   test("rejects duplicate regions", async () => {
     const fixture = scanSchema.parse(await loadFixture());
 

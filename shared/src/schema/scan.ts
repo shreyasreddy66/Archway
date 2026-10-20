@@ -67,6 +67,35 @@ export const graphSchema = z
       }
       seenIds.add(node.id);
     });
+    graph.nodes.forEach((node, index) => {
+      if (node.parentId !== undefined && !seenIds.has(node.parentId)) {
+        context.addIssue({
+          code: "custom",
+          message: `dangling parent reference: ${node.parentId}`,
+          path: ["nodes", index, "parentId"],
+        });
+      }
+      node.attachments.forEach((attachment, attachmentIndex) => {
+        if (!seenIds.has(attachment)) {
+          context.addIssue({
+            code: "custom",
+            message: `dangling attachment reference: ${attachment}`,
+            path: ["nodes", index, "attachments", attachmentIndex],
+          });
+        }
+      });
+    });
+    graph.edges.forEach((edge, index) => {
+      (["source", "target"] as const).forEach((end) => {
+        if (!seenIds.has(edge[end])) {
+          context.addIssue({
+            code: "custom",
+            message: `dangling edge ${end}: ${edge[end]}`,
+            path: ["edges", index, end],
+          });
+        }
+      });
+    });
   });
 
 export const scanSchema = z
