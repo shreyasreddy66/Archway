@@ -786,7 +786,7 @@ Acceptance:
 - Tests never write to `~/.aws-diagrammer`; production defaults there only at
   runtime.
 
-#### Task 9.2 — Read the latest cached scan through the API (45 min)
+#### [x] Task 9.2 — Read the latest cached scan through the API (45 min)
 
 Expose authenticated metadata and latest-scan reads for the frontend, validating
 cached JSON before returning it and quarantining/reporting corrupt entries as a

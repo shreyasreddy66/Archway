@@ -9,7 +9,9 @@ import {
   type SessionManager,
 } from "./session.js";
 import { registerIdentityRoute, type ConfirmIdentity } from "./routes/identity.js";
+import type { ScanCache } from "../cache/scanCache.js";
 import { registerProfileRoutes, type ProfileRouteDependencies } from "./routes/profiles.js";
+import { registerScanCacheRoutes } from "./routes/scans.js";
 import { registerTargetRoutes, type TargetRouteDependencies } from "./routes/targets.js";
 import { registerStaticFrontend } from "./static.js";
 
@@ -20,6 +22,7 @@ export type AppOptions = Readonly<{
   confirmIdentity?: ConfirmIdentity;
   profiles?: ProfileRouteDependencies;
   targets?: TargetRouteDependencies;
+  scanCache?: ScanCache;
 }>;
 
 const singleHeader = (value: string | string[] | undefined): string | undefined =>
@@ -73,6 +76,9 @@ export const createApp = async (
   }
   if (options.targets !== undefined) {
     registerTargetRoutes(app, options.targets);
+  }
+  if (options.scanCache !== undefined) {
+    registerScanCacheRoutes(app, options.scanCache);
   }
 
   return app;

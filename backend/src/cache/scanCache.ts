@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promise
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import { scanSchema, type Scan } from "@aws-diagrammer/shared";
+import { scanSchema, type Scan, type ScanWarning } from "@aws-diagrammer/shared";
 import { z } from "zod";
 
 export const retainedScanCount = 5;
@@ -79,11 +79,32 @@ export const findCredentialPaths = (value: unknown, path = "$"): string[] => {
   return [];
 };
 
+export type CachedScanSummary = Readonly<{ scanId: string; scannedAt: string }>;
+
+export type LatestScanRead = Readonly<{ scan: Scan | undefined; warnings: ScanWarning[] }>;
+
 export type ScanCache = Readonly<{
   writeScan: (scan: unknown) => Promise<string>;
   listScanFiles: (accountId: string, regions: readonly string[]) => Promise<string[]>;
   readLatestScan: (accountId: string, regions: readonly string[]) => Promise<Scan | undefined>;
+  /** Newest valid scan; corrupt or credential-shaped files are quarantined, never deleted. */
+  readLatestValidScan: (accountId: string, regions: readonly string[]) => Promise<LatestScanRead>;
+  listScanSummaries: (accountId: string, regions: readonly string[]) => Promise<CachedScanSummary[]>;
 }>;
+
+export const quarantineSuffix = ".corrupt";
+
+const parseScanFileName = (name: string): CachedScanSummary | undefined => {
+  const match = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(\d{3})Z--(.+)\.json$/u.exec(name);
+  if (match === null) {
+    return undefined;
+  }
+  const [, year, month, day, hour, minute, second, millis, scanId] = match;
+  return {
+    scanId: scanId ?? "",
+    scannedAt: `${year}-${month}-${day}T${hour}:${minute}:${second}.${millis}Z`,
+  };
+};
 
 export type ScanCacheOptions = Readonly<{
   root?: string;
@@ -170,5 +191,45 @@ export const createScanCache = ({
     return scanSchema.parse(JSON.parse(text));
   };
 
-  return { writeScan, listScanFiles, readLatestScan };
+  const parseCachedScan = (text: string): Scan | undefined => {
+    try {
+      const scan = scanSchema.parse(JSON.parse(text));
+      return findCredentialPaths(scan).length === 0 ? scan : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
+  const readLatestValidScan = async (
+    accountId: string,
+    regions: readonly string[],
+  ): Promise<LatestScanRead> => {
+    const directory = directoryFor(accountId, regions);
+    const warnings: ScanWarning[] = [];
+    const files = await listScanFiles(accountId, regions);
+    for (const name of [...files].reverse()) {
+      const path = join(directory, name);
+      const scan = parseCachedScan(await fileSystem.readTextFile(path));
+      if (scan !== undefined) {
+        return { scan, warnings };
+      }
+      await fileSystem.renameFile(path, `${path}${quarantineSuffix}`);
+      warnings.push({
+        service: "cache",
+        code: "cache-corrupt",
+        message: "A cached scan failed validation and was quarantined",
+      });
+    }
+    return { scan: undefined, warnings };
+  };
+
+  const listScanSummaries = async (accountId: string, regions: readonly string[]) =>
+    (await listScanFiles(accountId, regions))
+      .flatMap((name) => {
+        const summary = parseScanFileName(name);
+        return summary === undefined ? [] : [summary];
+      })
+      .reverse();
+
+  return { writeScan, listScanFiles, readLatestScan, readLatestValidScan, listScanSummaries };
 };

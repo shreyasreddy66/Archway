@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 9.2 Read the latest cached scan through the API
+NEXT: 9.3 Orchestrate and expose a Milestone 1 scan
 
 ## Run summary
 
@@ -601,5 +601,25 @@ NEXT: 9.2 Read the latest cached scan through the API
   single-subnet placement with duplicate subnet IDs; denied discovery warning,
   stubs, and a valid graph; the single collector returns every M1 network type.
   318 tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 9.2 — Read the latest cached scan through the API
+
+- Summary: Added `readLatestValidScan` (validates newest-first, quarantines
+  corrupt or credential-shaped files with a `.corrupt` suffix, returns
+  warnings) and `listScanSummaries` to the cache, and authenticated
+  `GET /api/scans/latest` and `GET /api/scans` routes with strict
+  account/region-set query validation (decision B9). Wired the default cache
+  into the launcher.
+- Files: `backend/src/server/routes/scans.ts`, `scans.test.ts`,
+  `backend/src/cache/scanCache.ts` (+ test), `app.ts`, `start.ts`,
+  `docs/DECISIONS.md`.
+- Tests: latest scan per account and normalized (deduplicated, reordered)
+  region set; miss as HTTP 200; five invalid query forms; corrupt JSON and a
+  schema-valid scan carrying `SecretAccessKey` are quarantined, never returned
+  or deleted; token/Host/Origin enforcement; summaries newest first; direct
+  cache quarantine/miss/summary test. Reads use only the file system. 329 tests
+  pass.
 - New dependencies: none.
 - Golden files: none.

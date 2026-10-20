@@ -232,3 +232,16 @@ subnet. When endpoint discovery fails, endpoint routes target
 
 **Reason:** Matches the spec's multi-AZ placement rule and its traffic-direction
 rule for routed paths.
+
+### B9 — Cache read API and quarantine (PROVISIONAL – review)
+
+**Decision:** `GET /api/scans/latest?accountId=&regions=a,b` returns
+`{ status: "hit", scan, warnings }` or `{ status: "miss", warnings }` (HTTP 200
+either way). `GET /api/scans?accountId=&regions=` lists `{ scanId, scannedAt }`
+newest first, derived from file names. A cached file that fails schema
+validation or contains credential-shaped fields is renamed with a `.corrupt`
+suffix (never deleted), reported as a `cache-corrupt` warning, and the next
+newest valid scan is returned.
+
+**Reason:** Simplest shape for the scan-age header and offline load; quarantine
+preserves evidence while keeping bad data out of the UI.

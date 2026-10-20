@@ -6,6 +6,7 @@ import { loadEndpointOverrides } from "../aws/endpoints.js";
 import { discoverProfiles } from "../aws/profiles.js";
 import { buildRegionCatalog, loadSdkPartitionMetadata } from "../aws/regions.js";
 import { readSavedTargets, writeSavedTargets } from "../targets/targetStore.js";
+import { createScanCache } from "../cache/scanCache.js";
 import { createApp } from "./app.js";
 import { createSessionManager } from "./session.js";
 import { defaultStaticRoot } from "./static.js";
@@ -40,6 +41,7 @@ export const startServer = async (
       readTargets: () => readSavedTargets(),
       writeTargets: (targets) => writeSavedTargets(targets),
     },
+    scanCache: createScanCache(),
   });
   const address = await app.listen({ ...serverListenOptions });
   const bootstrapToken = sessions.createBootstrapToken();

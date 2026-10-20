@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "@jest/globals";
 import { scanSchema, type Scan } from "@aws-diagrammer/shared";
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +10,7 @@ import {
   findCredentialPaths,
   getDefaultScanCacheRoot,
   nodeScanCacheFileSystem,
+  quarantineSuffix,
   regionSetKey,
   retainedScanCount,
   scanFileName,
@@ -247,5 +248,30 @@ describe("scan cache writes", () => {
 
     expect(findCredentialPaths(written)).toEqual([]);
     expect(findCredentialPaths({ a: [{ Credentials: {} }] })).toEqual(["$.a[0].Credentials"]);
+  });
+
+  test("reads the newest valid scan, quarantining invalid files without deleting them", async () => {
+    const cache = createScanCache({ root });
+    await cache.writeScan(scanAt(1));
+    const directory = join(root, accountId, "us-gov-west-1");
+    const corruptName = scanFileName(scanAt(2));
+    await writeFile(join(directory, corruptName), "{");
+
+    const read = await cache.readLatestValidScan(accountId, ["us-gov-west-1"]);
+
+    expect(read.scan?.scanId).toBe(scanAt(1).scanId);
+    expect(read.warnings).toEqual([
+      { service: "cache", code: "cache-corrupt", message: "A cached scan failed validation and was quarantined" },
+    ]);
+    expect((await readdir(directory)).sort()).toEqual(
+      [scanFileName(scanAt(1)), `${corruptName}${quarantineSuffix}`].sort(),
+    );
+    expect(await cache.readLatestValidScan("123456789012", ["us-gov-west-1"])).toEqual({
+      scan: undefined,
+      warnings: [],
+    });
+    expect(await cache.listScanSummaries(accountId, ["us-gov-west-1"])).toEqual([
+      { scanId: scanAt(1).scanId, scannedAt: "2026-10-20T12:01:00.000Z" },
+    ]);
   });
 });
