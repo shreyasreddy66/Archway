@@ -336,7 +336,7 @@ Dependency justification to report: AWS SDK v3 credential providers and STS
 support the mandated default chain, profiles, identity, and optional role
 assumption.
 
-#### Task 4.4 — Derive partition from caller ARN (30 min)
+#### [x] Task 4.4 — Derive partition from caller ARN (30 min)
 
 Parse the caller ARN at the validation boundary and map only the four supported
 partitions.

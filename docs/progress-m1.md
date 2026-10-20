@@ -2,13 +2,12 @@
 
 ## Run summary
 
-- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3.
+- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4.
 - Blocked: none.
 - Provisional decisions to review: none.
-- Remaining: 4.4 through 11.2.
-- Review first: environment detection treats any static credential variable as
-  authoritative, so partial environment credentials fail safely rather than
-  falling through to a profile.
+- Remaining: 4.5 through 11.2.
+- Review first: caller ARN validation intentionally accepts IAM/STS principals
+  only and rejects unsupported partitions instead of guessing.
 
 ## Task log
 
@@ -166,4 +165,16 @@
   assume-role flow; `@smithy/types` supplies directly imported provider types.
   They are installed locally and only contact AWS when the application runs a
   user-requested identity/scan flow.
+- Golden files: none.
+
+### Task 4.4 — Partition derivation
+
+- Summary: Added strict caller-ARN validation and partition derivation for
+  commercial, GovCloud, ISO, and ISO-B identities without endpoint/region
+  heuristics.
+- Files: `backend/src/aws/partition.ts` and adjacent tests.
+- Tests: representative IAM/STS ARNs for all four partitions plus malformed,
+  unsupported, wrong-service, bad-account, and missing-resource rejection. All
+  required checks pass (101 tests total across workspaces).
+- New dependencies: none.
 - Golden files: none.
