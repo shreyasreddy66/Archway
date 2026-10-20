@@ -10,18 +10,25 @@ import {
 } from "@esri/calcite-components-react";
 import { useState } from "react";
 
+import type { Scan } from "@aws-diagrammer/shared";
+
 import type { ApiClient } from "./api/client.js";
 import AccountForm, { type ConfirmedAccount } from "./features/account/AccountForm.js";
+import ScanAge from "./features/scan/ScanAge.js";
+import ScanControls from "./features/scan/ScanControls.js";
 
 export type AppProps = Readonly<{
   error?: string;
   loading?: boolean;
   /** API client; omitted when rendering the bare shell. */
   client?: ApiClient;
+  /** Clock for the scan-age header; injected in tests. */
+  now?: () => Date;
 }>;
 
-const App = ({ error, loading = false, client }: AppProps) => {
+const App = ({ error, loading = false, client, now = () => new Date() }: AppProps) => {
   const [account, setAccount] = useState<ConfirmedAccount | undefined>();
+  const [scan, setScan] = useState<Scan | undefined>();
   return (
     <div className="app-root" role="application" aria-label="AWS Architecture Diagrammer">
       <CalciteShell>
@@ -35,6 +42,7 @@ const App = ({ error, loading = false, client }: AppProps) => {
                     account.identity.alias === undefined ? "" : ` (${account.identity.alias})`
                   } · ${account.identity.partition}`}
             </p>
+            {account === undefined ? null : <ScanAge scannedAt={scan?.scannedAt} now={now()} />}
           </header>
         </CalciteNavigation>
 
@@ -59,6 +67,9 @@ const App = ({ error, loading = false, client }: AppProps) => {
             )}
             {client !== undefined && account === undefined ? (
               <AccountForm client={client} onConfirmed={setAccount} />
+            ) : null}
+            {client !== undefined && account !== undefined ? (
+              <ScanControls client={client} account={account} onScanLoaded={(loaded) => setScan(loaded)} />
             ) : null}
             {!loading && error === undefined ? (
               <section aria-label="Diagram workspace" className="canvas-placeholder">

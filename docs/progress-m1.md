@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 10.3 Add region selection, scan action, and scan-age header
+NEXT: 11.2 Render React Flow nested groups with canvas controls
 
 ## Run summary
 
@@ -677,4 +677,34 @@ NEXT: 10.3 Add region selection, scan action, and scan-age header
   mismatch blocking, buttons. 367 tests pass; frontend production build passes.
 - New dependencies: none new to the repository; the frontend now declares
   `zod` (already used by shared) for response validation.
+- Golden files: none.
+
+### Task 10.3 — Region selection, scan action, and scan-age header
+
+- Summary: Extended the API client with regions, scan start (202/409 →
+  `duplicate`), job polling, and latest-scan reads, all Zod-validated.
+  `ScanControls` lists regions for the confirmed partition as Calcite
+  checkboxes (override-only regions included, no discovery call), initializes
+  from the stored account preference or the profile/identity region, persists
+  only region names per account ID, reloads the cached scan when the region set
+  changes, starts a scan, polls by job ID (following a duplicate's existing
+  job), and renders per-region progress, coverage warnings, and sanitized
+  failures without hiding a partial graph. `ScanAge` renders fresh/aged/missing
+  states from the cached timestamp and an injected clock. App shows both after
+  identity confirmation (decision B12).
+- Files: `frontend/src/features/scan/ScanControls.tsx`, `ScanControls.test.tsx`,
+  `ScanAge.tsx`, `ScanAge.test.tsx`, `regionPreferences.ts`,
+  `regionPreferences.test.ts`, `frontend/src/api/client.ts`, `client.test.ts`,
+  `features/account/AccountForm.tsx` (+ test; narrowed client type),
+  `frontend/src/test/calciteMock.tsx`, `App.tsx`, `App.test.tsx`,
+  `docs/DECISIONS.md`.
+- Tests: default region and multi-select; override-only region with a single
+  partition-catalog request; account-keyed persistence/reload without
+  credential or profile data; scan disabled until confirmation and a region;
+  job start, polling, progress, warnings, cache reload; duplicate 409 follows
+  the existing job; warnings with a partial graph; failed job error; age
+  states with a fixed clock; corrupt/blocked storage; client scan methods;
+  App header updates after the cache loads. 392 tests pass; frontend build
+  passes.
+- New dependencies: none.
 - Golden files: none.

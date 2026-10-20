@@ -929,7 +929,7 @@ Acceptance:
 
 - No credential value is written to local/session storage.
 
-#### Task 10.3 — Add region selection, scan action, and scan-age header (55 min)
+#### [x] Task 10.3 — Add region selection, scan action, and scan-age header (55 min)
 
 Add an accessible multi-select populated from SDK partition metadata plus local
 endpoint-override regions and initialized from the profile region. Add a scan

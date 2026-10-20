@@ -1,9 +1,10 @@
 import { describe, expect, test } from "@jest/globals";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import type { ApiClient } from "./api/client.js";
 import App from "./App.js";
 import { calciteAssetPath, configureCalciteAssets } from "./calcite.js";
 
@@ -53,5 +54,51 @@ describe("offline Calcite application shell", () => {
 
     expect(contents.join("\n")).not.toMatch(/https?:\/\//iu);
     expect(contents.join("\n")).not.toMatch(/@import\s+url/iu);
+  });
+
+  test("updates the scan-age header after the cached scan loads", async () => {
+    const identity = {
+      accountId: "111122223333",
+      principalArn: "arn:aws-us-gov:sts::111122223333:assumed-role/ExampleRole/example-session",
+      partition: "aws-us-gov" as const,
+    };
+    const client: ApiClient = {
+      getProfiles: () =>
+        Promise.resolve({ usingEnvironmentCredentials: false, profileSelectionEnabled: true, profiles: [] }),
+      getTargets: () => Promise.resolve([]),
+      saveTargets: (targets) => Promise.resolve([...targets]),
+      confirmIdentity: () => Promise.resolve(identity),
+      getRegions: () => Promise.resolve(["us-gov-west-1"]),
+      startScan: () => Promise.reject(new Error("not used")),
+      getScanJob: () => Promise.reject(new Error("not used")),
+      getLatestScan: (_account, regions) =>
+        Promise.resolve({
+          scan:
+            regions.length === 0
+              ? undefined
+              : {
+                  schemaVersion: 1 as const,
+                  scanId: "00000000-0000-4000-8000-000000000001",
+                  scannedAt: "2026-10-20T15:55:00.000Z",
+                  appVersion: "0.1.0",
+                  identity,
+                  regions: [...regions],
+                  graph: { nodes: [], edges: [] },
+                  warnings: [],
+                },
+          warnings: [],
+        }),
+    };
+    render(<App client={client} now={() => new Date("2026-10-20T16:00:00.000Z")} />);
+
+    fireEvent.change(await screen.findByLabelText("Region for identity check", { selector: "input" }), {
+      target: { value: "us-gov-west-1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check identity" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm account" }));
+
+    expect(await screen.findByText("No cached scan")).not.toBeNull();
+    expect(await screen.findByText("Scanned 5 minutes ago")).not.toBeNull();
+    expect(screen.getByRole("banner").textContent).toContain("Account 111122223333");
   });
 });

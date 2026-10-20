@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globa
 import type { AwsIdentity } from "@aws-diagrammer/shared";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { ApiError, type ApiClient, type CredentialSelection, type SavedTarget } from "../../api/client.js";
-import AccountForm, { type ConfirmedAccount } from "./AccountForm.js";
+import { ApiError, type CredentialSelection, type SavedTarget } from "../../api/client.js";
+import AccountForm, { type AccountApi, type ConfirmedAccount } from "./AccountForm.js";
 
 const identity: AwsIdentity = {
   accountId: "111122223333",
@@ -27,10 +27,10 @@ const profiles = {
   ],
 };
 
-type FakeClient = ApiClient &
+type FakeClient = AccountApi &
   Readonly<{ identityCalls: CredentialSelection[]; savedTargets: SavedTarget[][] }>;
 
-const fakeClient = (overrides: Partial<ApiClient> = {}): FakeClient => {
+const fakeClient = (overrides: Partial<AccountApi> = {}): FakeClient => {
   const identityCalls: CredentialSelection[] = [];
   const savedTargets: SavedTarget[][] = [];
   return {
@@ -59,7 +59,7 @@ const setSelect = (label: string, value: string): void => {
   fireEvent.change(screen.getByLabelText(label, { selector: "select" }), { target: { value } });
 };
 
-const renderForm = async (client: ApiClient, onConfirmed: (account: ConfirmedAccount) => void = () => undefined) => {
+const renderForm = async (client: AccountApi, onConfirmed: (account: ConfirmedAccount) => void = () => undefined) => {
   render(<AccountForm client={client} onConfirmed={onConfirmed} />);
   await screen.findByRole("option", { name: "gov" });
 };

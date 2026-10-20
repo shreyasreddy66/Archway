@@ -88,4 +88,60 @@ describe("API client", () => {
     const offline = recordingFetch([]);
     await expect(createApiClient(offline.fetchImpl).getTargets()).rejects.toThrow("unreachable");
   });
+
+  test("loads regions for a partition and rejects unsupported partitions", async () => {
+    const { calls, fetchImpl } = recordingFetch([jsonResponse(200, { regions: ["us-gov-west-1"] })]);
+    const client = createApiClient(fetchImpl);
+
+    await expect(client.getRegions("aws-us-gov")).resolves.toEqual(["us-gov-west-1"]);
+    expect(calls[0]?.input).toBe("/api/regions?partition=aws-us-gov");
+    await expect(client.getRegions("aws-cn" as "aws")).rejects.toThrow();
+  });
+
+  test("starts scans, reporting duplicates, with the external ID only in a header", async () => {
+    const jobId = "00000000-0000-4000-8000-000000000042";
+    const { calls, fetchImpl } = recordingFetch([jsonResponse(202, { jobId }), jsonResponse(409, { jobId })]);
+    const client = createApiClient(fetchImpl);
+    const request = {
+      accountId: "111122223333",
+      regions: ["us-gov-west-1"],
+      profile: "gov",
+      externalId: "fixture-external-id",
+    };
+
+    await expect(client.startScan(request)).resolves.toEqual({ jobId, duplicate: false });
+    await expect(client.startScan(request)).resolves.toEqual({ jobId, duplicate: true });
+    expect(calls[0]?.init?.body).toBe(
+      JSON.stringify({ accountId: "111122223333", regions: ["us-gov-west-1"], profile: "gov" }),
+    );
+    expect(calls[0]?.init?.headers).toMatchObject({ [externalIdHeader]: "fixture-external-id" });
+  });
+
+  test("polls jobs and reads latest scans as hit or miss", async () => {
+    const jobId = "00000000-0000-4000-8000-000000000042";
+    const job = {
+      jobId,
+      status: "running",
+      accountId: "111122223333",
+      regions: ["us-gov-west-1"],
+      regionProgress: [{ region: "us-gov-west-1", status: "running" }],
+      warnings: [],
+    };
+    const { calls, fetchImpl } = recordingFetch([
+      jsonResponse(200, job),
+      jsonResponse(200, { status: "miss", warnings: [] }),
+      jsonResponse(200, { status: "hit", scan: { bad: true }, warnings: [] }),
+    ]);
+    const client = createApiClient(fetchImpl);
+
+    await expect(client.getScanJob(jobId)).resolves.toEqual(job);
+    await expect(client.getLatestScan("111122223333", ["us-gov-east-1", "us-gov-west-1"])).resolves.toEqual({
+      scan: undefined,
+      warnings: [],
+    });
+    expect(calls[1]?.input).toBe(
+      "/api/scans/latest?accountId=111122223333&regions=us-gov-east-1%2Cus-gov-west-1",
+    );
+    await expect(client.getLatestScan("111122223333", ["us-gov-west-1"])).rejects.toThrow("unexpected response");
+  });
 });

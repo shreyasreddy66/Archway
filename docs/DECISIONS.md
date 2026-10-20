@@ -271,3 +271,15 @@ the confirmed identity or the confirm action is disabled. The external ID input
 is a password-type field held only in component state.
 
 **Reason:** Simplest flow that satisfies Task 10.2 without guessing a region.
+
+### B12 — Region picker, polling, and scan age (PROVISIONAL – review)
+
+**Decision:** Regions are an accessible group of Calcite checkboxes listing
+`/api/regions` for the confirmed partition. The initial selection is the saved
+preference for the account (`localStorage` key
+`aws-diagrammer.regions.<accountId>`, region names only), else the identity-check
+region. Jobs are polled once per second. The header shows "No cached scan" or
+"Scanned N minutes/hours/days ago"; a scan is "aged" from 24 hours.
+
+**Reason:** Simplest accessible multi-select with Calcite components; 24 hours
+matches a daily rescan habit and can be tuned later.

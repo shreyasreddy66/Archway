@@ -24,8 +24,10 @@ export type ConfirmedAccount = Readonly<{
   selection: CredentialSelection;
 }>;
 
+export type AccountApi = Pick<ApiClient, "getProfiles" | "getTargets" | "saveTargets" | "confirmIdentity">;
+
 export type AccountFormProps = Readonly<{
-  client: ApiClient;
+  client: AccountApi;
   onConfirmed: (account: ConfirmedAccount) => void;
 }>;
 

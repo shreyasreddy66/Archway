@@ -133,3 +133,20 @@ export const CalciteDialog = ({
       {children}
     </div>
   ) : null;
+
+export const CalciteCheckbox = ({
+  label,
+  checked,
+  onCalciteCheckboxChange,
+}: Readonly<{
+  label?: string;
+  checked?: boolean;
+  onCalciteCheckboxChange?: (event: Readonly<{ target: Readonly<{ checked: boolean }> }>) => void;
+}>) => (
+  <input
+    type="checkbox"
+    aria-label={label}
+    checked={checked ?? false}
+    onChange={(event) => onCalciteCheckboxChange?.({ target: { checked: event.target.checked } })}
+  />
+);

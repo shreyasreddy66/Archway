@@ -1,4 +1,13 @@
-import { awsIdentitySchema, type AwsIdentity } from "@aws-diagrammer/shared";
+import {
+  awsIdentitySchema,
+  awsPartitionSchema,
+  scanSchema,
+  scanWarningSchema,
+  type AwsIdentity,
+  type AwsPartition,
+  type Scan,
+  type ScanWarning,
+} from "@aws-diagrammer/shared";
 import { z } from "zod";
 
 /** Header that carries the per-scan external ID; never placed in a URL. */
@@ -31,11 +40,44 @@ export const savedTargetSchema = z
   .strict();
 
 const targetsResponseSchema = z.object({ targets: z.array(savedTargetSchema) }).strict();
+const regionsResponseSchema = z.object({ regions: z.array(z.string().min(1)) }).strict();
+const jobIdResponseSchema = z.object({ jobId: z.uuid() }).strict();
+
+export const scanJobSchema = z
+  .object({
+    jobId: z.uuid(),
+    status: z.enum(["queued", "running", "completed", "failed"]),
+    accountId: z.string(),
+    regions: z.array(z.string()),
+    regionProgress: z.array(
+      z.object({ region: z.string(), status: z.enum(["pending", "running", "completed", "failed"]) }).strict(),
+    ),
+    warnings: z.array(scanWarningSchema),
+    scanId: z.string().optional(),
+    error: z.string().optional(),
+  })
+  .strict();
+
+const latestScanSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("hit"), scan: scanSchema, warnings: z.array(scanWarningSchema) }).strict(),
+  z.object({ status: z.literal("miss"), warnings: z.array(scanWarningSchema) }).strict(),
+]);
 const errorResponseSchema = z.object({ error: z.string().min(1) });
 
 export type Profile = z.infer<typeof profileSchema>;
 export type ProfilesResponse = z.infer<typeof profilesResponseSchema>;
 export type SavedTarget = z.infer<typeof savedTargetSchema>;
+export type ScanJob = z.infer<typeof scanJobSchema>;
+export type LatestScan = Readonly<{ scan: Scan | undefined; warnings: ScanWarning[] }>;
+export type StartedScan = Readonly<{ jobId: string; duplicate: boolean }>;
+
+export type ScanStartRequest = Readonly<{
+  accountId: string;
+  regions: readonly string[];
+  profile?: string | undefined;
+  roleArn?: string | undefined;
+  externalId?: string | undefined;
+}>;
 
 export type CredentialSelection = Readonly<{
   region: string;
@@ -62,6 +104,10 @@ export type ApiClient = Readonly<{
   getTargets: () => Promise<SavedTarget[]>;
   saveTargets: (targets: readonly SavedTarget[]) => Promise<SavedTarget[]>;
   confirmIdentity: (selection: CredentialSelection) => Promise<AwsIdentity>;
+  getRegions: (partition: AwsPartition) => Promise<string[]>;
+  startScan: (request: ScanStartRequest) => Promise<StartedScan>;
+  getScanJob: (jobId: string) => Promise<ScanJob>;
+  getLatestScan: (accountId: string, regions: readonly string[]) => Promise<LatestScan>;
 }>;
 
 const genericFailure = "The request failed";
@@ -83,24 +129,34 @@ const query = (values: Readonly<Record<string, string | undefined>>): string => 
   return params.toString();
 };
 
+const externalIdInit = (externalId: string | undefined): { headers?: Record<string, string> } =>
+  externalId === undefined || externalId === "" ? {} : { headers: { [externalIdHeader]: externalId } };
+
 /** Same-origin API client; every response is validated at the boundary. */
 export const createApiClient = (fetchImpl: Fetch = (input, init) => fetch(input, init)): ApiClient => {
-  const request = async <T>(path: string, schema: z.ZodType<T>, init: RequestInit = {}): Promise<T> => {
+  const call = async <T>(
+    path: string,
+    schema: z.ZodType<T>,
+    init: RequestInit = {},
+    acceptStatus: readonly number[] = [],
+  ): Promise<Readonly<{ data: T; status: number }>> => {
     let response: Response;
     try {
       response = await fetchImpl(path, { credentials: "same-origin", ...init });
     } catch {
       throw new ApiError("The application server is unreachable", 0);
     }
-    if (!response.ok) {
+    if (!response.ok && !acceptStatus.includes(response.status)) {
       throw await failure(response);
     }
     const parsed = schema.safeParse(await response.json().catch(() => undefined));
     if (!parsed.success) {
       throw new ApiError("The server returned an unexpected response", response.status);
     }
-    return parsed.data;
+    return { data: parsed.data, status: response.status };
   };
+  const request = async <T>(path: string, schema: z.ZodType<T>, init: RequestInit = {}): Promise<T> =>
+    (await call(path, schema, init)).data;
 
   return {
     getProfiles: () => request("/api/profiles", profilesResponseSchema),
@@ -117,9 +173,31 @@ export const createApiClient = (fetchImpl: Fetch = (input, init) => fetch(input,
       request(
         `/api/identity?${query({ region: selection.region, profile: selection.profile, roleArn: selection.roleArn })}`,
         awsIdentitySchema,
-        selection.externalId === undefined || selection.externalId === ""
-          ? {}
-          : { headers: { [externalIdHeader]: selection.externalId } },
+        externalIdInit(selection.externalId),
       ),
+    getRegions: async (partition) =>
+      (await request(`/api/regions?${query({ partition: awsPartitionSchema.parse(partition) })}`, regionsResponseSchema))
+        .regions,
+    startScan: async ({ externalId, ...body }) => {
+      const { data, status } = await call(
+        "/api/scans",
+        jobIdResponseSchema,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...externalIdInit(externalId).headers },
+          body: JSON.stringify(body),
+        },
+        [409],
+      );
+      return { jobId: data.jobId, duplicate: status === 409 };
+    },
+    getScanJob: (jobId) => request(`/api/scans/${encodeURIComponent(jobId)}`, scanJobSchema),
+    getLatestScan: async (accountId, regions) => {
+      const latest = await request(
+        `/api/scans/latest?${query({ accountId, regions: regions.join(",") })}`,
+        latestScanSchema,
+      );
+      return { scan: latest.status === "hit" ? latest.scan : undefined, warnings: latest.warnings };
+    },
   };
 };
