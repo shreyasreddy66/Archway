@@ -8,12 +8,19 @@ import {
   sessionCookieName,
   type SessionManager,
 } from "./session.js";
+import { registerStaticFrontend } from "./static.js";
+
+export type AppOptions = Readonly<{
+  /** Directory holding the built frontend; omitted in API-only tests. */
+  staticRoot?: string;
+}>;
 
 const singleHeader = (value: string | string[] | undefined): string | undefined =>
   Array.isArray(value) ? undefined : value;
 
 export const createApp = async (
   sessions: SessionManager = createSessionManager(),
+  options: AppOptions = {},
 ): Promise<FastifyInstance> => {
   const app = Fastify({ logger: false });
   await app.register(cookie);
@@ -45,7 +52,11 @@ export const createApp = async (
   });
 
   registerBootstrapRoute(app, sessions);
-  app.get("/", () => ({ application: "AWS Architecture Diagrammer" }));
+  if (options.staticRoot === undefined) {
+    app.get("/", () => ({ application: "AWS Architecture Diagrammer" }));
+  } else {
+    await registerStaticFrontend(app, options.staticRoot);
+  }
   app.get("/api/session-check", () => ({ authenticated: true }));
 
   return app;

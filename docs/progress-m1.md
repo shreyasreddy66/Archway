@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 5.3 Serve the built frontend from the same origin
+NEXT: 6.1 Add identity service and GET /api/identity
 
 ## Run summary
 
@@ -451,4 +451,32 @@ NEXT: 5.3 Serve the built frontend from the same origin
   cache intact; invalid scan rejected before any write; credential-shaped
   content refused; written JSON audited. 229 tests pass across workspaces.
 - New dependencies: none.
+- Golden files: none.
+
+### Task 5.3 — Serve the built frontend from the same origin
+
+- Summary: `createApp` takes an optional `staticRoot`; when set it registers
+  `@fastify/static` for `frontend/dist` (dotfiles denied) behind the existing
+  Host/Origin and session hooks, and a not-found handler that returns the SPA
+  shell only for extension-less `GET`/`HEAD` client routes, never for `/api/*`
+  or missing assets. The launcher passes `defaultStaticRoot`. `npm start` now
+  runs `scripts/start.mjs`, which rebuilds (shared, backend, frontend in that
+  order) only when an output is missing or older than its inputs, then starts
+  the backend. Root `build` now runs workspaces in dependency order. The SPA
+  shell is read directly instead of `reply.sendFile`, because Fastify is
+  installed only under `backend/node_modules` and the plugin's type
+  augmentation cannot reach it.
+- Files: `backend/src/server/static.ts`, `static.test.ts`, `startScript.test.ts`,
+  `app.ts`, `start.ts`, `scripts/start.mjs`, root and backend `package.json`,
+  lockfile.
+- Tests: index and asset served; SPA shell for a client route with a query
+  string; 404 for a missing asset; unknown `/api/*` gets 401 JSON, not the
+  shell; Host policy precedes static files; five traversal/dotfile URLs
+  rejected; default root resolves to `frontend/dist`; source `index.html` has
+  no remote URL; build-if-needed staleness logic and build order. Verified a
+  full `npm run build`, then nothing stale, and the built server served `/`
+  and a client route from 127.0.0.1 on a random port (browser launch not
+  exercised). 244 tests pass.
+- New dependencies: `@fastify/static@8.3.0` serves the prebuilt local frontend
+  from the protected localhost origin; works offline.
 - Golden files: none.

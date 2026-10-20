@@ -3,6 +3,7 @@ import open from "open";
 
 import { createApp } from "./app.js";
 import { createSessionManager } from "./session.js";
+import { defaultStaticRoot } from "./static.js";
 
 export const serverListenOptions = {
   host: "127.0.0.1",
@@ -19,7 +20,7 @@ export const startServer = async (
   openBrowser: BrowserOpener = defaultBrowserOpener,
 ): Promise<Readonly<{ address: string; app: FastifyInstance }>> => {
   const sessions = createSessionManager();
-  const app = await createApp(sessions);
+  const app = await createApp(sessions, { staticRoot: defaultStaticRoot });
   const address = await app.listen({ ...serverListenOptions });
   const bootstrapToken = sessions.createBootstrapToken();
   const bootstrapUrl = `${address}/bootstrap?token=${encodeURIComponent(bootstrapToken)}`;

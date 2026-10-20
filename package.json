@@ -12,8 +12,8 @@
     "shared"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
-    "start": "npm run build && npm run start --workspace backend",
+    "build": "npm run build -w shared && npm run build -w backend && npm run build -w frontend",
+    "start": "node scripts/start.mjs",
     "dev": "node scripts/dev.mjs",
     "test": "npm run test --workspaces --if-present",
     "test:e2e": "node -e \"console.log('not implemented until Milestone 6')\"",

@@ -492,7 +492,7 @@ Acceptance:
 - Rejected Host, Origin, Fetch Metadata, and cookie checks never reach protected
   route handlers.
 
-#### Task 5.3 — Serve the built frontend from the same origin (45 min)
+#### [x] Task 5.3 — Serve the built frontend from the same origin (45 min)
 
 Serve only checked-in/build-generated local assets and add SPA fallback without
 weakening API authentication or Host/Origin checks. Replace the scaffold
