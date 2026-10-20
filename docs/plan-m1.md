@@ -631,7 +631,7 @@ Acceptance:
 Dependency justification to report: `aws-sdk-client-mock` provides isolated SDK
 v3 collector tests required by the repository rules.
 
-#### Task 7.2 — Collect VPCs and subnets (55 min)
+#### [x] Task 7.2 — Collect VPCs and subnets (55 min)
 
 Create the single EC2 service collector and its VPC/subnet normalization
 functions. Declare regions and IAM actions with the collector. Preserve unknown

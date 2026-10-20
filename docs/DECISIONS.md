@@ -193,3 +193,16 @@ SDK region metadata is read from the partition table bundled in
 
 **Reason:** Simplest shapes that satisfy Task 6.2; whole-list replacement
 matches the existing atomic target-store write.
+
+### B6 — EC2 inline tags and collector warning codes (PROVISIONAL – review)
+
+**Decision:** Until the Resource Groups Tagging API collector exists, EC2
+Describe responses are the per-service tag source. A present `Tags` array marks
+tags `known`; an absent `Tags` field (EC2 omits it for untagged resources) marks
+them `unknown`. Collector failures map to fixed, sanitized warnings with codes
+`access-denied`, `throttled`, `invalid-response`, `region-failed`, and
+`missing-parent`; raw SDK messages are never kept. If `DescribeVpcs` fails, the
+region's subnets are skipped because they have no VPC to be drawn in.
+
+**Reason:** Unreadable tags must be unknown, not empty, and warnings feed the
+coverage banner without leaking ARNs or request details.

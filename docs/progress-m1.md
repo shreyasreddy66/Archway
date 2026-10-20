@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 7.2 Collect VPCs and subnets
+NEXT: 7.3 Collect route tables, IGWs, and NAT gateways
 
 ## Run summary
 
@@ -536,4 +536,25 @@ NEXT: 7.2 Collect VPCs and subnets
   sanitized store errors; real SDK metadata loader and malformed-format cases.
   285 tests pass.
 - New dependencies: none.
+- Golden files: none.
+
+### Task 7.2 — Collect VPCs and subnets
+
+- Summary: Added the single EC2 collector (`ec2Collector` declares service,
+  regional scope, and IAM actions) with pure `normalizeVpc`/`normalizeSubnet`
+  functions. Paginated responses are validated with Zod; node IDs are ARNs
+  (subnet ARN from the response when present), subnets point to their VPC
+  node, AZ and CIDR/state attributes are kept, names fall back to the
+  resource ID, and tag-read state follows decision B6. Each operation's
+  failure becomes a sanitized warning; one region's failure never rejects the
+  others.
+- Files: `backend/src/collectors/ec2.ts`, `ec2.test.ts`, `docs/DECISIONS.md`.
+- Tests: stable IDs/parents from paginated fixtures; AZ, CIDR, Name fallback,
+  known/unknown tag state; ARN construction without `SubnetArn`; empty region;
+  AccessDenied, UnauthorizedOperation, RequestLimitExceeded,
+  ThrottlingException, and generic failures as warnings with no raw message;
+  VPCs kept when subnets are denied; malformed response; subnets with a missing
+  VPC dropped and reported; failed region isolated; declared IAM actions and
+  regions match the invoked commands and the allowlist. 299 tests pass.
+- New dependencies: none (DescribeVpcs/DescribeSubnets were allowlisted in 7.1).
 - Golden files: none.
