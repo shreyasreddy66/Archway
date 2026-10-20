@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
@@ -12,10 +15,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fastify/cookie": "11.0.2",
     "@aws-sdk/client-sts": "^3.922.0",
     "@aws-sdk/credential-provider-node": "^3.922.0",
     "@aws-sdk/credential-providers": "^3.922.0",
+    "@fastify/cookie": "11.0.2",
     "@smithy/node-http-handler": "^4.4.3",
     "@smithy/types": "^4.19.0",
     "fastify": "5.6.1",

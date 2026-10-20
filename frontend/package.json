@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "copy:calcite-assets": "node scripts/copy-calcite-assets.mjs",
     "prebuild": "npm run copy:calcite-assets",

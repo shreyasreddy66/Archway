@@ -37,7 +37,7 @@ except for calls to AWS service endpoints.
 
 ## Stack
 
-- TypeScript (strict) everywhere; Node 20+.
+- TypeScript (strict) everywhere; Node 22+.
 - npm workspaces: `backend` (Fastify, AWS SDK v3), `frontend` (React + Vite,
   `@esri/calcite-components-react`, React Flow, ELK.js), `shared` (Zod schemas
   and types for Node, Edge, Scan, rules config).

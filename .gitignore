@@ -8,3 +8,6 @@ test-results/
 *.tsbuildinfo
 .jest-cache/
 frontend/public/assets/calcite/
+
+# Vendored upstream packages (copied subsets live in frontend assets)
+vendor/

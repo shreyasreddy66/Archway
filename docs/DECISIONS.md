@@ -124,3 +124,39 @@ Milestone 1.
 minimal checked-in subset supports fully offline runtime without unnecessary
 files. AWS publishes icon packages quarterly and advises using the current set:
 <https://aws.amazon.com/architecture/icons/>.
+
+## 2026-10-20 — Autonomous run follow-ups
+
+### B1 — Node 22 baseline (Node 20 is end-of-life)
+
+**Decision:** Every workspace `package.json` declares `"engines": { "node": ">=22" }`.
+This supersedes the "Node 20" baseline in `docs/SPEC.md` (stack table and
+platform row); the spec is unchanged and should be updated by its owner.
+
+**Reason:** Node 20 is end-of-life.
+
+### B1a — Keep the `light-my-request@6.6.0` test pin (PROVISIONAL – review)
+
+**Decision:** The backend dev-dependency pin `light-my-request@6.6.0` stays.
+
+**Reason:** Removing it was attempted. Newer releases depend on the ESM-only
+`cookie@2`, and Jest 29's module runtime refuses to `require()` an ESM package
+from Fastify's CommonJS `inject()` path ("Must use import to load ES Module")
+on every Node version, including 22 and 25. The pin is therefore a Jest
+limitation, not a Node 20 workaround. Jest 30 only supports `require(esm)` on
+Node 24.9+, so upgrading Jest would not fix it on the Node 22 baseline either.
+Revisit when the baseline reaches Node 24.9+ (then upgrade to Jest 30 and drop
+the pin).
+
+### B2 — AWS Architecture Icons 07312026
+
+**Decision:** Use AWS Architecture Icons release 07312026, supplied locally in
+`vendor/aws-icons/Icon-package_07312026.*`. Containers (Region, VPC, AZ,
+subnets) use `Architecture-Group-Icons`, network resources (route table,
+internet gateway, NAT gateway, endpoints) use `Resource-Icons`, and services use
+`Architecture-Service-Icons`. Only the icons Milestone 1 needs are copied into
+frontend assets by a script; the vendor folder is not read at runtime and is not
+committed (it is git-ignored). Supersedes the package named in A12.
+
+**Reason:** This is the release the project owner supplied; a copied subset
+keeps the runtime offline and the repository small.
