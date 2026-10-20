@@ -2,12 +2,12 @@
 
 ## Run summary
 
-- Completed: 1.1, 1.2, 2.1, 3.1, 3.2.
+- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3.
 - Blocked: none.
 - Provisional decisions to review: none.
-- Remaining: 3.3 through 11.2.
-- Review first: strict rules-config union and the choice to accept numbered
-  connection keys starting at `.2`, matching the spec examples.
+- Remaining: 4.1 through 11.2.
+- Review first: shared Scan metadata/warning fields and the reusable scrubbed
+  GovCloud fixture.
 
 ## Task log
 
@@ -100,3 +100,17 @@
 - New dependencies: `yaml` parses the user-edited rules file and will be reused
   for endpoint overrides; it is bundled locally and performs no network access.
 - Golden files: none.
+
+### Task 3.3 — Scan and collector-result schemas
+
+- Summary: Added strict shared schemas/types for the four supported partitions,
+  caller identity, scan warnings, collector results, normalized graphs, and
+  persisted scans. Added cross-field ARN/partition checks and uniqueness checks
+  for node IDs and selected regions.
+- Files: `shared/src/schema/scan.ts` and adjacent tests,
+  `fixtures/scans/minimal-network-scan.json`, and shared exports.
+- Tests: fixture parsing, unsupported partition, invalid timestamp, duplicate
+  node/region rejection, malformed warning rejection, and collector contract
+  validation. All required checks pass (61 tests total across workspaces).
+- New dependencies: none.
+- Golden files: none; the new scan is an input fixture for later golden tests.

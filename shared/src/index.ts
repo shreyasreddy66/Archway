@@ -16,3 +16,19 @@ export {
   rulesConfigSchema,
 } from "./schema/rulesConfig.js";
 export type { RulesConfig } from "./schema/rulesConfig.js";
+export {
+  awsIdentitySchema,
+  awsPartitionSchema,
+  collectorResultSchema,
+  graphSchema,
+  scanSchema,
+  scanWarningSchema,
+} from "./schema/scan.js";
+export type {
+  AwsIdentity,
+  AwsPartition,
+  CollectorResult,
+  Graph,
+  Scan,
+  ScanWarning,
+} from "./schema/scan.js";

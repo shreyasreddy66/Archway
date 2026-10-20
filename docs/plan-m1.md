@@ -211,7 +211,7 @@ Acceptance:
 - The string `EGIS` appears only in the example fixture/test data, not in
   production helpers.
 
-#### Task 3.3 — Define Scan and collector-result schemas (45 min)
+#### [x] Task 3.3 — Define Scan and collector-result schemas (45 min)
 
 Define scan metadata, identity, selected regions, normalized graph, warnings,
 app version, and collector results at the shared boundary. Validate timestamps,
