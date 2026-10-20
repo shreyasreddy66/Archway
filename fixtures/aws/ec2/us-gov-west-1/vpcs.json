@@ -1,0 +1,37 @@
+{
+  "pages": [
+    {
+      "Vpcs": [
+        {
+          "VpcId": "vpc-fixture-a",
+          "OwnerId": "111122223333",
+          "CidrBlock": "192.0.2.0/24",
+          "IsDefault": false,
+          "State": "available",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-vpc-a"
+            },
+            {
+              "Key": "Fixture.Subsystem",
+              "Value": "portal"
+            }
+          ]
+        }
+      ],
+      "NextToken": "vpcs-page-2"
+    },
+    {
+      "Vpcs": [
+        {
+          "VpcId": "vpc-fixture-b",
+          "OwnerId": "111122223333",
+          "CidrBlock": "198.51.100.0/24",
+          "IsDefault": false,
+          "State": "available"
+        }
+      ]
+    }
+  ]
+}

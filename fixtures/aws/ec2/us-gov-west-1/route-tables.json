@@ -1,0 +1,138 @@
+{
+  "pages": [
+    {
+      "RouteTables": [
+        {
+          "RouteTableId": "rtb-fixture-main-a",
+          "VpcId": "vpc-fixture-a",
+          "OwnerId": "111122223333",
+          "Associations": [
+            {
+              "Main": true,
+              "RouteTableAssociationId": "rtbassoc-fixture-main-a",
+              "RouteTableId": "rtb-fixture-main-a",
+              "AssociationState": {
+                "State": "associated"
+              }
+            }
+          ],
+          "Routes": [
+            {
+              "DestinationCidrBlock": "192.0.2.0/24",
+              "GatewayId": "local",
+              "Origin": "CreateRouteTable",
+              "State": "active"
+            },
+            {
+              "DestinationCidrBlock": "0.0.0.0/0",
+              "NatGatewayId": "nat-fixture-a",
+              "Origin": "CreateRoute",
+              "State": "active"
+            },
+            {
+              "DestinationPrefixListId": "pl-fixture-s3",
+              "GatewayId": "vpce-fixture-s3",
+              "Origin": "CreateRoute",
+              "State": "active"
+            },
+            {
+              "DestinationCidrBlock": "203.0.113.0/24",
+              "GatewayId": "vgw-fixture-a",
+              "Origin": "EnableVgwRoutePropagation",
+              "State": "active"
+            }
+          ],
+          "PropagatingVgws": [
+            {
+              "GatewayId": "vgw-fixture-a"
+            }
+          ],
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-main-a"
+            }
+          ]
+        }
+      ],
+      "NextToken": "route-tables-page-2"
+    },
+    {
+      "RouteTables": [
+        {
+          "RouteTableId": "rtb-fixture-public-a",
+          "VpcId": "vpc-fixture-a",
+          "OwnerId": "111122223333",
+          "Associations": [
+            {
+              "Main": false,
+              "RouteTableAssociationId": "rtbassoc-fixture-public-a1",
+              "RouteTableId": "rtb-fixture-public-a",
+              "AssociationState": {
+                "State": "associated"
+              },
+              "SubnetId": "subnet-fixture-a1"
+            }
+          ],
+          "Routes": [
+            {
+              "DestinationCidrBlock": "192.0.2.0/24",
+              "GatewayId": "local",
+              "Origin": "CreateRouteTable",
+              "State": "active"
+            },
+            {
+              "DestinationCidrBlock": "0.0.0.0/0",
+              "GatewayId": "igw-fixture-a",
+              "Origin": "CreateRoute",
+              "State": "active"
+            },
+            {
+              "DestinationCidrBlock": "198.51.100.128/25",
+              "NetworkInterfaceId": "eni-fixture-appliance",
+              "Origin": "CreateRoute",
+              "State": "active"
+            },
+            {
+              "DestinationCidrBlock": "203.0.113.128/25",
+              "InstanceId": "i-fixture-router",
+              "Origin": "CreateRoute",
+              "State": "blackhole"
+            }
+          ],
+          "PropagatingVgws": [],
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-public-a"
+            }
+          ]
+        },
+        {
+          "RouteTableId": "rtb-fixture-main-b",
+          "VpcId": "vpc-fixture-b",
+          "OwnerId": "111122223333",
+          "Associations": [
+            {
+              "Main": true,
+              "RouteTableAssociationId": "rtbassoc-fixture-main-b",
+              "RouteTableId": "rtb-fixture-main-b",
+              "AssociationState": {
+                "State": "associated"
+              }
+            }
+          ],
+          "Routes": [
+            {
+              "DestinationCidrBlock": "198.51.100.0/24",
+              "GatewayId": "local",
+              "Origin": "CreateRouteTable",
+              "State": "active"
+            }
+          ],
+          "PropagatingVgws": []
+        }
+      ]
+    }
+  ]
+}

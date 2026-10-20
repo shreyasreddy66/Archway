@@ -1,0 +1,75 @@
+{
+  "pages": [
+    {
+      "Subnets": [
+        {
+          "SubnetId": "subnet-fixture-a1",
+          "SubnetArn": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-a1",
+          "VpcId": "vpc-fixture-a",
+          "OwnerId": "111122223333",
+          "AvailabilityZone": "us-gov-west-1a",
+          "AvailabilityZoneId": "usgw1-az1",
+          "CidrBlock": "192.0.2.0/26",
+          "MapPublicIpOnLaunch": true,
+          "State": "available",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-public-a"
+            }
+          ]
+        },
+        {
+          "SubnetId": "subnet-fixture-a2",
+          "SubnetArn": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-a2",
+          "VpcId": "vpc-fixture-a",
+          "OwnerId": "111122223333",
+          "AvailabilityZone": "us-gov-west-1a",
+          "AvailabilityZoneId": "usgw1-az1",
+          "CidrBlock": "192.0.2.64/26",
+          "MapPublicIpOnLaunch": false,
+          "State": "available",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-private-a"
+            }
+          ]
+        }
+      ],
+      "NextToken": "subnets-page-2"
+    },
+    {
+      "Subnets": [
+        {
+          "SubnetId": "subnet-fixture-a3",
+          "SubnetArn": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-a3",
+          "VpcId": "vpc-fixture-a",
+          "OwnerId": "111122223333",
+          "AvailabilityZone": "us-gov-west-1b",
+          "AvailabilityZoneId": "usgw1-az2",
+          "CidrBlock": "192.0.2.128/26",
+          "MapPublicIpOnLaunch": false,
+          "State": "available"
+        },
+        {
+          "SubnetId": "subnet-fixture-b1",
+          "SubnetArn": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-b1",
+          "VpcId": "vpc-fixture-b",
+          "OwnerId": "111122223333",
+          "AvailabilityZone": "us-gov-west-1b",
+          "AvailabilityZoneId": "usgw1-az2",
+          "CidrBlock": "198.51.100.0/26",
+          "MapPublicIpOnLaunch": false,
+          "State": "available",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-isolated-b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

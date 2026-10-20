@@ -15,6 +15,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@aws-sdk/client-ec2": "^3.1153.0",
     "@aws-sdk/client-sts": "^3.922.0",
     "@aws-sdk/credential-provider-node": "^3.922.0",
     "@aws-sdk/credential-providers": "^3.922.0",
@@ -27,6 +28,7 @@
     "zod": "^4.1.12"
   },
   "devDependencies": {
+    "aws-sdk-client-mock": "4.1.0",
     "light-my-request": "6.6.0"
   }
 }

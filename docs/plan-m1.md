@@ -599,7 +599,7 @@ Acceptance:
 
 ### 7. VPC network collector
 
-#### [BLOCKED] Task 7.1 — Add scrubbed EC2 network fixtures and collector test harness (40 min)
+#### [x] Task 7.1 — Add scrubbed EC2 network fixtures and collector test harness (40 min)
 
 Create the reusable `aws-sdk-client-mock` harness and scrubbed responses for two
 regions, including empty pages and pagination. Fixtures must contain no real

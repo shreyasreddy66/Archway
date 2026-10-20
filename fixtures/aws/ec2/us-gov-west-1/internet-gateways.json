@@ -1,0 +1,24 @@
+{
+  "pages": [
+    {
+      "InternetGateways": [
+        {
+          "InternetGatewayId": "igw-fixture-a",
+          "OwnerId": "111122223333",
+          "Attachments": [
+            {
+              "State": "available",
+              "VpcId": "vpc-fixture-a"
+            }
+          ],
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-igw-a"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

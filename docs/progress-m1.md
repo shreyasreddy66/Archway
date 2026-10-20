@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 7.1 Add scrubbed EC2 network fixtures and collector test harness
+NEXT: 8.1 Build deterministic Region > VPC > AZ > subnet containment
 
 ## Run summary
 
@@ -367,4 +367,35 @@ NEXT: 7.1 Add scrubbed EC2 network fixtures and collector test harness
   integration tests now listen on 127.0.0.1:0 and inject explicit Host/Origin
   with the session port. 183 tests pass across workspaces.
 - New dependencies: none.
+- Golden files: none.
+
+### Task 7.1 — EC2 fixture mock harness (unblocked)
+
+- Summary: Added scrubbed EC2 fixtures for `us-gov-west-1` (two VPCs, four
+  subnets across two AZs, main/explicit route tables with local, NAT, IGW,
+  prefix-list, propagated VGW, ENI, and blackhole instance routes, an IGW, a NAT
+  gateway, gateway and interface endpoints; VPCs, subnets, route tables, and
+  endpoints span two pages) and an all-empty `us-gov-east-1`. The harness
+  validates fixture files with Zod, replays pages by `NextToken` per client
+  region through `aws-sdk-client-mock`, rejects unmocked commands and unknown
+  regions, and builds clients with static placeholder credentials and a request
+  handler that always rejects, so nothing can reach the network or the default
+  credential chain. Tests assert on response payloads (stripping `$metadata`),
+  and the scrubbing audit only flags real AWS ID shapes (known prefix + 8 or 17
+  hex chars), non-synthetic 12-digit account IDs, non-RFC 5737 IPv4 addresses,
+  access-key values, and credential-shaped keys.
+- Files: `backend/src/collectors/test/ec2Mock.ts`, `ec2Mock.test.ts`,
+  `fixtures/aws/ec2/us-gov-west-1/*.json`, `fixtures/aws/ec2/us-gov-east-1/empty.json`,
+  `backend/src/aws/allowedCommands.ts` (+ test expectation),
+  `backend/policies/least-privilege.json`, `backend/package.json`, lockfile.
+- Tests: paginated replay, every operation's pages in order, empty region,
+  unknown-region rejection, no network/default credentials without the mock,
+  token-chain unit tests, fixture audit over every EC2 fixture, and positive and
+  negative audit cases. 209 tests pass across workspaces.
+- New dependencies: `@aws-sdk/client-ec2` (the SDK v3 client the EC2 collector
+  needs, pinned to the installed SDK release); `aws-sdk-client-mock` (dev only;
+  isolated SDK v3 collector tests required by AGENTS.md). Both work offline.
+- Allowlist: added read-only `ec2:DescribeVpcs`, `DescribeSubnets`,
+  `DescribeRouteTables`, `DescribeInternetGateways`, `DescribeNatGateways`,
+  `DescribeVpcEndpoints` to the allowlist and least-privilege policy.
 - Golden files: none.

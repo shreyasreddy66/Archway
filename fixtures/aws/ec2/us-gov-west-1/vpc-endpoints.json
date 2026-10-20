@@ -1,0 +1,50 @@
+{
+  "pages": [
+    {
+      "VpcEndpoints": [
+        {
+          "VpcEndpointId": "vpce-fixture-s3",
+          "VpcEndpointType": "Gateway",
+          "VpcId": "vpc-fixture-a",
+          "ServiceName": "fixture.service.s3",
+          "State": "available",
+          "RouteTableIds": [
+            "rtb-fixture-main-a"
+          ],
+          "SubnetIds": [],
+          "NetworkInterfaceIds": [],
+          "OwnerId": "111122223333"
+        }
+      ],
+      "NextToken": "vpc-endpoints-page-2"
+    },
+    {
+      "VpcEndpoints": [
+        {
+          "VpcEndpointId": "vpce-fixture-sts",
+          "VpcEndpointType": "Interface",
+          "VpcId": "vpc-fixture-a",
+          "ServiceName": "fixture.service.sts",
+          "State": "available",
+          "RouteTableIds": [],
+          "SubnetIds": [
+            "subnet-fixture-a2",
+            "subnet-fixture-a3"
+          ],
+          "NetworkInterfaceIds": [
+            "eni-fixture-sts-a2",
+            "eni-fixture-sts-a3"
+          ],
+          "PrivateDnsEnabled": true,
+          "OwnerId": "111122223333",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-sts-endpoint"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -155,6 +155,12 @@ describe("AWS SDK command allowlist", () => {
 
     expect(actions).toEqual(allowedActions);
     expect(actions).toEqual([
+      "ec2:DescribeInternetGateways",
+      "ec2:DescribeNatGateways",
+      "ec2:DescribeRouteTables",
+      "ec2:DescribeSubnets",
+      "ec2:DescribeVpcEndpoints",
+      "ec2:DescribeVpcs",
       "iam:ListAccountAliases",
       "sts:AssumeRole",
       "sts:GetCallerIdentity",

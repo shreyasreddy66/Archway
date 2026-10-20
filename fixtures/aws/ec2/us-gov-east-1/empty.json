@@ -1,0 +1,44 @@
+{
+  "DescribeVpcs": {
+    "pages": [
+      {
+        "Vpcs": []
+      }
+    ]
+  },
+  "DescribeSubnets": {
+    "pages": [
+      {
+        "Subnets": []
+      }
+    ]
+  },
+  "DescribeRouteTables": {
+    "pages": [
+      {
+        "RouteTables": []
+      }
+    ]
+  },
+  "DescribeInternetGateways": {
+    "pages": [
+      {
+        "InternetGateways": []
+      }
+    ]
+  },
+  "DescribeNatGateways": {
+    "pages": [
+      {
+        "NatGateways": []
+      }
+    ]
+  },
+  "DescribeVpcEndpoints": {
+    "pages": [
+      {
+        "VpcEndpoints": []
+      }
+    ]
+  }
+}

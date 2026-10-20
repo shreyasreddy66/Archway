@@ -1,0 +1,29 @@
+{
+  "pages": [
+    {
+      "NatGateways": [
+        {
+          "NatGatewayId": "nat-fixture-a",
+          "SubnetId": "subnet-fixture-a1",
+          "VpcId": "vpc-fixture-a",
+          "State": "available",
+          "ConnectivityType": "public",
+          "NatGatewayAddresses": [
+            {
+              "AllocationId": "eipalloc-fixture-a",
+              "NetworkInterfaceId": "eni-fixture-nat-a",
+              "PrivateIp": "192.0.2.10",
+              "PublicIp": "203.0.113.10"
+            }
+          ],
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-nat-a"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

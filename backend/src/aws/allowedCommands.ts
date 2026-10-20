@@ -14,6 +14,36 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "ec2:DescribeInternetGateways",
+    command: "DescribeInternetGatewaysCommand",
+    module: "@aws-sdk/client-ec2",
+  },
+  {
+    action: "ec2:DescribeNatGateways",
+    command: "DescribeNatGatewaysCommand",
+    module: "@aws-sdk/client-ec2",
+  },
+  {
+    action: "ec2:DescribeRouteTables",
+    command: "DescribeRouteTablesCommand",
+    module: "@aws-sdk/client-ec2",
+  },
+  {
+    action: "ec2:DescribeSubnets",
+    command: "DescribeSubnetsCommand",
+    module: "@aws-sdk/client-ec2",
+  },
+  {
+    action: "ec2:DescribeVpcEndpoints",
+    command: "DescribeVpcEndpointsCommand",
+    module: "@aws-sdk/client-ec2",
+  },
+  {
+    action: "ec2:DescribeVpcs",
+    command: "DescribeVpcsCommand",
+    module: "@aws-sdk/client-ec2",
+  },
+  {
     action: "iam:ListAccountAliases",
     command: "ListAccountAliasesCommand",
     module: "@aws-sdk/client-iam",
