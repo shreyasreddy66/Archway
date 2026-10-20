@@ -1,0 +1,55 @@
+:root {
+  color-scheme: light dark;
+  font-family: var(--calcite-sans-family);
+  background: var(--calcite-color-foreground-2);
+  color: var(--calcite-color-text-1);
+}
+
+html,
+body,
+#root,
+.app-root,
+calcite-shell {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.app-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--calcite-spacing-md);
+  padding: var(--calcite-spacing-sm) var(--calcite-spacing-md);
+}
+
+.app-header h1,
+.app-header p {
+  margin: 0;
+}
+
+.app-header h1 {
+  font-size: var(--calcite-font-size-lg);
+}
+
+.app-header p {
+  color: var(--calcite-color-text-2);
+  font-size: var(--calcite-font-size-sm);
+}
+
+.app-main {
+  min-height: 100%;
+  background: var(--calcite-color-background);
+}
+
+.canvas-placeholder {
+  display: grid;
+  min-height: 20rem;
+  place-items: center;
+  color: var(--calcite-color-text-2);
+}
+
+@media (prefers-color-scheme: dark) {
+  .app-root {
+    --calcite-color-background: var(--calcite-color-foreground-1);
+  }
+}

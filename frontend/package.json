@@ -4,13 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "copy:calcite-assets": "node scripts/copy-calcite-assets.mjs",
+    "prebuild": "npm run copy:calcite-assets",
     "build": "vite build",
+    "predev": "npm run copy:calcite-assets",
     "dev": "vite",
     "lint": "eslint src",
     "test": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --config jest.config.cjs --runInBand",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit"
   },
   "dependencies": {
+    "@esri/calcite-components": "^5.1.2",
+    "@esri/calcite-components-react": "^5.1.2",
     "@vitejs/plugin-react": "^5.0.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

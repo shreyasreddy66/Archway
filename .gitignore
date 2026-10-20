@@ -7,3 +7,4 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 .jest-cache/
+frontend/public/assets/calcite/

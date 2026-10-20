@@ -3,7 +3,7 @@
 ## Run summary
 
 - Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5,
-  4.6, 5.1.
+  4.6, 5.1, 10.1.
 - Blocked: 5.2, 7.1, 8.1, and 9.1. Task 5.2's integration tests still
   received 403 for valid loopback requests because the test/default origin
   canonicalized the default HTTP port differently from the injected Host. The
@@ -301,4 +301,24 @@
   interruption, validation, and secret-rejection tests passed; the concurrency
   test observed zero writes at its early checkpoint instead of two.
 - New dependencies: none.
+- Golden files: none.
+
+### Task 10.1 — Offline Calcite application shell
+
+- Summary: Replaced the frontend placeholder with a Calcite shell containing
+  accessible application/header/action/main landmarks, loading and error
+  surfaces, and Calcite-token light/dark styling. Added a deterministic
+  prebuild/predev copy step and configured Calcite to load assets only from
+  `/assets/calcite/`. The production Vite build completed with the copied local
+  assets and no runtime CDN dependency.
+- Files: frontend app, styles, Calcite path/configuration, Calcite boundary
+  mocks, asset-copy script, main entry, Jest/package configuration, root
+  lockfile, `.gitignore`, and this plan/progress documentation.
+- Tests: shell/landmark rendering, loading/error surfaces, local asset path,
+  and remote-reference rejection. All required checks pass (127 tests total
+  across workspaces); the frontend production build also passes.
+- New dependencies: `@esri/calcite-components-react` supplies the required
+  React UI components; `@esri/calcite-components` supplies the component
+  runtime, CSS, icons, fonts, and localization assets copied into the local
+  build. Both are installed locally and require no runtime download.
 - Golden files: none.

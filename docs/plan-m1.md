@@ -854,7 +854,7 @@ Acceptance:
 
 ### 10. Calcite frontend shell
 
-#### Task 10.1 — Build the offline Calcite application shell (55 min)
+#### [x] Task 10.1 — Build the offline Calcite application shell (55 min)
 
 Replace the frontend placeholder with a Calcite shell, header, navigation/action
 areas, loading/error surfaces, and light/dark token styling. Configure Calcite's
