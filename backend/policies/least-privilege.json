@@ -6,6 +6,7 @@
       "Effect": "Allow",
       "Action": [
         "iam:ListAccountAliases",
+        "sts:AssumeRole",
         "sts:GetCallerIdentity"
       ],
       "Resource": "*"

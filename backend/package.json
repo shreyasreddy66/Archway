@@ -12,7 +12,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@aws-sdk/client-sts": "^3.922.0",
+    "@aws-sdk/credential-provider-node": "^3.922.0",
+    "@aws-sdk/credential-providers": "^3.922.0",
     "@smithy/node-http-handler": "^4.4.3",
+    "@smithy/types": "^4.19.0",
     "yaml": "^2.8.1",
     "zod": "^4.1.12"
   }

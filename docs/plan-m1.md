@@ -298,7 +298,7 @@ Acceptance:
 - No SDK client is sent a request.
 - Configuration supports `aws`, `aws-us-gov`, `aws-iso`, and `aws-iso-b`.
 
-#### Task 4.3 — Implement base credential selection and optional assume-role (55 min)
+#### [x] Task 4.3 — Implement base credential selection and optional assume-role (55 min)
 
 Resolve base credentials in this order: if AWS credential environment variables
 are present, use environment credentials and ignore/disable profile selection;

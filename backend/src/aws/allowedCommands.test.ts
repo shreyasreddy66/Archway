@@ -156,6 +156,7 @@ describe("AWS SDK command allowlist", () => {
     expect(actions).toEqual(allowedActions);
     expect(actions).toEqual([
       "iam:ListAccountAliases",
+      "sts:AssumeRole",
       "sts:GetCallerIdentity",
     ]);
     expect(

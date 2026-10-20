@@ -23,6 +23,11 @@ export const allowedAwsCommands = [
     command: "GetCallerIdentityCommand",
     module: "@aws-sdk/client-sts",
   },
+  {
+    action: "sts:AssumeRole",
+    command: "AssumeRoleCommand",
+    module: "@aws-sdk/client-sts",
+  },
 ] as const;
 
 export type AllowedAwsCommand = (typeof allowedAwsCommands)[number];

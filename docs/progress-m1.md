@@ -2,12 +2,13 @@
 
 ## Run summary
 
-- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2.
+- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3.
 - Blocked: none.
 - Provisional decisions to review: none.
-- Remaining: 4.3 through 11.2.
-- Review first: client configuration makes an explicit endpoint override set
-  `useFipsEndpoint: false`, enforcing the recorded precedence decision.
+- Remaining: 4.4 through 11.2.
+- Review first: environment detection treats any static credential variable as
+  authoritative, so partial environment credentials fail safely rather than
+  falling through to a profile.
 
 ## Task log
 
@@ -147,4 +148,22 @@
 - New dependencies: `@smithy/node-http-handler` creates the SDK-compatible
   HTTPS transport needed to honor private CA bundles; it is local/offline at
   runtime.
+- Golden files: none.
+
+### Task 4.3 — Credential selection and optional assume-role
+
+- Summary: Implemented environment-first, selected-profile, then default-chain
+  provider resolution with an optional in-memory STS assume-role layer and
+  per-scan external ID. Provider failures are replaced with a credential-free
+  sanitized error. Added `sts:AssumeRole` to the command allowlist and policy.
+- Files: `backend/src/aws/credentials.ts` and adjacent tests, AWS allowlist/
+  policy tests and policy JSON, backend/root dependency manifests.
+- Tests: environment detection/precedence, profile/default selection,
+  assume-role layering, external-ID inclusion/omission, and secret-free error
+  sanitization. All required checks pass (92 tests total across workspaces).
+- New dependencies: AWS SDK v3 STS and credential-provider packages implement
+  the mandated default chain, named profiles, environment credentials, and
+  assume-role flow; `@smithy/types` supplies directly imported provider types.
+  They are installed locally and only contact AWS when the application runs a
+  user-requested identity/scan flow.
 - Golden files: none.
