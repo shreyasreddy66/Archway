@@ -1,0 +1,21 @@
+[default]
+region = us-gov-west-1
+
+[profile role-profile]
+region = us-gov-east-1
+role_arn = arn:aws-us-gov:iam::111122223333:role/FixtureRole
+source_profile = default
+
+[profile process-profile]
+region = us-east-1
+credential_process = fixture-provider --no-real-credentials
+
+[profile sso-profile]
+region = us-east-1
+sso_session = fixture-session
+sso_account_id = 111122223333
+sso_role_name = FixtureRole
+
+[sso-session fixture-session]
+sso_start_url = https://fixture.invalid/start
+sso_region = us-east-1

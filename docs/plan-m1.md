@@ -355,7 +355,7 @@ Acceptance:
 
 - No endpoint domain or region heuristic is used to infer partition.
 
-#### Task 4.5 — Discover safe profile metadata (45 min)
+#### [x] Task 4.5 — Discover safe profile metadata (45 min)
 
 Read only the non-secret profile names and default regions needed by the UI
 from the shared AWS config through an injected loader. Report when credential

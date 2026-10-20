@@ -2,12 +2,12 @@
 
 ## Run summary
 
-- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4.
+- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5.
 - Blocked: none.
 - Provisional decisions to review: none.
-- Remaining: 4.5 through 11.2.
-- Review first: caller ARN validation intentionally accepts IAM/STS principals
-  only and rejects unsupported partitions instead of guessing.
+- Remaining: 4.6 through 11.2.
+- Review first: safe profile metadata intentionally exposes profile kind but no
+  role ARN, source profile, static key, or credential-process value.
 
 ## Task log
 
@@ -176,5 +176,21 @@
 - Tests: representative IAM/STS ARNs for all four partitions plus malformed,
   unsupported, wrong-service, bad-account, and missing-resource rejection. All
   required checks pass (101 tests total across workspaces).
+- New dependencies: none.
+- Golden files: none.
+
+### Task 4.5 — Safe profile discovery
+
+- Summary: Added an injected AWS config parser that lists sorted profile names,
+  regions, safe kinds, and unsupported IAM Identity Center status. It reports
+  whether environment credentials are active while stripping all credential,
+  role, source-profile, and process values. Missing config yields an empty safe
+  catalog.
+- Files: `backend/src/aws/profiles.ts` and adjacent tests,
+  `fixtures/aws/config/config`.
+- Tests: sorted metadata, role/SSO classification, sensitive-field stripping,
+  environment state without values, missing config, non-missing read errors,
+  and injected default path. All required checks pass (107 tests total across
+  workspaces).
 - New dependencies: none.
 - Golden files: none.
