@@ -2,12 +2,12 @@
 
 ## Run summary
 
-- Completed: 1.1.
+- Completed: 1.1, 1.2.
 - Blocked: none.
 - Provisional decisions to review: none.
-- Remaining: 1.2 through 11.2.
-- Review first: workspace scripts and strict compiler/linter baseline from Task
-  1.1.
+- Remaining: 2.1 through 11.2.
+- Review first: Jest 29/ts-jest 29 ESM invocation uses Node's
+  `--experimental-vm-modules` flag and repository-local caches.
 
 ## Task log
 
@@ -31,4 +31,23 @@
   types); React and React DOM (required frontend runtime); Vite and its React
   plugin (required frontend build/dev tooling). All install locally and require
   no runtime network access.
+- Golden files: none.
+
+### Task 1.2 — Jest with ts-jest in ESM mode
+
+- Summary: Added a shared ts-jest ESM preset, per-workspace Node/jsdom
+  environments, repository-local caches, and Node ESM VM invocation. The first
+  implementation was reverted after three failed checks; the permitted retry
+  passed with the compatible Jest 29/ts-jest 29 pairing.
+- Files: `jest.preset.cjs`, all workspace Jest configs and package scripts,
+  `frontend/src/test/setup.ts`, one smoke test per workspace, root dependency
+  manifests, ESLint CommonJS-config handling, and `.gitignore`.
+- Tests: backend/shared ESM import smoke tests and a frontend React Testing
+  Library render assertion. `npm run typecheck`, `npm run lint`, and `npm test`
+  pass across all workspaces.
+- New dependencies: Jest 29 and `@jest/globals` (test runner/API); ts-jest 29
+  (required TypeScript ESM transformation); jsdom Jest environment (browser DOM
+  tests); React Testing Library and jest-dom (required frontend component test
+  stack); Jest type declarations (strict test compilation). All are development
+  dependencies and need no runtime network access.
 - Golden files: none.

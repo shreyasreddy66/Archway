@@ -81,7 +81,7 @@ strict compilation and linting; React/Vite, Fastify, Zod, and their type/runtime
 packages establish the stack mandated by the spec. Add only packages actually
 used by this task.
 
-#### Task 1.2 — Configure Jest with ts-jest in ESM mode (35 min)
+#### [x] Task 1.2 — Configure Jest with ts-jest in ESM mode (35 min)
 
 Add a shared Jest preset and per-workspace environments. Backend and shared use
 Node; frontend uses jsdom and React Testing Library. Prove root `npm test` runs
