@@ -1,31 +1,47 @@
 # Milestone 1 Progress
 
-NEXT: M1 completion gate review (all tasks done)
+NEXT: Milestone 2 — review docs/plan-m2.md before starting Task 1.1
 
-## Run summary
+## Run summary (autonomous run, 2026-10-20)
 
-- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5,
-  4.6, 5.1, 10.1, 11.1.
-- Blocked: 5.2, 7.1, 8.1, and 9.1. Task 5.2's integration tests still
-  received 403 for valid loopback requests because the test/default origin
-  canonicalized the default HTTP port differently from the injected Host. The
-  task implementation was reverted as required; later work did not unblock an
-  end-of-run retry. Task 7.1 passed typecheck/lint, but its third check exposed an expected
-  `$metadata` difference for the empty page and an over-broad synthetic-ID
-  assertion; its implementation and dependencies were also reverted.
-  Task 8.1 reached passing typecheck and then stopped on two unused-binding
-  lint errors in its third run; its graph/schema/golden changes were reverted.
-  Task 9.1 passed typecheck/lint and all but its concurrency assertion; the
-  injected write hook had not been reached by the test's timing checkpoint, so
-  its cache/workspace changes were reverted after the third run.
-- Provisional decisions to review: none.
-- Remaining: 5.2–5.3, 6.1–6.2, 7.1–7.4, 8.1, 9.1–9.3, 10.2–10.3, and 11.2.
-  Tasks 5.3/6.1–6.2 depend on 5.2; 7.2–7.4 depend on 7.1; 9.2–9.3 and
-  10.2–10.3 depend on currently blocked backend prerequisites.
-- Review first: Task 5.2's default-port Host canonicalization, then the three
-  narrowly failing blocked tasks (7.1 fixture assertions, 8.1 unused bindings,
-  and 9.1 concurrency-test synchronization). Also review the bootstrap/session
-  cookie flow and direct `light-my-request@6.6.0` compatibility pin.
+- Completed: all Milestone 1 tasks. This run did setup (CLAUDE.md, Node 22
+  baseline, AWS icons 07312026), unblocked 5.2, 7.1, 8.1, and 9.1, then
+  finished 5.3, 6.1, 6.2, 7.2, 7.3, 7.4, 9.2, 9.3, 10.2, 10.3, and 11.2.
+  Earlier runs had done 1.1–4.6, 5.1, 10.1, and 11.1. `npm run typecheck`,
+  `npm run lint`, `npm test` (402 tests), and a full `npm run build` pass.
+  `docs/plan-m2.md` is written (plan only, no code).
+- Blocked: none. No `blocked/*` branches were created.
+- Not done as asked: the `light-my-request@6.6.0` pin was kept (decision B1a).
+  Dropping it breaks the server tests on any Node version, because Jest 29
+  cannot `require()` the ESM-only `cookie@2` that newer releases use. Jest 30
+  supports this only on Node 24.9+, so it is not a Node 20 workaround.
+- Provisional decisions to review (`docs/DECISIONS.md`): B1a (test pin), B3
+  (identity request shape, external ID in a header), B5 (profile, region, and
+  target API shapes; SDK region table read from `@aws-sdk/core`), B6 (EC2
+  inline tags and warning codes), B7 (external route-target stubs), B8 (VPC
+  endpoint placement and edge direction), B9 (cache read API and quarantine),
+  B10 (scan job API), B11 (account form details), B12 (region picker,
+  polling, 24-hour age), B13 (canvas rendering and icon choices). B1 (Node 22),
+  B2 (icons 07312026), and B4 (endpoint override lookup before the partition
+  is known) are final but supersede spec or plan text: `docs/SPEC.md` still
+  says Node 20.
+- Remaining: none in Milestone 1. Not exercised: launching `npm start` end to
+  end (it opens the user's browser) and any real-account demo. The spec's
+  "demo against a real account" step is still to do.
+- Review first:
+  1. `backend/src/aws/regions.ts` `loadSdkPartitionMetadata`. It parses an
+     internal file of `@aws-sdk/core` (validated, fails closed) because the
+     SDK exports no region list, and it may break on SDK upgrades.
+  2. Security surface: `backend/src/server/requestPolicy.ts` (Host/Origin
+     policy against the bound socket) and the external-ID header flow
+     (`routes/identity.ts`, `routes/runScan.ts`, `frontend/src/api/client.ts`).
+  3. Graph semantics: decisions B6–B8 and the fixtures under `fixtures/aws/ec2/`.
+  4. Dependency URL strings in the production bundle (`js.arcgis.com`,
+     `reactflow.dev`, `eclipse.org`). They are literals that are never
+     fetched, but a URL audit should allow-list them (see the Task 11.2 entry).
+  5. `vendor/` is git-ignored. Icons are copied by
+     `npm run copy:aws-icons -w frontend`, and only the 15 copied SVGs are
+     committed.
 
 ## Task log
 
