@@ -384,7 +384,7 @@ Acceptance:
 
 - Tests inject the fixture path and never read the developer's `~/.aws/`.
 
-#### Task 4.6 — Build the region catalog and saved-target store (55 min)
+#### [x] Task 4.6 — Build the region catalog and saved-target store (55 min)
 
 Build the selectable region catalog from SDK partition metadata plus regions
 named in the injected `endpoints.yaml`; do not call a region-discovery API.

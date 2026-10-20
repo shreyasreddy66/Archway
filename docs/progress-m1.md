@@ -2,12 +2,14 @@
 
 ## Run summary
 
-- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5.
+- Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5,
+  4.6.
 - Blocked: none.
 - Provisional decisions to review: none.
-- Remaining: 4.6 through 11.2.
-- Review first: safe profile metadata intentionally exposes profile kind but no
-  role ARN, source profile, static key, or credential-process value.
+- Remaining: 5.1 through 11.2.
+- Review first: region catalog accepts SDK partition metadata as an injected
+  source, then merges endpoint-only regions; saved targets strictly reject
+  external IDs and credential-shaped fields.
 
 ## Task log
 
@@ -192,5 +194,20 @@
   environment state without values, missing config, non-missing read errors,
   and injected default path. All required checks pass (107 tests total across
   workspaces).
+- New dependencies: none.
+- Golden files: none.
+
+### Task 4.6 — Region catalog and saved-target store
+
+- Summary: Added a pure region catalog that filters SDK global pseudo-regions,
+  merges/deduplicates endpoint-override regions, and sorts deterministically.
+  Added a strict saved-target schema/store at the decided path with atomic temp
+  write/rename and no external-ID or credential fields.
+- Files: `backend/src/aws/regions.ts`, `backend/src/targets/targetStore.ts` and
+  adjacent tests, `fixtures/config/targets.{valid,invalid}.json`.
+- Tests: all four SDK partitions, endpoint-only merge/no-client behavior,
+  fixture validation, target round trip/missing file, secret-shaped and
+  duplicate rejection, interrupted rename preserving the old file, and default
+  path injection. All required checks pass (119 tests total across workspaces).
 - New dependencies: none.
 - Golden files: none.
