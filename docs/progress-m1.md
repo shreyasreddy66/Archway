@@ -1,9 +1,13 @@
 # Milestone 1 Progress
 
+STOPPED: Task 11.2 requires the official AWS Architecture Icons package, which
+is not present in the repository. Obtaining it would require network access
+outside the npm registry, an explicit hard stop for this autonomous run.
+
 ## Run summary
 
 - Completed: 1.1, 1.2, 2.1, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5,
-  4.6, 5.1, 10.1.
+  4.6, 5.1, 10.1, 11.1.
 - Blocked: 5.2, 7.1, 8.1, and 9.1. Task 5.2's integration tests still
   received 403 for valid loopback requests because the test/default origin
   canonicalized the default HTTP port differently from the injected Host. The
@@ -322,3 +326,24 @@
   runtime, CSS, icons, fonts, and localization assets copied into the local
   build. Both are installed locally and require no runtime download.
 - Golden files: none.
+
+### Task 11.1 — Deterministic ELK layout adapter
+
+- Summary: Added a pure adapter that sorts the shared graph, constructs nested
+  ELK hierarchy, applies fixed layered-layout options and explicit dimensions,
+  and returns ID-sorted geometry rounded to two decimal places. The ELK call is
+  injectable for deterministic tests and contains no clock, viewport, seed, or
+  input iteration-order dependency.
+- Files: `frontend/src/diagram/layout.ts` and adjacent tests, the minimal layout
+  golden, frontend/shared workspace package exports, frontend Jest mapping,
+  lockfile, and plan/progress documentation.
+- Tests: golden layout, Region > VPC > AZ > subnet nesting, fixed ELK options,
+  shuffled-input equivalence, and finite positive container bounds. All
+  required checks pass (131 tests total across workspaces); the frontend
+  production build also passes.
+- New dependencies: ELK.js supplies the required deterministic hierarchical
+  layout engine. The frontend also declares the existing shared workspace as an
+  internal dependency so it consumes the canonical graph model.
+- Golden files: added `fixtures/golden/minimal-network-layout.json` as the
+  intentional deterministic baseline for the minimal GovCloud containment
+  fixture.

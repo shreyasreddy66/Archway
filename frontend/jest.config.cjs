@@ -7,6 +7,7 @@ module.exports = {
   displayName: "frontend",
   moduleNameMapper: {
     ...preset.moduleNameMapper,
+    "^@aws-diagrammer/shared$": "<rootDir>/../shared/src/index.ts",
     "^@esri/calcite-components$": "<rootDir>/src/test/calciteCoreMock.ts",
     "^@esri/calcite-components-react$": "<rootDir>/src/test/calciteMock.tsx",
   },

@@ -14,9 +14,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit"
   },
   "dependencies": {
+    "@aws-diagrammer/shared": "0.1.0",
     "@esri/calcite-components": "^5.1.2",
     "@esri/calcite-components-react": "^5.1.2",
     "@vitejs/plugin-react": "^5.0.4",
+    "elkjs": "^0.12.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "vite": "^7.1.12"

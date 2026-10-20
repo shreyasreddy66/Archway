@@ -970,7 +970,7 @@ Acceptance:
 
 ### 11. Nested canvas and deterministic ELK layout
 
-#### Task 11.1 — Add the deterministic ELK layout adapter (55 min)
+#### [x] Task 11.1 — Add the deterministic ELK layout adapter (55 min)
 
 Translate the shared containment graph into an ELK hierarchy with fixed options,
 stable input sorting, explicit dimensions, and rounded output coordinates.

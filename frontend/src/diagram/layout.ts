@@ -1,0 +1,127 @@
+import type { Edge, Graph, Node } from "@aws-diagrammer/shared";
+import ELK, { type ElkExtendedEdge, type ElkNode } from "elkjs";
+
+export type LayoutNode = Readonly<{
+  height: number;
+  id: string;
+  parentId?: string;
+  width: number;
+  x: number;
+  y: number;
+}>;
+
+export type ElkLayout = (graph: ElkNode) => Promise<ElkNode>;
+
+const dimensionsFor = (node: Node): Readonly<{ height: number; width: number }> => {
+  switch (node.type) {
+    case "container:region":
+      return { height: 640, width: 960 };
+    case "ec2:vpc":
+      return { height: 480, width: 720 };
+    case "container:availability-zone":
+      return { height: 360, width: 520 };
+    case "ec2:subnet":
+      return { height: 180, width: 280 };
+    default:
+      return { height: 72, width: 168 };
+  }
+};
+
+const edgeId = (edge: Edge): string =>
+  [edge.source, edge.target, edge.kind, edge.origin, edge.label ?? ""].join("|");
+
+const fixedLayoutOptions = {
+  "elk.algorithm": "layered",
+  "elk.direction": "RIGHT",
+  "elk.hierarchyHandling": "INCLUDE_CHILDREN",
+  "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
+  "elk.padding": "[top=48,left=32,bottom=32,right=32]",
+  "elk.spacing.nodeNode": "40",
+} as const;
+
+export const toElkGraph = (graph: Graph): ElkNode => {
+  const nodes = [...graph.nodes].sort((left, right) => left.id.localeCompare(right.id));
+  const childIds = new Set(
+    nodes.flatMap((node) => (node.parentId === undefined ? [] : [node.parentId])),
+  );
+  const elkNodes = new Map<string, ElkNode>();
+  for (const node of nodes) {
+    elkNodes.set(node.id, {
+      id: node.id,
+      ...dimensionsFor(node),
+      ...(childIds.has(node.id) ? { children: [] } : {}),
+    });
+  }
+  const roots: ElkNode[] = [];
+  for (const node of nodes) {
+    const elkNode = elkNodes.get(node.id);
+    if (elkNode === undefined) {
+      throw new Error(`Layout node missing: ${node.id}`);
+    }
+    if (node.parentId === undefined) {
+      roots.push(elkNode);
+      continue;
+    }
+    const parent = elkNodes.get(node.parentId);
+    if (parent === undefined) {
+      throw new Error(`Layout parent missing: ${node.parentId}`);
+    }
+    parent.children = [...(parent.children ?? []), elkNode];
+  }
+  const edges: ElkExtendedEdge[] = [...graph.edges]
+    .sort((left, right) => edgeId(left).localeCompare(edgeId(right)))
+    .map((edge) => ({
+      id: edgeId(edge),
+      sources: [edge.source],
+      targets: [edge.target],
+    }));
+  return {
+    id: "layout-root",
+    children: roots,
+    edges,
+    layoutOptions: fixedLayoutOptions,
+  };
+};
+
+const round = (value: number | undefined): number =>
+  Math.round((value ?? 0) * 100) / 100;
+
+const flattenLayout = (
+  node: ElkNode,
+  parentId: string | undefined,
+): LayoutNode[] =>
+  (node.children ?? []).flatMap((child) => {
+    const width = round(child.width);
+    const height = round(child.height);
+    const position: LayoutNode = {
+      id: child.id,
+      x: round(child.x),
+      y: round(child.y),
+      width,
+      height,
+      ...(parentId === undefined ? {} : { parentId }),
+    };
+    if (![position.x, position.y, width, height].every(Number.isFinite)) {
+      throw new Error(`ELK returned non-finite geometry for ${child.id}`);
+    }
+    return [position, ...flattenLayout(child, child.id)];
+  });
+
+const defaultLayout: ElkLayout = async (graph) => {
+  const elk = new ELK();
+  try {
+    return await elk.layout(graph);
+  } finally {
+    elk.terminateWorker();
+  }
+};
+
+export const layoutNetworkGraph = async (
+  graph: Graph,
+  layout: ElkLayout = defaultLayout,
+): Promise<LayoutNode[]> => {
+  const result = await layout(toElkGraph(graph));
+  return flattenLayout(result, undefined).sort((left, right) =>
+    left.id.localeCompare(right.id),
+  );
+};

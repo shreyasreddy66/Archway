@@ -1,0 +1,33 @@
+[
+  {
+    "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture",
+    "x": 24,
+    "y": 36,
+    "width": 280,
+    "height": 180,
+    "parentId": "az:aws-us-gov:us-gov-west-1a:vpc-fixture"
+  },
+  {
+    "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture",
+    "x": 24,
+    "y": 36,
+    "width": 720,
+    "height": 480,
+    "parentId": "region:aws-us-gov:us-gov-west-1"
+  },
+  {
+    "id": "az:aws-us-gov:us-gov-west-1a:vpc-fixture",
+    "x": 24,
+    "y": 36,
+    "width": 520,
+    "height": 360,
+    "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture"
+  },
+  {
+    "id": "region:aws-us-gov:us-gov-west-1",
+    "x": 24,
+    "y": 36,
+    "width": 960,
+    "height": 640
+  }
+]
