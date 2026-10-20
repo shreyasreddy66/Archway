@@ -16,6 +16,7 @@ import type { ApiClient } from "./api/client.js";
 import AccountForm, { type ConfirmedAccount } from "./features/account/AccountForm.js";
 import ScanAge from "./features/scan/ScanAge.js";
 import ScanControls from "./features/scan/ScanControls.js";
+import ArchitectureCanvas from "./diagram/ArchitectureCanvas.js";
 
 export type AppProps = Readonly<{
   error?: string;
@@ -71,7 +72,8 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
             {client !== undefined && account !== undefined ? (
               <ScanControls client={client} account={account} onScanLoaded={(loaded) => setScan(loaded)} />
             ) : null}
-            {!loading && error === undefined ? (
+            {!loading && error === undefined && scan !== undefined ? <ArchitectureCanvas graph={scan.graph} /> : null}
+            {!loading && error === undefined && scan === undefined ? (
               <section aria-label="Diagram workspace" className="canvas-placeholder">
                 <p>Choose an account and regions to begin.</p>
               </section>

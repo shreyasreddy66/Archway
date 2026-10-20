@@ -1,0 +1,20 @@
+{
+  "release": "AWS Architecture Icons 07312026",
+  "icons": {
+    "carrier-gateway.svg": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-VPC_Carrier-Gateway_48.svg",
+    "ec2-instance.svg": "Resource-Icons_07312026/Res_Compute/Res_Amazon-EC2_Instance_48.svg",
+    "internet-gateway.svg": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-VPC_Internet-Gateway_48.svg",
+    "nat-gateway.svg": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-VPC_NAT-Gateway_48.svg",
+    "network-interface.svg": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-VPC_Elastic-Network-Interface_48.svg",
+    "peering-connection.svg": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-VPC_Peering-Connection_48.svg",
+    "private-subnet.svg": "Architecture-Group-Icons_07312026/Private-subnet_32.svg",
+    "public-subnet.svg": "Architecture-Group-Icons_07312026/Public-subnet_32.svg",
+    "region.svg": "Architecture-Group-Icons_07312026/Region_32.svg",
+    "route-table.svg": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-Route-53_Route-Table_48.svg",
+    "router.svg": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-VPC_Router_48.svg",
+    "transit-gateway.svg": "Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/48/Arch_AWS-Transit-Gateway_48.svg",
+    "vpc-endpoint.svg": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-VPC_Endpoints_48.svg",
+    "vpc.svg": "Architecture-Group-Icons_07312026/Virtual-private-cloud-VPC_32.svg",
+    "vpn-gateway.svg": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-VPC_VPN-Gateway_48.svg"
+  }
+}

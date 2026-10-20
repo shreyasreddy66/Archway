@@ -53,3 +53,129 @@ calcite-shell {
     --calcite-color-background: var(--calcite-color-foreground-1);
   }
 }
+
+.account-form,
+.scan-controls {
+  display: grid;
+  gap: var(--calcite-spacing-sm);
+  max-width: 32rem;
+  padding: var(--calcite-spacing-md);
+}
+
+.scan-controls fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--calcite-spacing-sm);
+  border: 1px solid var(--calcite-color-border-2);
+}
+
+.scan-age {
+  margin: 0;
+  font-size: var(--calcite-font-size-sm);
+}
+
+.scan-age--aged {
+  color: var(--calcite-color-status-warning);
+}
+
+.identity-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--calcite-spacing-xs) var(--calcite-spacing-md);
+  word-break: break-all;
+}
+
+/* Diagram canvas: AWS reference-style groups. Colors follow the AWS group palette. */
+.architecture-canvas {
+  display: flex;
+  flex-direction: column;
+  height: 70vh;
+  min-height: 24rem;
+}
+
+.canvas-toolbar {
+  padding: var(--calcite-spacing-xs) var(--calcite-spacing-md);
+}
+
+.canvas-flow {
+  flex: 1;
+}
+
+.diagram-container {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--diagram-group-color, #7d8998);
+  background: transparent;
+}
+
+.diagram-container__header {
+  display: flex;
+  align-items: center;
+  gap: var(--calcite-spacing-xs);
+  padding: 2px var(--calcite-spacing-xs);
+  font-size: var(--calcite-font-size-sm);
+  color: var(--diagram-group-color, #7d8998);
+}
+
+.diagram-container--container-region {
+  --diagram-group-color: #00a4a6;
+  border-style: dashed;
+}
+
+.diagram-container--ec2-vpc {
+  --diagram-group-color: #8c4fff;
+}
+
+.diagram-container--container-availability-zone {
+  --diagram-group-color: #147eba;
+  border-style: dashed;
+}
+
+.diagram-container--public-subnet {
+  --diagram-group-color: #7aa116;
+  background: rgb(122 161 22 / 8%);
+}
+
+.diagram-container--private-subnet {
+  --diagram-group-color: #00a4a6;
+  background: rgb(0 164 166 / 8%);
+}
+
+.diagram-resource {
+  display: flex;
+  align-items: center;
+  gap: var(--calcite-spacing-sm);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--calcite-spacing-xs);
+  border: 1px solid var(--calcite-color-border-1);
+  background: var(--calcite-color-foreground-1);
+}
+
+.diagram-resource__text {
+  display: grid;
+  min-width: 0;
+}
+
+.diagram-resource__label {
+  overflow: hidden;
+  font-size: var(--calcite-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diagram-resource__type {
+  color: var(--calcite-color-text-3);
+  font-size: var(--calcite-font-size-xs);
+}
+
+.diagram-handle {
+  opacity: 0;
+}
+
+.react-flow__node:focus-visible {
+  outline: 2px solid var(--calcite-color-brand);
+  outline-offset: 2px;
+}

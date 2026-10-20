@@ -997,13 +997,14 @@ Acceptance:
 Dependency justification to report: ELK.js supplies the required deterministic
 hierarchical layout engine.
 
-#### Task 11.2 — Render React Flow nested groups with canvas controls (55 min)
+#### [x] Task 11.2 — Render React Flow nested groups with canvas controls (55 min)
 
 Render ELK output as nested React Flow group/resource nodes with local AWS icon
 assets, directed edges, pan/zoom, accessible keyboard navigation, and a
 fit-to-screen control. Bundle only the Milestone 1 network icons from the
-official AWS Architecture Icons package `Icon-package_04302026` (April 30,
-2026), the current official download verified on 2026-10-20. Load a cached graph
+official AWS Architecture Icons package release `07312026` (supersedes
+`Icon-package_04302026`; see decision B2), copied by a script from
+`vendor/aws-icons/` and never read from the vendor folder at runtime. Load a cached graph
 when AWS/network access is disabled.
 
 Files to create:

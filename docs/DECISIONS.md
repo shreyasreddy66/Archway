@@ -283,3 +283,19 @@ region. Jobs are polled once per second. The header shows "No cached scan" or
 
 **Reason:** Simplest accessible multi-select with Calcite components; 24 hours
 matches a daily rescan habit and can be tuned later.
+
+### B13 — Canvas rendering details (PROVISIONAL – review)
+
+**Decision:** The canvas uses React Flow 12 (`@xyflow/react`) with ELK
+positions from Task 11.1, nodes placed relative to their parent container,
+dragging disabled until layout pinning (later milestone), every node focusable
+with an accessible name "<type> <name>", and a Calcite "Fit to screen" button
+plus React Flow zoom controls. Subnets use the public subnet group icon when
+`mapPublicIpOnLaunch` is true, otherwise the private one. Availability Zones are
+dashed groups without an icon (the package has none). Route tables use the
+"Route Table" resource icon. Unknown external target kinds fall back to the VPC
+router icon. Jest loads React Flow's `.mjs` builds because its browser `.js`
+build is ESM without `"type": "module"`.
+
+**Reason:** Matches AWS reference-diagram conventions with the icons available
+in release 07312026 and keeps the canvas keyboard accessible.

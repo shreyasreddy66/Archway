@@ -1,0 +1,222 @@
+import { afterEach, beforeAll, describe, expect, jest, test } from "@jest/globals";
+import { graphSchema, type Graph, type Node } from "@aws-diagrammer/shared";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ElkNode } from "elkjs";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { installReactFlowEnvironment } from "../test/reactFlowEnvironment.js";
+import ArchitectureCanvas from "./ArchitectureCanvas.js";
+import { awsIconBase, awsIconRelease, iconFileFor, iconUrlFor, milestoneOneNodeTypes } from "./awsIcons.js";
+import { toFlowEdges, toFlowNodes } from "./flowModel.js";
+import { layoutNetworkGraph, type ElkLayout } from "./layout.js";
+
+const currentDirectory = dirname(fileURLToPath(import.meta.url));
+const repositoryRoot = resolve(currentDirectory, "../../..");
+const iconDirectory = resolve(repositoryRoot, "frontend/public/assets/aws");
+
+const loadGoldenGraph = async (): Promise<Graph> =>
+  graphSchema.parse(
+    JSON.parse(await readFile(resolve(repositoryRoot, "fixtures/golden/minimal-network-graph.json"), "utf8")),
+  );
+
+const deterministicLayout: ElkLayout = (graph) => {
+  const place = (node: ElkNode): ElkNode => {
+    const children = node.children?.map((child, index) => ({ ...place(child), x: 24 + index * 220, y: 36 }));
+    return { ...node, ...(children === undefined ? {} : { children }) };
+  };
+  return Promise.resolve(place(graph));
+};
+
+const resource = (id: string, type: string, parentId: string, attrs: Node["attrs"] = {}): Node => ({
+  id,
+  type,
+  name: id.slice(id.lastIndexOf("/") + 1),
+  region: "us-gov-west-1",
+  parentId,
+  attachments: [],
+  tags: {},
+  tagReadState: "unknown",
+  attrs,
+});
+
+const withRouting = (graph: Graph): Graph => {
+  const subnet = graph.nodes.find((node) => node.type === "ec2:subnet");
+  const vpc = graph.nodes.find((node) => node.type === "ec2:vpc");
+  if (subnet === undefined || vpc === undefined) {
+    throw new Error("golden graph lacks a VPC and subnet");
+  }
+  const igw = resource("arn:aws-us-gov:ec2:us-gov-west-1:111122223333:internet-gateway/igw-fixture", "ec2:internet-gateway", vpc.id);
+  return graphSchema.parse({
+    nodes: [...graph.nodes, igw],
+    edges: [{ source: subnet.id, target: igw.id, kind: "route", origin: "discovered", label: "0.0.0.0/0" }],
+  });
+};
+
+beforeAll(() => {
+  installReactFlowEnvironment();
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe("flow model", () => {
+  test("maps parent IDs and deterministic positions into React Flow nodes", async () => {
+    const graph = await loadGoldenGraph();
+    const geometry = await layoutNetworkGraph(graph, deterministicLayout);
+    const nodes = toFlowNodes(graph, geometry);
+
+    expect(nodes.map((node) => [node.id, node.parentId, node.type])).toEqual([
+      ["region:aws-us-gov:us-gov-west-1", undefined, "container"],
+      ["arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture", "region:aws-us-gov:us-gov-west-1", "container"],
+      [
+        "az:aws-us-gov:us-gov-west-1a:vpc-fixture",
+        "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture",
+        "container",
+      ],
+      [
+        "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture",
+        "az:aws-us-gov:us-gov-west-1a:vpc-fixture",
+        "container",
+      ],
+    ]);
+    for (const node of nodes) {
+      const box = geometry.find((entry) => entry.id === node.id);
+      expect(node.position).toEqual({ x: box?.x, y: box?.y });
+      expect([node.width, node.height]).toEqual([box?.width, box?.height]);
+    }
+    expect(toFlowNodes(graph, [...geometry].reverse())).toEqual(nodes);
+  });
+
+  test("directs edges in traffic order with labels and arrowheads", async () => {
+    const graph = withRouting(await loadGoldenGraph());
+    const [edge] = toFlowEdges(graph);
+
+    expect(edge).toMatchObject({
+      source: "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture",
+      target: "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:internet-gateway/igw-fixture",
+      label: "0.0.0.0/0",
+      markerEnd: { type: "arrowclosed" },
+    });
+  });
+});
+
+describe("bundled AWS icons", () => {
+  test("resolves every Milestone 1 resource type to a bundled icon from the recorded release", async () => {
+    const manifest = JSON.parse(await readFile(resolve(iconDirectory, "manifest.json"), "utf8")) as {
+      release: string;
+      icons: Record<string, string>;
+    };
+
+    expect(awsIconRelease).toBe("07312026");
+    expect(manifest.release).toBe(`AWS Architecture Icons ${awsIconRelease}`);
+    for (const type of milestoneOneNodeTypes) {
+      for (const attrs of [{}, { mapPublicIpOnLaunch: true }]) {
+        const url = iconUrlFor({ type, attrs });
+        if (type === "container:availability-zone") {
+          expect(url).toBeUndefined();
+          continue;
+        }
+        expect(url?.startsWith(awsIconBase)).toBe(true);
+        expect(url).not.toMatch(/^https?:|\/\//u);
+        const file = iconFileFor({ type, attrs }) ?? "";
+        expect(Object.keys(manifest.icons)).toContain(file);
+        expect(manifest.icons[file]).toContain(awsIconRelease);
+        expect(existsSync(resolve(iconDirectory, file))).toBe(true);
+      }
+    }
+  });
+
+  test("uses group icons for containers and the public/private subnet variants", () => {
+    expect(iconFileFor({ type: "container:region", attrs: {} })).toBe("region.svg");
+    expect(iconFileFor({ type: "ec2:subnet", attrs: { mapPublicIpOnLaunch: true } })).toBe("public-subnet.svg");
+    expect(iconFileFor({ type: "ec2:subnet", attrs: {} })).toBe("private-subnet.svg");
+    expect(iconFileFor({ type: "external:something-new", attrs: {} })).toBe("router.svg");
+  });
+
+  test("bundled SVGs reference no remote resources", async () => {
+    const manifest = JSON.parse(await readFile(resolve(iconDirectory, "manifest.json"), "utf8")) as {
+      icons: Record<string, string>;
+    };
+    for (const file of Object.keys(manifest.icons)) {
+      const svg = await readFile(resolve(iconDirectory, file), "utf8");
+      const urls = svg.match(/https?:\/\/[^"'\s)]+/gu) ?? [];
+      expect(urls.filter((url) => !url.startsWith("http://www.w3.org/"))).toEqual([]);
+      expect(svg).not.toMatch(/<(?:image|use)[^>]+href=["']https?:/u);
+    }
+  });
+});
+
+describe("ArchitectureCanvas", () => {
+  test("renders nested Region, VPC, AZ, and subnet groups from the golden graph", async () => {
+    const graph = await loadGoldenGraph();
+    const { container } = render(<ArchitectureCanvas graph={graph} layout={deterministicLayout} />);
+
+    expect(await screen.findByText("us-gov-west-1")).not.toBeNull();
+    expect(screen.getByText("fixture-vpc")).not.toBeNull();
+    expect(screen.getByText("us-gov-west-1a")).not.toBeNull();
+    expect(screen.getByText("fixture-subnet")).not.toBeNull();
+    const subnetNode = container.querySelector('[data-id="arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture"]');
+    expect(subnetNode?.querySelector(".diagram-container--private-subnet")).not.toBeNull();
+  });
+
+  test("exposes pan/zoom and fit-to-screen controls and invokes fit view", async () => {
+    const fits: number[] = [];
+    render(<ArchitectureCanvas graph={await loadGoldenGraph()} layout={deterministicLayout} onFitView={() => fits.push(1)} />);
+
+    await screen.findByText("fixture-vpc");
+    expect(screen.getByRole("button", { name: /zoom in/iu })).not.toBeNull();
+    expect(screen.getByRole("button", { name: /zoom out/iu })).not.toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Fit to screen" }));
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(fits).toEqual([1]));
+  });
+
+  test("lets keyboard users focus canvas nodes with accessible names", async () => {
+    render(<ArchitectureCanvas graph={withRouting(await loadGoldenGraph())} layout={deterministicLayout} />);
+    await screen.findByText("fixture-subnet");
+
+    const subnet = screen.getByLabelText("Subnet fixture-subnet");
+    const gateway = screen.getByLabelText("Internet gateway igw-fixture");
+    expect(subnet.getAttribute("tabindex")).toBe("0");
+    expect(gateway.getAttribute("tabindex")).toBe("0");
+    act(() => {
+      gateway.focus();
+    });
+    expect(document.activeElement).toBe(gateway);
+    expect(screen.getByLabelText("Region us-gov-west-1")).not.toBeNull();
+  });
+
+  test("renders from cached data while fetches to non-local origins are blocked", async () => {
+    const requested: string[] = [];
+    const blockedFetch = (input: RequestInfo | URL): Promise<Response> => {
+      requested.push(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+      return Promise.reject(new Error("network disabled"));
+    };
+    const original = globalThis.fetch;
+    globalThis.fetch = blockedFetch;
+    try {
+      const { container } = render(
+        <ArchitectureCanvas graph={withRouting(await loadGoldenGraph())} layout={deterministicLayout} />,
+      );
+      await screen.findByText("igw-fixture");
+      const sources = [...container.querySelectorAll("img")].map((image) => image.getAttribute("src") ?? "");
+
+      expect(sources.length).toBeGreaterThan(0);
+      expect(sources.every((source) => source.startsWith(awsIconBase))).toBe(true);
+      expect(requested).toEqual([]);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  test("shows an accessible error when layout fails", async () => {
+    render(<ArchitectureCanvas graph={await loadGoldenGraph()} layout={() => Promise.reject(new Error("elk"))} />);
+    expect((await screen.findByRole("alert")).textContent).toContain("Unable to lay out the diagram");
+  });
+});

@@ -1,0 +1,98 @@
+import type { Graph, Node } from "@aws-diagrammer/shared";
+import { MarkerType, type Edge as FlowEdge, type Node as FlowNode } from "@xyflow/react";
+
+import { iconUrlFor } from "./awsIcons.js";
+import type { LayoutNode } from "./layout.js";
+
+export type DiagramNodeData = {
+  label: string;
+  typeLabel: string;
+  variant: string;
+  icon: string | undefined;
+  [key: string]: unknown;
+};
+
+export type DiagramNode = FlowNode<DiagramNodeData, "container" | "resource">;
+
+const containerTypes = new Set(["container:region", "ec2:vpc", "container:availability-zone", "ec2:subnet"]);
+
+const typeLabels: Readonly<Record<string, string>> = {
+  "container:region": "Region",
+  "container:availability-zone": "Availability Zone",
+  "ec2:vpc": "VPC",
+  "ec2:subnet": "Subnet",
+  "ec2:route-table": "Route table",
+  "ec2:internet-gateway": "Internet gateway",
+  "ec2:nat-gateway": "NAT gateway",
+  "ec2:vpc-endpoint": "VPC endpoint",
+};
+
+export const typeLabelFor = (type: string): string =>
+  typeLabels[type] ??
+  (type.startsWith("external:")
+    ? `External ${type.slice("external:".length).replaceAll("-", " ")}`
+    : type);
+
+const variantFor = (node: Node): string => {
+  if (node.type === "ec2:subnet") {
+    return node.attrs.mapPublicIpOnLaunch === true ? "public-subnet" : "private-subnet";
+  }
+  return node.type.replace(":", "-");
+};
+
+/** Parents must precede children in React Flow's node array. */
+const depthOf = (id: string, byId: ReadonlyMap<string, Node>): number => {
+  let depth = 0;
+  let current = byId.get(id)?.parentId;
+  while (current !== undefined && depth < 64) {
+    depth += 1;
+    current = byId.get(current)?.parentId;
+  }
+  return depth;
+};
+
+const compareText = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0);
+
+/** Maps the graph plus ELK geometry to positioned, nested React Flow nodes. */
+export const toFlowNodes = (graph: Graph, layout: readonly LayoutNode[]): DiagramNode[] => {
+  const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+  const geometry = new Map(layout.map((entry) => [entry.id, entry]));
+  return graph.nodes
+    .flatMap((node): DiagramNode[] => {
+      const box = geometry.get(node.id);
+      if (box === undefined) {
+        return [];
+      }
+      const typeLabel = typeLabelFor(node.type);
+      return [
+        {
+          id: node.id,
+          type: containerTypes.has(node.type) ? "container" : "resource",
+          position: { x: box.x, y: box.y },
+          width: box.width,
+          height: box.height,
+          ...(box.parentId === undefined ? {} : { parentId: box.parentId, extent: "parent" as const }),
+          ariaLabel: `${typeLabel} ${node.name}`,
+          focusable: true,
+          draggable: false,
+          connectable: false,
+          data: { label: node.name, typeLabel, variant: variantFor(node), icon: iconUrlFor(node) },
+        },
+      ];
+    })
+    .sort(
+      (left, right) => depthOf(left.id, byId) - depthOf(right.id, byId) || compareText(left.id, right.id),
+    );
+};
+
+export const toFlowEdges = (graph: Graph): FlowEdge[] =>
+  graph.edges.map((edge) => ({
+    id: [edge.source, edge.target, edge.kind, edge.origin, edge.label ?? ""].join("|"),
+    source: edge.source,
+    target: edge.target,
+    ...(edge.label === undefined ? {} : { label: edge.label }),
+    className: `diagram-edge diagram-edge--${edge.kind}`,
+    markerEnd: { type: MarkerType.ArrowClosed },
+    focusable: true,
+    ariaLabel: `${edge.kind} from ${edge.source} to ${edge.target}${edge.label === undefined ? "" : ` (${edge.label})`}`,
+  }));

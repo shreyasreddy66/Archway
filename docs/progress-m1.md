@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 11.2 Render React Flow nested groups with canvas controls
+NEXT: M1 completion gate review (all tasks done)
 
 ## Run summary
 
@@ -708,3 +708,43 @@ NEXT: 11.2 Render React Flow nested groups with canvas controls
   passes.
 - New dependencies: none.
 - Golden files: none.
+
+### Task 11.2 — React Flow nested groups with canvas controls
+
+- Summary: Added `scripts/copy-aws-icons.mjs` (`npm run copy:aws-icons -w
+  frontend`), which copies 15 icons from the vendored 07312026 package (Group
+  icons for Region/VPC/public and private subnets, Resource icons for route
+  table, IGW, NAT, endpoints, ENI, VGW, peering, carrier gateway, router, EC2
+  instance, and the Transit Gateway Service icon) into
+  `frontend/public/assets/aws/` with a `manifest.json`; the vendor folder is
+  git-ignored and never read at runtime. Added `awsIcons.ts` (type → local
+  icon URL), `flowModel.ts` (graph + ELK geometry → parent-first React Flow
+  nodes and arrowed, labelled edges), `ContainerNode`/`ResourceNode`, and
+  `ArchitectureCanvas` (layout loader, error state, React Flow with zoom
+  controls, background, and a Calcite "Fit to screen" button). App renders the
+  canvas from the loaded cached scan. Decisions B13 (provisional).
+- Files: `frontend/scripts/copy-aws-icons.mjs`,
+  `frontend/public/assets/aws/*.svg` + `manifest.json`,
+  `frontend/src/diagram/awsIcons.ts`, `flowModel.ts`, `ArchitectureCanvas.tsx`,
+  `ArchitectureCanvas.test.tsx`, `nodes/ContainerNode.tsx`,
+  `nodes/ResourceNode.tsx`, `frontend/src/test/reactFlowEnvironment.ts`,
+  `App.tsx`, `main.tsx`, `styles.css`, `frontend/jest.config.cjs`,
+  `frontend/package.json`, lockfile, `docs/plan-m1.md` (icon release text),
+  `docs/DECISIONS.md`.
+- Tests: parent IDs and deterministic positions/dimensions, order-independent
+  mapping; edge direction, label, arrowhead; every M1 node type resolves to a
+  bundled icon listed in the 07312026 manifest and present on disk, never a
+  remote URL; bundled SVGs carry only XML namespace URIs; nested Region, VPC,
+  AZ, subnet groups render from the golden graph; zoom and fit controls with
+  fit view invoked; keyboard-focusable nodes with accessible names; rendering
+  with `fetch` blocked makes no requests and uses only `/assets/aws/` images;
+  layout failure alert. 402 tests pass; full `npm run build` passes.
+- New dependencies: `@xyflow/react@12.12.0` (React Flow) supplies nested
+  group rendering and canvas interactions required by the spec; bundled by
+  Vite, works offline.
+- Golden files: none changed (tests reuse the 8.1 graph golden).
+- Note for review: the production bundle contains literal URL strings from
+  dependencies (`js.arcgis.com` from Calcite, present since 10.1;
+  `reactflow.dev` from a React Flow error message; `eclipse.org` from ELK).
+  None is fetched at runtime by app code, but a repository URL scan should
+  allow-list them.
