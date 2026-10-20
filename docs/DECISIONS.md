@@ -261,3 +261,13 @@ memory only.
 
 **Reason:** Implements decision A11 with the smallest request surface; the
 account check prevents scanning the wrong account after credentials change.
+
+### B11 — Account form details (PROVISIONAL – review)
+
+**Decision:** The account form asks for a "Region for identity check"
+(prefilled from the chosen profile's region) because STS needs a region before
+region selection exists. The optional target account ID, when entered, must match
+the confirmed identity or the confirm action is disabled. The external ID input
+is a password-type field held only in component state.
+
+**Reason:** Simplest flow that satisfies Task 10.2 without guessing a region.

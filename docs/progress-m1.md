@@ -1,6 +1,6 @@
 # Milestone 1 Progress
 
-NEXT: 10.2 Add profile/account controls and identity confirmation
+NEXT: 10.3 Add region selection, scan action, and scan-age header
 
 ## Run summary
 
@@ -648,4 +648,33 @@ NEXT: 10.2 Add profile/account controls and identity confirmation
   seven invalid bodies, job ID validation/unknown job, no cancellation route,
   token/Host/Origin. 348 tests pass; backend build passes.
 - New dependencies: none.
+- Golden files: none.
+
+### Task 10.2 — Profile/account controls and identity confirmation
+
+- Summary: Added a Zod-validated same-origin API client (identity values in
+  the query, external ID only in the `X-AWS-External-Id` header, fixed server
+  error text surfaced). `AccountForm` (Calcite select/input/button/notice)
+  loads profiles and saved targets, shows "Using environment credentials" and
+  disables the profile picker when active, lists unsupported profiles disabled
+  with their reason, fills profile/role from a saved target, saves targets with
+  label/profile/role only, and checks identity. `IdentityConfirm` is a Calcite
+  dialog showing account ID, optional alias, principal ARN, and partition, with
+  focus moved to the confirm action (or cancel on an account mismatch). App
+  shows the form until confirmation and the confirmed account in the header.
+  Extended the Calcite test mocks; added a small `eventValue` helper.
+- Files: `frontend/src/api/client.ts`, `client.test.ts`,
+  `frontend/src/features/account/AccountForm.tsx`, `AccountForm.test.tsx`,
+  `IdentityConfirm.tsx`, `IdentityConfirm.test.tsx`,
+  `frontend/src/calciteEvents.ts`, `frontend/src/test/calciteMock.tsx`,
+  `App.tsx`, `main.tsx`, `frontend/package.json`, lockfile, `docs/DECISIONS.md`.
+- Tests: client query/header separation, empty optional values, profiles and
+  target save, sanitized errors, malformed/unreachable responses; form
+  default-chain and named-profile submits, unsupported profiles, environment
+  credentials, saved-target load/save without external ID, assume-role values
+  sent but no storage writes, accessible sanitized errors, confirmation
+  hand-off, region/account-ID validation; dialog details, omitted alias, focus,
+  mismatch blocking, buttons. 367 tests pass; frontend production build passes.
+- New dependencies: none new to the repository; the frontend now declares
+  `zod` (already used by shared) for response validation.
 - Golden files: none.

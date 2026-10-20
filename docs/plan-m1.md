@@ -889,7 +889,7 @@ Acceptance:
 Dependency justification to report: Calcite React/components and its local
 assets provide the required UI system without a CDN.
 
-#### Task 10.2 — Add profile/account controls and identity confirmation (55 min)
+#### [x] Task 10.2 — Add profile/account controls and identity confirmation (55 min)
 
 Add a saved-target picker backed by `targets.json`, accessible profile and
 target-account inputs, optional role ARN/external ID fields, and the confirm

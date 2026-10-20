@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "@esri/calcite-components/main.css";
+import { createApiClient } from "./api/client.js";
 import App from "./App.js";
 import { configureCalciteAssets } from "./calcite.js";
 import "./styles.css";
@@ -16,6 +17,6 @@ if (container === null) {
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <App client={createApiClient()} />
   </StrictMode>,
 );
