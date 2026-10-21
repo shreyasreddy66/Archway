@@ -51,6 +51,8 @@ except for calls to AWS service endpoints.
 - `npm test` — all Jest suites
 - `npm run test:e2e` — Playwright suite
 - `npm run lint` / `npm run typecheck`
+- `npm run fixtures:arcgis` — regenerate the ArcGIS Enterprise fixture account
+  from its generator script (then review golden diffs)
 
 Keep these script names working; update this list if a script changes.
 

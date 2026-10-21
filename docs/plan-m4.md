@@ -92,7 +92,7 @@ confirmed as proposed on 2026-10-21. The same review:
 
 ### 0. Groundwork
 
-#### [ ] Task 0.1 — Fixture account generator in the repo (45 min)
+#### [x] Task 0.1 — Fixture account generator in the repo (45 min)
 
 Port the ArcGIS Enterprise fixture generator (a Python script kept outside
 the repo during Milestone 3) to a Node script,
