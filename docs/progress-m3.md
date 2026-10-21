@@ -1,10 +1,71 @@
 # Milestone 3 Progress
 
-NEXT: Milestone 3 completion gate, then plan-m4.md
+NEXT: Review D3a, D4a, D11, and E1–E10, then Milestone 4 Task 1.1 (docs/plan-m4.md)
 
 ## Run summary
 
-(Written at the end of the run.)
+Milestone 3 is complete: all 12 tasks and the completion gate are done, and
+`docs/plan-m4.md` is written. Branch `m3-subsystems` (from `m2-inventory`),
+not pushed.
+
+- **Completed:** 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6,
+  4.1.
+- **Blocked:** none, so there are no `blocked/*` branches.
+- **Completion gate (2026-10-21):**
+  - typecheck, lint, and test pass (562 backend, 128 frontend, 89 shared =
+    779), and `npm run build` succeeds;
+  - the built app (stub server, ArcGIS fixture, a user rules file) showed
+    the Maritime view: 11 members, 3 shared (RDS "Shared", the Imagery
+    caller, the license-server stub), the target group flagged "Needs a
+    sub-system tag", and 12 declared edges;
+  - no console errors and no non-local requests;
+  - changing the user file's `tagPrefix` to `Acme` and reloading
+    re-evaluated the cached scan (no sub-systems, no declared edges) with no
+    scan request;
+  - "EGIS" appears only in example config, fixtures, and tests, enforced by
+    `noHardcodedPrefix.test.ts`.
+- **Provisional decisions to review** (DECISIONS.md, "PROVISIONAL –
+  review"):
+  - **D3a:** colon-split ARNs are rejoined by per-service field counts.
+  - **D4a:** an extra resource-ID tier and display-name tier; ambiguity
+    across all tiers; group nodes, containers, and stubs are never targets.
+  - **D11:** route tables in a view are all tables of visible VPCs, because
+    the graph has no subnet-to-route-table link.
+  - **E1–E10:** Milestone 4 planning questions.
+- **Golden files:**
+  - **Changed** `fixtures/golden/arcgis-enterprise-graph.json` (Task 4.1,
+    intended fixture change):
+    - RDS is now tagged `Shared`;
+    - new host `egis-imagery-01` (Imagery) calls the Portal;
+    - the target group has no sub-system tag;
+    - Notebook references `egis-license-server`.
+  - **New** `fixtures/golden/arcgis-enterprise-maritime-view.json`.
+  - `minimal-network-graph.json` and `minimal-network-layout.json` are
+    unchanged.
+- **Remaining:** none in Milestone 3. Milestone 4 is planned in
+  `docs/plan-m4.md`. Nothing is merged into `master`: M2 lives on
+  `m2-inventory` and M3 on top of it on `m3-subsystems`.
+- **Review first:**
+  1. The plan correction in Task 4.1: the plan said the Imagery host is
+     hidden, but spec rule 4 (direct inbound callers) shows it as shared.
+     I followed the spec.
+  2. D11 and whether to record subnet-to-route-table associations in the
+     EC2 collector. That would narrow context to the associated tables, but
+     changes every network golden.
+  3. D4a's ambiguity rule: a bare name that matches an EC2 Name tag and an
+     RDS identifier draws nothing. Confirm this is the behavior you chose
+     in D4.
+  4. The canvas change in Task 3.5: a new graph no longer shows the loader;
+     the old layout stays until the new one lands, then fits. This applies
+     to rescans as well as view switches.
+  5. Task 3.5's UI choices: Calcite `select` and `checkbox` instead of
+     combobox and switch; muted context by opacity; the shared label and
+     badge text.
+  6. The ArcGIS fixture is produced by a generator script kept outside the
+     repo. Consider committing a generator (Python is not in the stack, so
+     perhaps a Node script) before Milestone 4 changes the fixture again.
+  7. Release note for Milestone 6: the release bundle must include
+     `config/` (the example rules).
 
 ## Task log
 

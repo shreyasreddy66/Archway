@@ -711,3 +711,100 @@ needs a collector and graph-model change (a `routeTableId` attribute on
 subnets, which would change every network golden). That is better done
 deliberately in a later task, and it would let this rule narrow to the
 associated tables.
+
+## 2026-10-21 — Milestone 4 open questions (recommended answers)
+
+All entries below are PROVISIONAL – review. Confirm or amend before Milestone 4
+Task 1.1.
+
+### E1 — Where rules files live (PROVISIONAL – review)
+
+**Decision:** Rules files are `*.yaml` files in `~/.aws-diagrammer/rules/`,
+plus the legacy `~/.aws-diagrammer/tag-rules.yaml` and the bundled example.
+The API identifies them by file name only, never by path.
+
+**Reason:** "One file per system" needs a place to find several files. File
+names keep paths and user names out of the browser.
+
+### E2 — Reload is an explicit action (PROVISIONAL – review)
+
+**Decision:** "Reload rules" re-reads the active file on demand, and the file
+is also re-read on every page load. There is no file watcher.
+
+**Reason:** The spec asks for reload without a rescan, not live watching. A
+watcher adds platform-specific behavior (Windows file locks, editors'
+atomic saves) for little gain.
+
+### E3 — Unknown tags are not violations (PROVISIONAL – review)
+
+**Decision:** A resource whose tags could not be read has compliance state
+`unknown`. It is counted separately and never reported as missing keys.
+
+**Reason:** The spec marks unreadable tags unknown, not empty. Calling them
+violations would blame owners for a permission gap.
+
+### E4 — The chip counts the current view (PROVISIONAL – review)
+
+**Decision:** The summary chip counts non-compliant resources in the drawn
+view ("All resources", a sub-system, or Unassigned). Clicking it turns on
+the tag overlay.
+
+**Reason:** Owners of a sub-system care about their own resources. The
+whole-account count is one click away on "All resources".
+
+### E5 — Unassigned categories (PROVISIONAL – review)
+
+**Decision:** A resource is Untagged when a resource with a sub-system
+reaches it through an `lb-target` or `connects-to` edge, discovered or
+declared. Otherwise it is Orphaned. Resources with unreadable tags are
+listed apart as "tags unreadable". Context types and `exempt.types` are
+excluded.
+
+**Reason:** The same dependency kinds as views (D9) keep "depends on"
+consistent across the app.
+
+### E6 — Created dates (PROVISIONAL – review)
+
+**Decision:** Collectors record `createdAt` only from fields already in the
+responses they fetch (EC2 launch time, RDS create time, S3 creation date, and
+similar). Lambda functions have no created date and show "unknown". No new
+AWS commands.
+
+**Reason:** The spec's Unassigned list has a created-date column, and the
+least-privilege policy must not grow for it. EC2 `LaunchTime` is the last
+start for stopped and restarted instances; the column says so in a tooltip.
+
+### E7 — CSV safety and format (PROVISIONAL – review)
+
+**Decision:** The CSV follows RFC 4180 with CRLF line ends and UTF-8 without
+a BOM. Cells starting with `=`, `+`, `-`, or `@` are prefixed with `'`.
+Markings are the first and last lines, and the coverage note is the second
+line when the scan was partial.
+
+**Reason:** Inventory CSVs are opened in spreadsheets, where formula
+injection through tag values is a known risk.
+
+### E8 — CSV scope (PROVISIONAL – review)
+
+**Decision:** "Export CSV" exports the current view's claimable resources:
+the whole account on "All resources", a sub-system's members and shared
+resources, or the Unassigned list.
+
+**Reason:** It matches what the user sees, and the account-wide export stays
+available from "All resources".
+
+### E9 — Tags column format (PROVISIONAL – review)
+
+**Decision:** Tags are written as `key=value` pairs joined by `; `, with keys
+sorted and any `;` or `=` inside values escaped with a backslash. Unknown
+tags are written as `unknown`.
+
+**Reason:** It gives one column, as the spec lists, that is stable for
+golden diffs and readable in a spreadsheet.
+
+### E10 — Unassigned list sorting (PROVISIONAL – review)
+
+**Decision:** The default sort is category, then type, then name. Unknown
+created dates sort last in both directions. Ties break by node ID.
+
+**Reason:** Deterministic order keeps the CSV export and tests stable.
