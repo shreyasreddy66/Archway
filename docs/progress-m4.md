@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 2.1 Evaluate compliance
+NEXT: 2.2 Violations in the side panel and a summary chip
 
 ## Run summary
 
@@ -177,5 +177,39 @@ NEXT: 2.1 Evaluate compliance
   808 tests pass.
 - Built-app check: deferred to the completion gate, which switches rules
   files in the built app.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 2.1 — Evaluate compliance
+
+- Summary: Added shared `evaluateCompliance(graph, rules)`, which returns
+  `{ nodeId, state, violations, review }` per claimable resource, sorted by
+  ID.
+  - States are compliant, non-compliant, or unknown (unreadable tags,
+    decision E3).
+  - Violations are missing required keys (defaults plus matching
+    `rules[].types` globs, with `{prefix}` expanded), then values outside an
+    allowed list (case-sensitive), sorted by key.
+  - `review` lists unresolved ConnectsTo references and never changes the
+    state.
+
+  Also added `matchesTypeGlob`, `isClaimable`, `requiredKeysFor`, and
+  `violationText`. New provisional decision **E3a** covers the scope details.
+  The plan's separate `typeGlob.test.ts` is folded into
+  `evaluateCompliance.test.ts`.
+- Files: `shared/src/compliance/typeGlob.ts`,
+  `shared/src/compliance/evaluateCompliance.ts` (+ test),
+  `shared/src/index.ts`, `docs/DECISIONS.md` (E3a).
+- Tests:
+  - type globs (exact, `ec2:*`, `*`, no regex leakage);
+  - required keys per type, and under a second prefix;
+  - missing and not-allowed violations with text;
+  - unknown tags;
+  - exempt globs, context, containers, and stubs skipped;
+  - unresolved references as review on a compliant resource;
+  - the Acme prefix re-evaluates differently;
+  - deterministic under shuffling.
+
+  816 tests pass.
 - New dependencies: none.
 - Golden files: none.

@@ -239,7 +239,7 @@ and confirm the picker values change with no scan request.
 
 ### 2. Compliance
 
-#### [ ] Task 2.1 — Evaluate compliance (55 min)
+#### [x] Task 2.1 — Evaluate compliance (55 min)
 
 Add a pure `evaluateCompliance(graph, rules)`. Per claimable resource, it
 returns violations:

@@ -62,3 +62,6 @@ export { contextNodeTypes, isContextNode, subsystemIndex, subsystemOf } from "./
 export type { SubsystemEntry, SubsystemIndex, SubsystemTagKeys } from "./subsystems/subsystemIndex.js";
 export { dependencyEdgeKinds, subsystemView } from "./subsystems/subsystemView.js";
 export type { SubsystemView, ViewEntry, ViewFlag, ViewRole } from "./subsystems/subsystemView.js";
+export { matchesAnyTypeGlob, matchesTypeGlob } from "./compliance/typeGlob.js";
+export { evaluateCompliance, isClaimable, requiredKeysFor, violationText } from "./compliance/evaluateCompliance.js";
+export type { ComplianceResult, ComplianceState, Violation } from "./compliance/evaluateCompliance.js";

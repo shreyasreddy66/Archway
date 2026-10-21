@@ -822,3 +822,23 @@ created dates sort last in both directions. Ties break by node ID.
 
 **Reason:** IDs that can never contain a path separator make path traversal
 impossible by construction, and file names stay unique within one listing.
+
+### E3a — Compliance scope details (PROVISIONAL – review)
+
+**Decision:**
+- Compliance applies to claimable resources only. That excludes context
+  infrastructure (VPCs, subnets, route tables, gateways, endpoints),
+  containers, external stubs, and `exempt.types`, which accept `*`
+  wildcards.
+- An allowed-values rule is checked only when its key is present; a missing
+  key is a violation only when some rule requires it.
+- `{prefix}` is expanded in both required keys and allowed-value keys.
+- Unresolved ConnectsTo references are listed as `review` notes on the
+  calling resource and never change its state. Ambiguous and malformed
+  references stay in the side panel's ConnectsTo section and are not
+  repeated here.
+
+**Reason:** This follows the spec's own example file, which exempts route
+tables and network ACLs, and its rule that external stubs are not compliance
+errors. The run brief asks for unresolved references to be flagged for
+review.
