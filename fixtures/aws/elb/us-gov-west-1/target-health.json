@@ -1,0 +1,65 @@
+{
+  "pages": [
+    {
+      "TargetGroupArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/fixture-web-tg/fixturetg-tg",
+      "TargetHealthDescriptions": [
+        {
+          "Target": {
+            "Id": "i-fixture-web-01",
+            "Port": 443
+          },
+          "TargetHealth": {
+            "State": "healthy"
+          }
+        },
+        {
+          "Target": {
+            "Id": "i-fixture-gone",
+            "Port": 443
+          },
+          "TargetHealth": {
+            "State": "draining"
+          }
+        }
+      ]
+    },
+    {
+      "TargetGroupArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/fixture-ip-tg/fixturetg-tg",
+      "TargetHealthDescriptions": [
+        {
+          "Target": {
+            "Id": "192.0.2.70",
+            "Port": 8443,
+            "AvailabilityZone": "us-gov-west-1a"
+          },
+          "TargetHealth": {
+            "State": "healthy"
+          }
+        },
+        {
+          "Target": {
+            "Id": "203.0.113.50",
+            "Port": 8443,
+            "AvailabilityZone": "all"
+          },
+          "TargetHealth": {
+            "State": "unavailable"
+          }
+        }
+      ]
+    },
+    {
+      "TargetGroupArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/fixture-fn-tg/fixturetg-tg",
+      "TargetHealthDescriptions": [
+        {
+          "Target": {
+            "Id": "arn:aws-us-gov:lambda:us-gov-west-1:111122223333:function:fixture-fn"
+          },
+          "TargetHealth": {
+            "State": "healthy"
+          }
+        }
+      ]
+    }
+  ]
+}

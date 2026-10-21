@@ -1,0 +1,9 @@
+{
+  "pages": [
+    {
+      "LoadBalancers": [],
+      "TargetGroups": [],
+      "Listeners": []
+    }
+  ]
+}

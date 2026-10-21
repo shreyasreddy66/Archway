@@ -1,0 +1,46 @@
+{
+  "pages": [
+    {
+      "Listeners": [
+        {
+          "LoadBalancerArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/fixture-alb/fixturealb0001",
+          "Port": 443,
+          "Protocol": "HTTPS",
+          "DefaultActions": [
+            {
+              "Type": "forward",
+              "TargetGroupArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/fixture-web-tg/fixturetg-tg"
+            }
+          ]
+        },
+        {
+          "LoadBalancerArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/fixture-alb/fixturealb0001",
+          "Port": 80,
+          "Protocol": "HTTP",
+          "DefaultActions": [
+            {
+              "Type": "redirect"
+            }
+          ]
+        },
+        {
+          "LoadBalancerArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/net/fixture-nlb/fixturenlb0001",
+          "Port": 8443,
+          "Protocol": "TCP",
+          "DefaultActions": [
+            {
+              "Type": "forward",
+              "ForwardConfig": {
+                "TargetGroups": [
+                  {
+                    "TargetGroupArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/fixture-ip-tg/fixturetg-tg"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

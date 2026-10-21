@@ -265,7 +265,7 @@ Tests to add:
 
 Dependency justification to report: `@aws-sdk/client-auto-scaling`.
 
-#### Task 2.3 — Elastic Load Balancing v2 (55 min)
+#### [x] Task 2.3 — Elastic Load Balancing v2 (55 min)
 
 Add `elb.ts` for ALBs and NLBs (scheme, type, subnets, security groups),
 listeners (port/protocol as attributes), target groups as their own nodes

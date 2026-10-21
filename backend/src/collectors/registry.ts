@@ -1,5 +1,6 @@
 import { AutoScalingClient } from "@aws-sdk/client-auto-scaling";
 import { EC2Client } from "@aws-sdk/client-ec2";
+import { ElasticLoadBalancingV2Client } from "@aws-sdk/client-elastic-load-balancing-v2";
 import { ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-tagging-api";
 import type { AwsIdentity } from "@aws-diagrammer/shared";
 import type { AwsCredentialIdentityProvider } from "@smithy/types";
@@ -11,6 +12,7 @@ import type { CollectorUnit, CollectorUnitResult, ScanRequest } from "../scan/ru
 import { autoscalingCollector, collectAutoScalingRegion } from "./autoscaling.js";
 import type { RegionContext } from "./common/collect.js";
 import { collectEc2Region, ec2Collector } from "./ec2.js";
+import { collectElbRegion, elbCollector } from "./elb.js";
 import { collectTaggingRegion, taggingCollector } from "./tagging.js";
 
 export type SdkClientConfig = AwsClientRuntimeConfig & Readonly<{ credentials: AwsCredentialIdentityProvider }>;
@@ -42,6 +44,11 @@ export const collectorRegistry: readonly CollectorDefinition[] = [
     ...autoscalingCollector,
     collect: async ({ context, clientConfig }) =>
       collectAutoScalingRegion(new AutoScalingClient(await clientConfig("autoscaling")), context),
+  },
+  {
+    ...elbCollector,
+    collect: async ({ context, clientConfig }) =>
+      collectElbRegion(new ElasticLoadBalancingV2Client(await clientConfig("elasticloadbalancing")), context),
   },
   {
     ...taggingCollector,

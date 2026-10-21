@@ -14,6 +14,26 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "elasticloadbalancing:DescribeListeners",
+    command: "DescribeListenersCommand",
+    module: "@aws-sdk/client-elastic-load-balancing-v2",
+  },
+  {
+    action: "elasticloadbalancing:DescribeLoadBalancers",
+    command: "DescribeLoadBalancersCommand",
+    module: "@aws-sdk/client-elastic-load-balancing-v2",
+  },
+  {
+    action: "elasticloadbalancing:DescribeTargetGroups",
+    command: "DescribeTargetGroupsCommand",
+    module: "@aws-sdk/client-elastic-load-balancing-v2",
+  },
+  {
+    action: "elasticloadbalancing:DescribeTargetHealth",
+    command: "DescribeTargetHealthCommand",
+    module: "@aws-sdk/client-elastic-load-balancing-v2",
+  },
+  {
     action: "autoscaling:DescribeAutoScalingGroups",
     command: "DescribeAutoScalingGroupsCommand",
     module: "@aws-sdk/client-auto-scaling",

@@ -40,6 +40,17 @@
         "autoscaling:DescribeAutoScalingGroups"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "DescribeLoadBalancing",
+      "Effect": "Allow",
+      "Action": [
+        "elasticloadbalancing:DescribeListeners",
+        "elasticloadbalancing:DescribeLoadBalancers",
+        "elasticloadbalancing:DescribeTargetGroups",
+        "elasticloadbalancing:DescribeTargetHealth"
+      ],
+      "Resource": "*"
     }
   ]
 }

@@ -1,0 +1,59 @@
+{
+  "pages": [
+    {
+      "LoadBalancers": [
+        {
+          "LoadBalancerArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/fixture-alb/fixturealb0001",
+          "LoadBalancerName": "fixture-alb",
+          "Type": "application",
+          "Scheme": "internet-facing",
+          "VpcId": "vpc-fixture-a",
+          "AvailabilityZones": [
+            {
+              "ZoneName": "us-gov-west-1b",
+              "SubnetId": "subnet-fixture-a3"
+            },
+            {
+              "ZoneName": "us-gov-west-1a",
+              "SubnetId": "subnet-fixture-a1"
+            }
+          ],
+          "SecurityGroups": [
+            "sg-fixture-alb"
+          ],
+          "State": {
+            "Code": "active"
+          }
+        }
+      ],
+      "NextMarker": "lb-page-2"
+    },
+    {
+      "LoadBalancers": [
+        {
+          "LoadBalancerArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/net/fixture-nlb/fixturenlb0001",
+          "LoadBalancerName": "fixture-nlb",
+          "Type": "network",
+          "Scheme": "internal",
+          "VpcId": "vpc-fixture-a",
+          "AvailabilityZones": [
+            {
+              "ZoneName": "us-gov-west-1a",
+              "SubnetId": "subnet-fixture-a2"
+            }
+          ],
+          "State": {
+            "Code": "active"
+          }
+        },
+        {
+          "LoadBalancerArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/gwy/fixture-gwlb/fixturegwlb001",
+          "LoadBalancerName": "fixture-gwlb",
+          "Type": "gateway",
+          "VpcId": "vpc-fixture-a",
+          "AvailabilityZones": []
+        }
+      ]
+    }
+  ]
+}

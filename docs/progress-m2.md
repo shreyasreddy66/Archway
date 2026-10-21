@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 2.4 EKS clusters and managed node groups
+NEXT: 2.5 ECS clusters and services
 
 ## Run summary
 
@@ -139,4 +139,29 @@ NEXT: 2.4 EKS clusters and managed node groups
 - Commands added to the allowlist: `autoscaling:DescribeAutoScalingGroups`.
 - New dependencies: `@aws-sdk/client-auto-scaling@3.1153.0` (read-only Auto
   Scaling API required by the spec).
+- Golden files: none.
+
+### Task 2.3 — Elastic Load Balancing v2
+
+- Summary: Added the ELB v2 collector. ALBs and NLBs become
+  `elb:load-balancer` nodes (type, scheme, state, sorted subnet and
+  security-group IDs, listeners, and `listenerTargets` linking each listener
+  port to its target groups, including forward configs). Target groups become
+  `elb:target-group` nodes (protocol, port, target type, VPC, load balancers,
+  and registered targets with health state from `DescribeTargetHealth`).
+  Gateway Load Balancers are skipped (decision C18). Denied listener or health
+  reads keep the resource, mark `targetsKnown: false`, and warn. Tags come
+  from the Tagging API (inline state unknown). Placement waits for Task 4.1,
+  edges for Task 3.1.
+- Files: `backend/src/collectors/elb.ts` (+ test), `registry.ts` (+ test),
+  `fixtures/aws/elb/**`, `allowedCommands.ts` (+ test expectation),
+  `least-privilege.json`, `backend/package.json`, lockfile.
+- Tests: standard collector suite (Marker/NextMarker paging); gateway LB
+  skipped; listener and listener-target attributes; target group details and
+  target states; denied listener/health reads; target groups survive a denied
+  LB listing. 510 tests pass.
+- Commands added to the allowlist: `elasticloadbalancing:DescribeLoadBalancers`,
+  `DescribeListeners`, `DescribeTargetGroups`, `DescribeTargetHealth`.
+- New dependencies: `@aws-sdk/client-elastic-load-balancing-v2@3.1153.0`
+  (read-only ELB v2 API required by the spec).
 - Golden files: none.
