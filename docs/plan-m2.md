@@ -691,7 +691,7 @@ Files to update: `App.tsx`, `ArchitectureCanvas.tsx`, `calciteComponents.ts`.
 Tests to add: open/close by mouse and keyboard, focus return, unknown-tags
 state, reachability table, built-app check.
 
-#### Task 7.2 — Search (45 min)
+#### [x] Task 7.2 — Search (45 min)
 
 Add search by name, resource ID, ARN, or tag value (decision C12) that
 centers and highlights the match and selects it.

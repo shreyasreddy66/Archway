@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 7.3 Minimap
+NEXT: 8.1 Icon mapping for every new resource type
 
 ## Run summary
 
@@ -616,6 +616,31 @@ NEXT: 7.3 Minimap
   expanded group member opened the panel with attributes, tags, and
   reachability; Escape closed it and focus returned to the node; no console
   errors. 668 tests pass.
+- Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 7.2 — Search
+
+- Summary: Added `searchNodes` (decision C12): case-insensitive over name,
+  resource ID, ARN, and tag values. `key=value` matches one tag. Ranking is
+  exact ID/ARN/resource ID, then exact name, then prefix, then tag value, with
+  ties broken by node ID. Region/AZ/band containers are excluded, and results
+  are limited to 10. `SearchBox` (Calcite input, labelled result buttons, and
+  a "No matching resources" status) sits in the canvas toolbar. Choosing a
+  result:
+  - expands the result's collapsed group if needed;
+  - highlights and selects the node, which opens the side panel;
+  - centers the viewport on it once it is laid out.
+- Files: `frontend/src/features/search/searchIndex.ts` (+ test),
+  `SearchBox.tsx` (+ test), `frontend/src/diagram/ArchitectureCanvas.tsx`,
+  `frontend/src/styles.css`.
+- Tests: ranking order and reasons, ID/ARN/resource-ID matches, key=value
+  tags, deterministic ties, container exclusion, blank/unmatched/limit;
+  result list, no-match status, selection clears the query; on the canvas, a
+  match hidden in a collapsed group is expanded, highlighted, selected, and
+  centered. 675 tests pass. The browser check for this task is combined with
+  Task 7.3.
 - Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none.

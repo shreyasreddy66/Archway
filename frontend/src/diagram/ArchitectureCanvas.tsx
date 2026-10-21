@@ -10,6 +10,7 @@ import {
 } from "@xyflow/react";
 import { useEffect, useMemo, useState } from "react";
 
+import SearchBox from "../features/search/SearchBox.js";
 import { toFlowEdges, toFlowNodes } from "./flowModel.js";
 import { collapseGroups, memberCountOf } from "./groups.js";
 import { layoutNetworkGraph, type ElkLayout, type LayoutNode } from "./layout.js";
@@ -28,6 +29,8 @@ export type ArchitectureCanvasProps = Readonly<{
   onFitView?: () => void;
   /** Called when a node is selected by click or by Enter on a focused node. */
   onSelectNode?: (nodeId: string) => void;
+  /** Called after the canvas centers on a searched node. */
+  onCentered?: (nodeId: string) => void;
 }>;
 
 const FitButton = ({ onFitView }: Readonly<{ onFitView: (() => void) | undefined }>) => {
@@ -43,11 +46,44 @@ const FitButton = ({ onFitView }: Readonly<{ onFitView: (() => void) | undefined
   );
 };
 
-const CanvasBody = ({ graph, layout, onFitView, onSelectNode }: ArchitectureCanvasProps) => {
+/** Centers the viewport on the highlighted node once it is laid out. */
+const CenterOn = ({
+  nodeId,
+  ready,
+  onCentered,
+}: Readonly<{ nodeId: string | undefined; ready: boolean; onCentered: ((nodeId: string) => void) | undefined }>) => {
+  const { getInternalNode, setCenter } = useReactFlow();
+  useEffect(() => {
+    if (nodeId === undefined || !ready) {
+      return;
+    }
+    const internal = getInternalNode(nodeId);
+    if (internal === undefined) {
+      return;
+    }
+    const { x, y } = internal.internals.positionAbsolute;
+    void setCenter(x + (internal.width ?? 0) / 2, y + (internal.height ?? 0) / 2, { zoom: 1.2 }).then(() =>
+      onCentered?.(nodeId),
+    );
+  }, [nodeId, ready, getInternalNode, setCenter, onCentered]);
+  return null;
+};
+
+const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered }: ArchitectureCanvasProps) => {
   const [geometry, setGeometry] = useState<LayoutNode[] | undefined>();
   const [failed, setFailed] = useState(false);
   // Groups start collapsed (decision C8); this holds the ones the user expanded.
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [highlighted, setHighlighted] = useState<string | undefined>();
+  const showResult = (nodeId: string): void => {
+    // A match hidden inside a collapsed group expands that group first.
+    const groupId = graph.nodes.find((node) => node.id === nodeId)?.groupId;
+    if (groupId !== undefined && !expanded.has(groupId)) {
+      setExpanded((current) => new Set([...current, groupId]));
+    }
+    setHighlighted(nodeId);
+    onSelectNode?.(nodeId);
+  };
   const visible = useMemo(() => collapseGroups(graph, expanded), [graph, expanded]);
   const memberCounts = useMemo(
     () =>
@@ -98,6 +134,13 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode }: ArchitectureCanv
     [visible, geometry, expanded, memberCounts],
   );
   const edges = useMemo(() => toFlowEdges(visible), [visible]);
+  const displayedNodes = useMemo(
+    () =>
+      nodes.map((node) =>
+        node.id === highlighted ? { ...node, className: "diagram-node--highlight", selected: true } : node,
+      ),
+    [nodes, highlighted],
+  );
 
   if (failed) {
     return (
@@ -113,6 +156,7 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode }: ArchitectureCanv
     <>
       <div className="canvas-toolbar">
         <FitButton onFitView={onFitView} />
+        <SearchBox graph={graph} onSelect={showResult} />
       </div>
       <div
         className="canvas-flow"
@@ -129,7 +173,7 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode }: ArchitectureCanv
       >
         <ReactFlow
           onNodeClick={(_event, node) => onSelectNode?.(node.id)}
-          nodes={nodes}
+          nodes={displayedNodes}
           edges={edges}
           nodeTypes={nodeTypes}
           fitView
@@ -144,6 +188,11 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode }: ArchitectureCanv
         >
           <Controls showInteractive={false} aria-label="Zoom controls" />
           <Background gap={24} />
+          <CenterOn
+            nodeId={highlighted}
+            ready={nodes.some((node) => node.id === highlighted)}
+            onCentered={onCentered}
+          />
         </ReactFlow>
       </div>
     </>
