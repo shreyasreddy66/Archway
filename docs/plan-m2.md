@@ -354,7 +354,7 @@ Tests to add:
 
 Dependency justification to report: `@aws-sdk/client-lambda`.
 
-#### Task 2.7 — RDS instances and Aurora clusters (55 min)
+#### [x] Task 2.7 — RDS instances and Aurora clusters (55 min)
 
 Add `rds.ts` for DB instances, Aurora clusters, and DB subnet groups, with
 `ListTagsForResource` as the tag fallback. Placement follows decision C6.

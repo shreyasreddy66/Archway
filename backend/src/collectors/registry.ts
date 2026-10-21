@@ -4,6 +4,7 @@ import { ECSClient } from "@aws-sdk/client-ecs";
 import { EKSClient } from "@aws-sdk/client-eks";
 import { ElasticLoadBalancingV2Client } from "@aws-sdk/client-elastic-load-balancing-v2";
 import { LambdaClient } from "@aws-sdk/client-lambda";
+import { RDSClient } from "@aws-sdk/client-rds";
 import { ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-tagging-api";
 import type { AwsIdentity } from "@aws-diagrammer/shared";
 import type { AwsCredentialIdentityProvider } from "@smithy/types";
@@ -19,6 +20,7 @@ import { collectEcsRegion, ecsCollector } from "./ecs.js";
 import { collectEksRegion, eksCollector } from "./eks.js";
 import { collectElbRegion, elbCollector } from "./elb.js";
 import { collectLambdaRegion, lambdaCollector } from "./lambda.js";
+import { collectRdsRegion, rdsCollector } from "./rds.js";
 import { collectTaggingRegion, taggingCollector } from "./tagging.js";
 
 export type SdkClientConfig = AwsClientRuntimeConfig & Readonly<{ credentials: AwsCredentialIdentityProvider }>;
@@ -68,6 +70,10 @@ export const collectorRegistry: readonly CollectorDefinition[] = [
     ...lambdaCollector,
     collect: async ({ context, clientConfig }) =>
       collectLambdaRegion(new LambdaClient(await clientConfig("lambda")), context),
+  },
+  {
+    ...rdsCollector,
+    collect: async ({ context, clientConfig }) => collectRdsRegion(new RDSClient(await clientConfig("rds")), context),
   },
   {
     ...taggingCollector,

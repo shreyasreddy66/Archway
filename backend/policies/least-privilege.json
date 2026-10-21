@@ -81,6 +81,16 @@
         "lambda:ListFunctions"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "DescribeRds",
+      "Effect": "Allow",
+      "Action": [
+        "rds:DescribeDBClusters",
+        "rds:DescribeDBInstances",
+        "rds:DescribeDBSubnetGroups"
+      ],
+      "Resource": "*"
     }
   ]
 }

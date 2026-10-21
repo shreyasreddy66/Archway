@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 2.8 DynamoDB tables
+NEXT: 2.9 S3 buckets with per-bucket region
 
 ## Run summary
 
@@ -224,4 +224,31 @@ NEXT: 2.8 DynamoDB tables
   values absent from output; only `ListFunctions` declared. 545 tests pass.
 - Commands added to the allowlist: `lambda:ListFunctions`.
 - New dependencies: `@aws-sdk/client-lambda@3.1153.0` (read-only Lambda API).
+- Golden files: none.
+
+### Task 2.7 — RDS instances and Aurora clusters
+
+- Summary: Added the RDS collector (`DescribeDBSubnetGroups`,
+  `DescribeDBClusters`, `DescribeDBInstances`, Marker paging, in parallel).
+  It records placement inputs per decision C6:
+  - Multi-AZ standalone instances and Aurora clusters list every subnet in
+    their DB subnet group.
+  - Single-AZ and Aurora member instances list the one subnet-group subnet in
+    their AZ.
+  - When that subnet is ambiguous, only the AZ is kept.
+
+  Engine, version, class, status, endpoint, security groups, and cluster
+  membership are attributes. Master usernames and credentials are never
+  parsed. Tags come from the inline `TagList` (known). A separate
+  `ListTagsForResource` fallback was not needed, because RDS describes return
+  tags inline.
+- Files: `backend/src/collectors/rds.ts` (+ test), `registry.ts` (+ test),
+  `fixtures/aws/rds/**`, `allowedCommands.ts` (+ test expectation),
+  `least-privilege.json`, `backend/package.json`, lockfile.
+- Tests: standard collector suite; Multi-AZ and cluster subnet spans;
+  single-AZ and member subnet resolution; ambiguous AZ; master username never
+  stored; denied subnet-group read keeps instances. 558 tests pass.
+- Commands added to the allowlist: `rds:DescribeDBInstances`,
+  `rds:DescribeDBClusters`, `rds:DescribeDBSubnetGroups`.
+- New dependencies: `@aws-sdk/client-rds@3.1153.0` (read-only RDS API).
 - Golden files: none.

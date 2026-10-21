@@ -1,0 +1,53 @@
+{
+  "pages": [
+    {
+      "DBSubnetGroups": [
+        {
+          "DBSubnetGroupName": "fixture-db-subnets",
+          "VpcId": "vpc-fixture-a",
+          "Subnets": [
+            {
+              "SubnetIdentifier": "subnet-fixture-a2",
+              "SubnetAvailabilityZone": {
+                "Name": "us-gov-west-1a"
+              },
+              "SubnetStatus": "Active"
+            },
+            {
+              "SubnetIdentifier": "subnet-fixture-a3",
+              "SubnetAvailabilityZone": {
+                "Name": "us-gov-west-1b"
+              },
+              "SubnetStatus": "Active"
+            }
+          ]
+        }
+      ],
+      "Marker": "groups-2"
+    },
+    {
+      "DBSubnetGroups": [
+        {
+          "DBSubnetGroupName": "fixture-db-ambiguous",
+          "VpcId": "vpc-fixture-a",
+          "Subnets": [
+            {
+              "SubnetIdentifier": "subnet-fixture-a1",
+              "SubnetAvailabilityZone": {
+                "Name": "us-gov-west-1a"
+              },
+              "SubnetStatus": "Active"
+            },
+            {
+              "SubnetIdentifier": "subnet-fixture-a2",
+              "SubnetAvailabilityZone": {
+                "Name": "us-gov-west-1a"
+              },
+              "SubnetStatus": "Active"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

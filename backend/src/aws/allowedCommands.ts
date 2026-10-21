@@ -14,6 +14,21 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "rds:DescribeDBClusters",
+    command: "DescribeDBClustersCommand",
+    module: "@aws-sdk/client-rds",
+  },
+  {
+    action: "rds:DescribeDBInstances",
+    command: "DescribeDBInstancesCommand",
+    module: "@aws-sdk/client-rds",
+  },
+  {
+    action: "rds:DescribeDBSubnetGroups",
+    command: "DescribeDBSubnetGroupsCommand",
+    module: "@aws-sdk/client-rds",
+  },
+  {
     action: "lambda:ListFunctions",
     command: "ListFunctionsCommand",
     module: "@aws-sdk/client-lambda",

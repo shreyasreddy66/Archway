@@ -1,0 +1,37 @@
+{
+  "pages": [
+    {
+      "DBClusters": [
+        {
+          "DBClusterIdentifier": "fixture-aurora",
+          "DBClusterArn": "arn:aws-us-gov:rds:us-gov-west-1:111122223333:cluster:fixture-aurora",
+          "Engine": "aurora-postgresql",
+          "EngineVersion": "16.4",
+          "Status": "available",
+          "MultiAZ": false,
+          "DBSubnetGroup": "fixture-db-subnets",
+          "Endpoint": "fixture-aurora.cluster.fixture.invalid",
+          "Port": 5432,
+          "MasterUsername": "fixture_admin_never_stored",
+          "DBClusterMembers": [
+            {
+              "DBInstanceIdentifier": "fixture-aurora-1",
+              "IsClusterWriter": true
+            }
+          ],
+          "VpcSecurityGroups": [
+            {
+              "VpcSecurityGroupId": "sg-fixture-db"
+            }
+          ],
+          "TagList": [
+            {
+              "Key": "Name",
+              "Value": "fixture-aurora"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

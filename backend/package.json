@@ -23,6 +23,7 @@
     "@aws-sdk/client-elastic-load-balancing-v2": "^3.1153.0",
     "@aws-sdk/client-iam": "^3.1153.0",
     "@aws-sdk/client-lambda": "^3.1153.0",
+    "@aws-sdk/client-rds": "^3.1153.0",
     "@aws-sdk/client-resource-groups-tagging-api": "^3.1153.0",
     "@aws-sdk/client-sts": "^3.922.0",
     "@aws-sdk/credential-provider-node": "^3.922.0",

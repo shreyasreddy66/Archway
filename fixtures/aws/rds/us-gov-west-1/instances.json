@@ -1,0 +1,133 @@
+{
+  "pages": [
+    {
+      "DBInstances": [
+        {
+          "DBInstanceIdentifier": "fixture-pg-rds",
+          "DBInstanceArn": "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:fixture-pg-rds",
+          "DBInstanceClass": "db.r6g.large",
+          "Engine": "postgres",
+          "EngineVersion": "16.4",
+          "DBInstanceStatus": "available",
+          "MultiAZ": true,
+          "AvailabilityZone": "us-gov-west-1a",
+          "MasterUsername": "fixture_admin_never_stored",
+          "DBSubnetGroup": {
+            "DBSubnetGroupName": "fixture-db-subnets",
+            "VpcId": "vpc-fixture-a"
+          },
+          "Endpoint": {
+            "Address": "fixture-pg-rds.fixture.invalid",
+            "Port": 5432
+          },
+          "VpcSecurityGroups": [
+            {
+              "VpcSecurityGroupId": "sg-fixture-db",
+              "Status": "active"
+            }
+          ],
+          "TagList": [
+            {
+              "Key": "Name",
+              "Value": "fixture-pg-rds"
+            }
+          ]
+        },
+        {
+          "DBInstanceIdentifier": "fixture-single",
+          "DBInstanceArn": "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:fixture-single",
+          "DBInstanceClass": "db.r6g.large",
+          "Engine": "postgres",
+          "EngineVersion": "16.4",
+          "DBInstanceStatus": "available",
+          "MultiAZ": false,
+          "AvailabilityZone": "us-gov-west-1b",
+          "MasterUsername": "fixture_admin_never_stored",
+          "DBSubnetGroup": {
+            "DBSubnetGroupName": "fixture-db-subnets",
+            "VpcId": "vpc-fixture-a"
+          },
+          "Endpoint": {
+            "Address": "fixture-single.fixture.invalid",
+            "Port": 5432
+          },
+          "VpcSecurityGroups": [
+            {
+              "VpcSecurityGroupId": "sg-fixture-db",
+              "Status": "active"
+            }
+          ],
+          "TagList": []
+        }
+      ],
+      "Marker": "instances-2"
+    },
+    {
+      "DBInstances": [
+        {
+          "DBInstanceIdentifier": "fixture-aurora-1",
+          "DBInstanceArn": "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:fixture-aurora-1",
+          "DBInstanceClass": "db.r6g.large",
+          "Engine": "aurora-postgresql",
+          "EngineVersion": "16.4",
+          "DBInstanceStatus": "available",
+          "MultiAZ": false,
+          "AvailabilityZone": "us-gov-west-1a",
+          "MasterUsername": "fixture_admin_never_stored",
+          "DBSubnetGroup": {
+            "DBSubnetGroupName": "fixture-db-subnets",
+            "VpcId": "vpc-fixture-a"
+          },
+          "Endpoint": {
+            "Address": "fixture-aurora-1.fixture.invalid",
+            "Port": 5432
+          },
+          "VpcSecurityGroups": [
+            {
+              "VpcSecurityGroupId": "sg-fixture-db",
+              "Status": "active"
+            }
+          ],
+          "DBClusterIdentifier": "fixture-aurora",
+          "TagList": [
+            {
+              "Key": "Name",
+              "Value": "fixture-aurora-1"
+            }
+          ]
+        },
+        {
+          "DBInstanceIdentifier": "fixture-ambiguous",
+          "DBInstanceArn": "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:fixture-ambiguous",
+          "DBInstanceClass": "db.r6g.large",
+          "Engine": "postgres",
+          "EngineVersion": "16.4",
+          "DBInstanceStatus": "available",
+          "MultiAZ": false,
+          "AvailabilityZone": "us-gov-west-1a",
+          "MasterUsername": "fixture_admin_never_stored",
+          "DBSubnetGroup": {
+            "DBSubnetGroupName": "fixture-db-ambiguous",
+            "VpcId": "vpc-fixture-a"
+          },
+          "Endpoint": {
+            "Address": "fixture-ambiguous.fixture.invalid",
+            "Port": 5432
+          },
+          "VpcSecurityGroups": [
+            {
+              "VpcSecurityGroupId": "sg-fixture-db",
+              "Status": "active"
+            }
+          ],
+          "TagList": [
+            {
+              "Key": "Name",
+              "Value": "fixture-ambiguous"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

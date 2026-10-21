@@ -1,0 +1,9 @@
+{
+  "pages": [
+    {
+      "DBInstances": [],
+      "DBClusters": [],
+      "DBSubnetGroups": []
+    }
+  ]
+}
