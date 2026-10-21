@@ -1,11 +1,13 @@
 import {
   awsIdentitySchema,
   awsPartitionSchema,
+  rulesFilesResponseSchema,
   rulesResponseSchema,
   scanSchema,
   scanWarningSchema,
   type AwsIdentity,
   type AwsPartition,
+  type RulesFileEntry,
   type RulesResponse,
   type Scan,
   type ScanWarning,
@@ -44,6 +46,7 @@ export const savedTargetSchema = z
 const targetsResponseSchema = z.object({ targets: z.array(savedTargetSchema) }).strict();
 const regionsResponseSchema = z.object({ regions: z.array(z.string().min(1)) }).strict();
 const jobIdResponseSchema = z.object({ jobId: z.uuid() }).strict();
+const chooseRulesResponseSchema = z.object({ accountId: z.string(), id: z.string() }).strict();
 
 export const scanJobSchema = z
   .object({
@@ -110,7 +113,10 @@ export type ApiClient = Readonly<{
   startScan: (request: ScanStartRequest) => Promise<StartedScan>;
   getScanJob: (jobId: string) => Promise<ScanJob>;
   getLatestScan: (accountId: string, regions: readonly string[]) => Promise<LatestScan>;
-  getRules: () => Promise<RulesResponse>;
+  /** The account's chosen rules file, or the default without an account. */
+  getRules: (accountId?: string) => Promise<RulesResponse>;
+  getRulesFiles: () => Promise<RulesFileEntry[]>;
+  chooseRules: (accountId: string, id: string) => Promise<void>;
 }>;
 
 const genericFailure = "The request failed";
@@ -202,6 +208,15 @@ export const createApiClient = (fetchImpl: Fetch = (input, init) => fetch(input,
       );
       return { scan: latest.status === "hit" ? latest.scan : undefined, warnings: latest.warnings };
     },
-    getRules: () => request("/api/rules", rulesResponseSchema),
+    getRules: (accountId) =>
+      request(accountId === undefined ? "/api/rules" : `/api/rules?${query({ accountId })}`, rulesResponseSchema),
+    getRulesFiles: async () => (await request("/api/rules/files", rulesFilesResponseSchema)).files,
+    chooseRules: async (accountId, id) => {
+      await request(`/api/accounts/${encodeURIComponent(accountId)}/rules`, chooseRulesResponseSchema, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+    },
   };
 };

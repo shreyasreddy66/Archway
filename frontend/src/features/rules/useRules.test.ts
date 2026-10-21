@@ -42,4 +42,21 @@ describe("useRules", () => {
     const { result } = renderHook(() => useRules(undefined));
     expect(result.current.status).toBe("loading");
   });
+
+  test("re-reads the rules for a new account or a new version, passing the account ID", async () => {
+    const seen: Array<string | undefined> = [];
+    const client = clientWith((accountId) => {
+      seen.push(accountId);
+      return Promise.resolve(fixtureRulesResponse());
+    });
+    const { result, rerender } = renderHook(({ accountId, version }) => useRules(client, accountId, version), {
+      initialProps: { accountId: undefined as string | undefined, version: 0 },
+    });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    rerender({ accountId: "111122223333", version: 0 });
+    await waitFor(() => expect(seen).toEqual([undefined, "111122223333"]));
+    rerender({ accountId: "111122223333", version: 1 });
+    await waitFor(() => expect(seen).toEqual([undefined, "111122223333", "111122223333"]));
+    expect(result.current.status).toBe("ready");
+  });
 });

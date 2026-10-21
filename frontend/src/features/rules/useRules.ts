@@ -18,15 +18,19 @@ export type RulesState =
   | Readonly<{ status: "invalid"; source: RulesSource; fileName: string; error: string }>
   | Readonly<{ status: "error"; message: string }>;
 
-/** Loads the active rules file once per session (decision D1). */
-export const useRules = (client: ApiClient | undefined): RulesState => {
+/**
+ * Loads the active rules file: the account's choice once an account is
+ * confirmed, else the default (decisions D1, E1). A new `version` re-reads it
+ * (the Reload action, decision E2) without touching the cached scan.
+ */
+export const useRules = (client: ApiClient | undefined, accountId?: string, version = 0): RulesState => {
   const [state, setState] = useState<RulesState>({ status: "loading" });
   useEffect(() => {
     if (client === undefined) {
       return undefined;
     }
     let active = true;
-    client.getRules().then(
+    client.getRules(accountId).then(
       (response) => {
         if (!active) {
           return;
@@ -56,7 +60,7 @@ export const useRules = (client: ApiClient | undefined): RulesState => {
     return () => {
       active = false;
     };
-  }, [client]);
+  }, [client, accountId, version]);
   return state;
 };
 

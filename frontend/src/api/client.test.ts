@@ -157,4 +157,22 @@ describe("API client", () => {
     expect(calls[0]?.input).toBe("/api/rules");
     await expect(client.getRules()).rejects.toThrow("unexpected response");
   });
+
+  test("reads an account's rules, lists rules files, and saves a choice in a JSON body", async () => {
+    const { calls, fetchImpl } = recordingFetch([
+      jsonResponse(200, fixtureRulesResponse()),
+      jsonResponse(200, { files: [{ id: "a.yaml", fileName: "a.yaml", source: "user", status: "ok", tagPrefix: "A" }] }),
+      jsonResponse(200, { accountId: "111122223333", id: "a.yaml" }),
+      jsonResponse(400, { error: "Unknown rules file" }),
+    ]);
+    const client = createApiClient(fetchImpl);
+
+    await client.getRules("111122223333");
+    expect(calls[0]?.input).toBe("/api/rules?accountId=111122223333");
+    expect(await client.getRulesFiles()).toEqual([{ id: "a.yaml", fileName: "a.yaml", source: "user", status: "ok", tagPrefix: "A" }]);
+    await client.chooseRules("111122223333", "a.yaml");
+    expect(calls[2]?.input).toBe("/api/accounts/111122223333/rules");
+    expect(calls[2]?.init).toMatchObject({ method: "PUT", body: JSON.stringify({ id: "a.yaml" }) });
+    await expect(client.chooseRules("111122223333", "missing.yaml")).rejects.toThrow("Unknown rules file");
+  });
 });

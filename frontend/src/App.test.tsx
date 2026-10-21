@@ -1,16 +1,22 @@
-import { describe, expect, test } from "@jest/globals";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeAll, describe, expect, test } from "@jest/globals";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import type { ApiClient } from "./api/client.js";
 import App from "./App.js";
+import { installReactFlowEnvironment } from "./test/reactFlowEnvironment.js";
 import { fixtureRulesResponse } from "./test/rulesFixture.js";
 import { calciteAssetPath, configureCalciteAssets } from "./calcite.js";
 
 const currentDirectory = dirname(fileURLToPath(import.meta.url));
 const frontendRoot = resolve(currentDirectory, "..");
+
+beforeAll(() => {
+  // The canvas renders once a cached scan loads; React Flow needs these browser APIs.
+  installReactFlowEnvironment();
+});
 
 describe("offline Calcite application shell", () => {
   test("renders accessible application, header, navigation, and main landmarks", () => {
@@ -99,6 +105,8 @@ describe("offline Calcite application shell", () => {
           warnings: [],
         }),
       getRules: () => Promise.resolve(fixtureRulesResponse()),
+      getRulesFiles: () => Promise.resolve([]),
+      chooseRules: () => Promise.resolve(),
     };
     render(<App client={client} now={() => new Date("2026-10-20T16:00:00.000Z")} />);
 
@@ -111,5 +119,82 @@ describe("offline Calcite application shell", () => {
     expect(await screen.findByText("No cached scan")).not.toBeNull();
     expect(await screen.findByText("Scanned 5 minutes ago")).not.toBeNull();
     expect(screen.getByRole("banner").textContent).toContain("Account 111122223333");
+  });
+
+  test("switching the account's rules file re-reads the rules without any scan request", async () => {
+    const identity = {
+      accountId: "111122223333",
+      principalArn: "arn:aws-us-gov:sts::111122223333:assumed-role/ExampleRole/example-session",
+      partition: "aws-us-gov" as const,
+    };
+    const calls = { latest: 0, start: 0, rules: [] as Array<string | undefined>, chosen: [] as string[] };
+    const client: ApiClient = {
+      getProfiles: () =>
+        Promise.resolve({ usingEnvironmentCredentials: false, profileSelectionEnabled: true, profiles: [] }),
+      getTargets: () => Promise.resolve([]),
+      saveTargets: (targets) => Promise.resolve([...targets]),
+      confirmIdentity: () => Promise.resolve(identity),
+      getRegions: () => Promise.resolve(["us-gov-west-1"]),
+      startScan: () => {
+        calls.start += 1;
+        return Promise.reject(new Error("not used"));
+      },
+      getScanJob: () => Promise.reject(new Error("not used")),
+      getLatestScan: (_account, regions) => {
+        calls.latest += 1;
+        return Promise.resolve({
+          scan:
+            regions.length === 0
+              ? undefined
+              : {
+                  schemaVersion: 1 as const,
+                  scanId: "00000000-0000-4000-8000-000000000001",
+                  scannedAt: "2026-10-20T15:55:00.000Z",
+                  appVersion: "0.1.0",
+                  identity,
+                  regions: [...regions],
+                  graph: { nodes: [], edges: [] },
+                  warnings: [],
+                },
+          warnings: [],
+        });
+      },
+      getRules: (accountId) => {
+        calls.rules.push(accountId);
+        return Promise.resolve(fixtureRulesResponse(calls.chosen.length === 0 ? "example" : "user"));
+      },
+      getRulesFiles: () =>
+        Promise.resolve([
+          { id: "tag-rules.example.yaml", fileName: "tag-rules.example.yaml", source: "example", status: "ok", tagPrefix: "Fixture" },
+          { id: "tag-rules.yaml", fileName: "tag-rules.yaml", source: "user", status: "ok", tagPrefix: "Fixture" },
+        ]),
+      chooseRules: (_accountId, id) => {
+        calls.chosen.push(id);
+        return Promise.resolve();
+      },
+    };
+    const { container } = render(<App client={client} now={() => new Date("2026-10-20T16:00:00.000Z")} />);
+    fireEvent.change(await screen.findByLabelText("Region for identity check", { selector: "input" }), {
+      target: { value: "us-gov-west-1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check identity" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm account" }));
+    await screen.findByText("Scanned 5 minutes ago");
+    await waitFor(() => expect(container.querySelector(".react-flow")).not.toBeNull());
+    const flow = container.querySelector(".react-flow");
+    const select = await screen.findByRole("combobox", { name: "Rules file" });
+    await screen.findByRole("option", { name: "tag-rules.yaml (Fixture)" });
+    const latestBefore = calls.latest;
+
+    fireEvent.change(select, { target: { value: "tag-rules.yaml" } });
+    await screen.findByText("Scanned 5 minutes ago");
+    await waitFor(() => expect({ chosen: calls.chosen, rules: calls.rules }).toEqual({ chosen: ["tag-rules.yaml"], rules: [undefined, identity.accountId, identity.accountId] }));
+    fireEvent.click(screen.getByRole("button", { name: "Reload rules" }));
+    await waitFor(() => expect(calls.rules.filter((accountId) => accountId === identity.accountId).length).toBe(3));
+
+    expect(calls.chosen).toEqual(["tag-rules.yaml"]);
+    expect(calls.start).toBe(0);
+    expect(calls.latest).toBe(latestBefore);
+    expect(container.querySelector(".react-flow")).toBe(flow);
   });
 });

@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 1.3 Rules picker and reload in the frontend
+NEXT: 2.1 Evaluate compliance
 
 ## Run summary
 
@@ -137,5 +137,45 @@ NEXT: 1.3 Rules picker and reload in the frontend
   - PUT success, unknown file, traversal, bad account, and extra field.
 
   802 tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 1.3 — Rules picker and reload in the frontend
+
+- Summary: The API client gained `getRules(accountId?)`, `getRulesFiles()`, and
+  `chooseRules(accountId, id)`. `useRules(client, accountId, version)` re-reads
+  the rules when the account or the version changes, keeping the previous
+  state until the new rules arrive. `RulesPicker` (a `calcite-select` plus a
+  "Reload rules" button) appears once an account is confirmed:
+  - it lists files as `name (prefix)`, with invalid files disabled and
+    showing their reason;
+  - it saves a choice per account, and Reload re-lists the files;
+  - either action bumps the app's rules version.
+
+  Switching or reloading re-evaluates the cached scan with no scan request.
+  A sub-system selection that no longer exists under the new rules falls
+  back to "All resources".
+- Fix found by the new test: `App.test.tsx` never installed the React Flow
+  test environment. The canvas threw `ResizeObserver is not defined` once a
+  scan loaded, and React unmounted the tree. Earlier tests asserted before
+  the crash. It is now installed in `beforeAll`.
+- Files: `frontend/src/api/client.ts` (+ test),
+  `frontend/src/features/rules/useRules.ts` (+ test),
+  `frontend/src/features/rules/RulesPicker.tsx` (+ test),
+  `frontend/src/App.tsx` (+ test).
+- Tests:
+  - client URLs and the PUT body, and its error;
+  - the hook re-reads on account and version changes;
+  - picker options, disabled invalid files, and the active value;
+  - choose then `onChanged`;
+  - Reload re-lists and calls `onChanged`;
+  - a save error is shown without reloading;
+  - in the app, choosing a file and pressing Reload re-read the rules for
+    the account with zero `startScan` and no extra `getLatestScan` calls,
+    keeping the same `.react-flow` element.
+
+  808 tests pass.
+- Built-app check: deferred to the completion gate, which switches rules
+  files in the built app.
 - New dependencies: none.
 - Golden files: none.

@@ -206,7 +206,7 @@ Tests to add:
 - A 12-digit account ID is enforced.
 - No path is ever echoed.
 
-#### [ ] Task 1.3 — Rules picker and reload in the frontend (50 min)
+#### [x] Task 1.3 — Rules picker and reload in the frontend (50 min)
 
 A "Rules file" `calcite-select` in the account header lists the files, with
 invalid ones disabled and their reason as the option label. The choice is

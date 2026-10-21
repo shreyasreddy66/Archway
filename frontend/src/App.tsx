@@ -8,7 +8,7 @@ import {
   CalciteShell,
   CalciteShellPanel,
 } from "@esri/calcite-components-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { subsystemIndex, subsystemView, withDeclaredDependencies, type Scan } from "@aws-diagrammer/shared";
 
@@ -20,6 +20,7 @@ import ArchitectureCanvas from "./diagram/ArchitectureCanvas.js";
 import CoverageBanner from "./features/coverage/CoverageBanner.js";
 import SidePanel from "./features/details/SidePanel.js";
 import RulesNotice from "./features/rules/RulesNotice.js";
+import RulesPicker from "./features/rules/RulesPicker.js";
 import { readyRules, useRules } from "./features/rules/useRules.js";
 import SubsystemPicker, { allResources } from "./features/subsystems/SubsystemPicker.js";
 
@@ -38,7 +39,8 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [subsystem, setSubsystem] = useState<string>(allResources);
   const [centerRequest, setCenterRequest] = useState<Readonly<{ nodeId: string }> | undefined>();
-  const rules = useRules(client);
+  const [rulesVersion, setRulesVersion] = useState(0);
+  const rules = useRules(client, account?.identity.accountId, rulesVersion);
   const ready = readyRules(rules);
   const activeRules = ready?.rules;
   // Declared dependencies are computed at view time and never cached (decision D2).
@@ -66,6 +68,12 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
     () => (selection === undefined ? undefined : new Map(selection.entries.map((entry) => [entry.id, entry]))),
     [selection],
   );
+  // A rules switch can remove the selected sub-system value; fall back to the whole account.
+  useEffect(() => {
+    if (subsystem !== allResources && subsystems !== undefined && !subsystems.values.some((entry) => entry.value === subsystem)) {
+      setSubsystem(allResources);
+    }
+  }, [subsystem, subsystems]);
   const revealHidden = (nodeId: string): void => {
     setSubsystem(allResources);
     setCenterRequest({ nodeId });
@@ -119,6 +127,14 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
               </CalciteNotice>
             )}
             {client === undefined ? null : <RulesNotice state={rules} />}
+            {client !== undefined && account !== undefined ? (
+              <RulesPicker
+                client={client}
+                accountId={account.identity.accountId}
+                activeFileName={rules.status === "ready" || rules.status === "invalid" ? rules.fileName : undefined}
+                onChanged={() => setRulesVersion((version) => version + 1)}
+              />
+            ) : null}
             {client !== undefined && account === undefined ? (
               <AccountForm client={client} onConfirmed={setAccount} />
             ) : null}
