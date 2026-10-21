@@ -68,9 +68,7 @@ completion gate are done, and `docs/plan-m5.md` is written. Branch
   5. Process incidents, both fixed and logged:
      - 0.1's first commit had a lint error hidden by a pipe; there was a
        follow-up fix commit, and commits are now gated on the check output;
-     - shell escaping turned `
-`/`
-` into raw line breaks in two
+     - shell escaping turned `\r\n` and `\n` escapes into raw line breaks in two
        tests, including a Milestone 3 line. They were repaired, and a scan
        of all sources found no others.
   6. The `App.test.tsx` fix: the React Flow test environment was never
