@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: Review D3a, D4a, D11, and E1–E10, then Milestone 4 Task 1.1 (docs/plan-m4.md)
+NEXT: Milestone 4 Task 0.1 (docs/plan-m4.md); decisions reviewed 2026-10-21
 
 ## Run summary
 

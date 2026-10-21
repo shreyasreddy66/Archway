@@ -31,9 +31,11 @@ Out of scope:
 Each numbered task below is one change, is scoped to less than one hour, and
 must stop after its own definition of done.
 
-Open questions and their recommended answers are recorded in
-`docs/DECISIONS.md` as E1–E10, marked "PROVISIONAL – review". Confirm or amend
-them, and the Milestone 3 provisionals D3a, D4a, and D11, before Task 1.1.
+Open questions are recorded in `docs/DECISIONS.md` as E1–E10. They were all
+confirmed as proposed on 2026-10-21. The same review:
+- confirmed D3a and D4a, and the Milestone 1 B decisions;
+- amended D11: route tables are linked to their subnets in Task 0.2;
+- added Task 0.1, which moves the fixture generator into the repo.
 
 ## Rules for every task
 
@@ -87,6 +89,64 @@ them, and the Milestone 3 provisionals D3a, D4a, and D11, before Task 1.1.
   registration import, a mock, and the registration test in the same task.
 
 ## Build plan
+
+### 0. Groundwork
+
+#### [ ] Task 0.1 — Fixture account generator in the repo (45 min)
+
+Port the ArcGIS Enterprise fixture generator (a Python script kept outside
+the repo during Milestone 3) to a Node script,
+`fixtures/aws/accounts/arcgis-enterprise/generate.mjs`, run with
+`npm run fixtures:arcgis`. Its output must be byte-identical to the
+committed fixture files. Later fixture changes edit the script and
+regenerate. No new dependencies (Node built-ins only).
+
+Files to create:
+
+- `fixtures/aws/accounts/arcgis-enterprise/generate.mjs`
+- `backend/src/scan/arcgisFixtureGenerator.test.ts`
+
+Files to update:
+
+- root `package.json` (the script), with the Commands list in `AGENTS.md`
+  updated in the same change
+- the fixture README
+
+Tests to add:
+
+- Generating into a temporary directory reproduces every committed fixture
+  file byte for byte.
+- The output passes the scrubbing audit.
+
+#### [ ] Task 0.2 — Subnet route-table associations (55 min)
+
+The EC2 route normalizer records each subnet's route table as the subnet
+attribute `routeTableId`, using the explicit association or else the VPC's
+main table (decision D11 as amended). This uses data `DescribeRouteTables`
+already returns; no new commands.
+
+`subsystemView`'s context then adds only the route tables of visible
+subnets, instead of every table of each visible VPC.
+
+Intended golden changes, reviewed line by line and called out in the
+summary:
+- `minimal-network-graph.json`;
+- the ArcGIS graph and Maritime view goldens. The Maritime view loses the
+  public route table only if no visible subnet uses it.
+
+Files to update:
+
+- `backend/src/collectors/ec2Routes.ts` (+ test)
+- `shared/src/subsystems/subsystemView.ts` (+ test)
+- the affected goldens and `fixtures/scans/minimal-network-scan.json`
+
+Tests to add:
+
+- An explicit association.
+- A main-table fallback.
+- A subnet with no table in a VPC without a main table keeps no attribute.
+- The view includes only associated tables.
+- Deterministic under shuffling.
 
 ### 1. Rules files per account
 
@@ -404,4 +464,5 @@ After Task 5.1, but not as a separate feature change:
   overlay, Unassigned, and the CSV all change with no scan request, no
   console errors, and no non-local requests.
 - The downloaded CSV opens with the marking lines and the coverage note.
-- E1–E10 are confirmed or amended in `docs/DECISIONS.md`.
+- Any decision added during Milestone 4 is confirmed or amended in
+  `docs/DECISIONS.md`.

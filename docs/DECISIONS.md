@@ -135,7 +135,7 @@ platform row); the spec is unchanged and should be updated by its owner.
 
 **Reason:** Node 20 is end-of-life.
 
-### B1a — Keep the `light-my-request@6.6.0` test pin (PROVISIONAL – review)
+### B1a — Keep the `light-my-request@6.6.0` test pin (confirmed 2026-10-21)
 
 **Decision:** The backend dev-dependency pin `light-my-request@6.6.0` stays.
 
@@ -161,7 +161,7 @@ committed (it is git-ignored). Supersedes the package named in A12.
 **Reason:** This is the release the project owner supplied; a copied subset
 keeps the runtime offline and the repository small.
 
-### B3 — Identity request shape (PROVISIONAL – review)
+### B3 — Identity request shape (confirmed 2026-10-21)
 
 **Decision:** `GET /api/identity` takes `region`, optional `profile`, and
 optional `roleArn` as query parameters; the per-scan external ID travels only in
@@ -181,7 +181,7 @@ derived from the caller ARN.
 used to pick the STS endpoint that returns that ARN; no region-name heuristic is
 introduced.
 
-### B5 — Profile, region, and target API shapes (PROVISIONAL – review)
+### B5 — Profile, region, and target API shapes (confirmed 2026-10-21)
 
 **Decision:** `GET /api/profiles` returns `{ usingEnvironmentCredentials,
 profileSelectionEnabled, profiles }`; with credential environment variables
@@ -194,7 +194,7 @@ SDK region metadata is read from the partition table bundled in
 **Reason:** Simplest shapes that satisfy Task 6.2; whole-list replacement
 matches the existing atomic target-store write.
 
-### B6 — EC2 inline tags and collector warning codes (PROVISIONAL – review)
+### B6 — EC2 inline tags and collector warning codes (confirmed 2026-10-21)
 
 **Decision:** Until the Resource Groups Tagging API collector exists, EC2
 Describe responses are the per-service tag source. A present `Tags` array marks
@@ -207,7 +207,7 @@ region's subnets are skipped because they have no VPC to be drawn in.
 **Reason:** Unreadable tags must be unknown, not empty, and warnings feed the
 coverage banner without leaking ARNs or request details.
 
-### B7 — External route-target stubs (PROVISIONAL – review)
+### B7 — External route-target stubs (confirmed 2026-10-21)
 
 **Decision:** Route targets outside the collected inventory (ENIs, instances,
 virtual private gateways, transit gateways, peering connections, egress-only,
@@ -220,7 +220,7 @@ left to the endpoint slice (Task 7.4).
 **Reason:** A stub may be shared by several VPCs (a transit gateway), so the
 Region is the only parent that is always correct; IDs stay deterministic.
 
-### B8 — VPC endpoint placement and edge direction (PROVISIONAL – review)
+### B8 — VPC endpoint placement and edge direction (confirmed 2026-10-21)
 
 **Decision:** Gateway endpoints sit in their VPC and receive `endpoint` edges
 from each subnet whose governing route table is listed on the endpoint or routes
@@ -233,7 +233,7 @@ subnet. When endpoint discovery fails, endpoint routes target
 **Reason:** Matches the spec's multi-AZ placement rule and its traffic-direction
 rule for routed paths.
 
-### B9 — Cache read API and quarantine (PROVISIONAL – review)
+### B9 — Cache read API and quarantine (confirmed 2026-10-21)
 
 **Decision:** `GET /api/scans/latest?accountId=&regions=a,b` returns
 `{ status: "hit", scan, warnings }` or `{ status: "miss", warnings }` (HTTP 200
@@ -246,7 +246,7 @@ newest valid scan is returned.
 **Reason:** Simplest shape for the scan-age header and offline load; quarantine
 preserves evidence while keeping bad data out of the UI.
 
-### B10 — Scan job API shape (PROVISIONAL – review)
+### B10 — Scan job API shape (confirmed 2026-10-21)
 
 **Decision:** `POST /api/scans` takes a strict body `{ accountId, regions,
 profile?, roleArn? }` plus the optional `X-AWS-External-Id` header and returns
@@ -262,7 +262,7 @@ memory only.
 **Reason:** Implements decision A11 with the smallest request surface; the
 account check prevents scanning the wrong account after credentials change.
 
-### B11 — Account form details (PROVISIONAL – review)
+### B11 — Account form details (confirmed 2026-10-21)
 
 **Decision:** The account form asks for a "Region for identity check"
 (prefilled from the chosen profile's region) because STS needs a region before
@@ -272,7 +272,7 @@ is a password-type field held only in component state.
 
 **Reason:** Simplest flow that satisfies Task 10.2 without guessing a region.
 
-### B12 — Region picker, polling, and scan age (PROVISIONAL – review)
+### B12 — Region picker, polling, and scan age (confirmed 2026-10-21)
 
 **Decision:** Regions are an accessible group of Calcite checkboxes listing
 `/api/regions` for the confirmed partition. The initial selection is the saved
@@ -284,7 +284,7 @@ region. Jobs are polled once per second. The header shows "No cached scan" or
 **Reason:** Simplest accessible multi-select with Calcite components; 24 hours
 matches a daily rescan habit and can be tuned later.
 
-### B13 — Canvas rendering details (PROVISIONAL – review)
+### B13 — Canvas rendering details (confirmed 2026-10-21)
 
 **Decision:** The canvas uses React Flow 12 (`@xyflow/react`) with ELK
 positions from Task 11.1, nodes placed relative to their parent container,
@@ -656,7 +656,7 @@ the Milestone 4 compliance work then flags.
 
 ## 2026-10-21 — Milestone 3 autonomous run
 
-### D3a — ARNs in a colon-delimited ConnectsTo value (PROVISIONAL – review)
+### D3a — ARNs in a colon-delimited ConnectsTo value (confirmed 2026-10-21)
 
 **Decision:** When the delimiter is `:`, a part equal to `arn` starts an ARN
 that takes in the following fields: partition, service, region, account, and
@@ -671,7 +671,7 @@ themselves contain colons. Counting fields per service is the only
 deterministic way to rejoin them. A delimiter other than `:` avoids the
 question entirely.
 
-### D4a — Resolution details beyond the spec's tiers (PROVISIONAL – review)
+### D4a — Resolution details beyond the spec's tiers (confirmed 2026-10-21)
 
 **Decision:**
 - The first tier, exact ID or ARN, also matches a resource ID (the ARN's
@@ -692,32 +692,29 @@ question entirely.
 could not be referenced, and every Auto Scaling group whose members share its
 name would be flagged as ambiguous.
 
-### D11 — Route tables in a view's context (PROVISIONAL – review)
+### D11 — Route tables in a view's context (amended 2026-10-21)
 
-**Decision:** A sub-system view's routing context includes every route table
-of each visible VPC. The cached graph records no subnet-to-route-table
-association: route edges run from the subnet straight to the gateway, and
-neither the subnet nor the route table carries the link. A table therefore
-cannot be matched to the subnets in view.
+**Decision:** Milestone 4 records each subnet's route table, which the EC2
+collector already receives in `DescribeRouteTables` associations. Explicit
+associations are used, falling back to the VPC's main table. The table is
+stored as a subnet attribute `routeTableId`, so a sub-system view's context
+includes only the route tables of visible subnets.
 
-Also part of the context rule:
+Until then (Milestone 3 as built), the view includes every route table of
+each visible VPC. Unchanged from the Milestone 3 rule:
 - the subnets a multi-AZ resource attaches to;
-- the routing path is followed from visible subnets and VPCs only, so a
-  gateway endpoint's edges to unrelated buckets are not followed;
+- the routing path is followed from visible subnets and VPCs only;
 - a group node takes the strongest role among its visible members.
 
-**Reason:** The spec lists route tables as context. Recording associations
-needs a collector and graph-model change (a `routeTableId` attribute on
-subnets, which would change every network golden). That is better done
-deliberately in a later task, and it would let this rule narrow to the
-associated tables.
+**Reason:** The spec lists route tables as context, and showing every table
+of a VPC is noisy. The owner chose to fix the data model in Milestone 4,
+accepting one intended change to the network golden files.
 
 ## 2026-10-21 — Milestone 4 open questions (recommended answers)
 
-All entries below are PROVISIONAL – review. Confirm or amend before Milestone 4
-Task 1.1.
+Confirmed by the project owner on 2026-10-21, as proposed.
 
-### E1 — Where rules files live (PROVISIONAL – review)
+### E1 — Where rules files live (confirmed 2026-10-21)
 
 **Decision:** Rules files are `*.yaml` files in `~/.aws-diagrammer/rules/`,
 plus the legacy `~/.aws-diagrammer/tag-rules.yaml` and the bundled example.
@@ -726,7 +723,7 @@ The API identifies them by file name only, never by path.
 **Reason:** "One file per system" needs a place to find several files. File
 names keep paths and user names out of the browser.
 
-### E2 — Reload is an explicit action (PROVISIONAL – review)
+### E2 — Reload is an explicit action (confirmed 2026-10-21)
 
 **Decision:** "Reload rules" re-reads the active file on demand, and the file
 is also re-read on every page load. There is no file watcher.
@@ -735,7 +732,7 @@ is also re-read on every page load. There is no file watcher.
 watcher adds platform-specific behavior (Windows file locks, editors'
 atomic saves) for little gain.
 
-### E3 — Unknown tags are not violations (PROVISIONAL – review)
+### E3 — Unknown tags are not violations (confirmed 2026-10-21)
 
 **Decision:** A resource whose tags could not be read has compliance state
 `unknown`. It is counted separately and never reported as missing keys.
@@ -743,7 +740,7 @@ atomic saves) for little gain.
 **Reason:** The spec marks unreadable tags unknown, not empty. Calling them
 violations would blame owners for a permission gap.
 
-### E4 — The chip counts the current view (PROVISIONAL – review)
+### E4 — The chip counts the current view (confirmed 2026-10-21)
 
 **Decision:** The summary chip counts non-compliant resources in the drawn
 view ("All resources", a sub-system, or Unassigned). Clicking it turns on
@@ -752,7 +749,7 @@ the tag overlay.
 **Reason:** Owners of a sub-system care about their own resources. The
 whole-account count is one click away on "All resources".
 
-### E5 — Unassigned categories (PROVISIONAL – review)
+### E5 — Unassigned categories (confirmed 2026-10-21)
 
 **Decision:** A resource is Untagged when a resource with a sub-system
 reaches it through an `lb-target` or `connects-to` edge, discovered or
@@ -763,7 +760,7 @@ excluded.
 **Reason:** The same dependency kinds as views (D9) keep "depends on"
 consistent across the app.
 
-### E6 — Created dates (PROVISIONAL – review)
+### E6 — Created dates (confirmed 2026-10-21)
 
 **Decision:** Collectors record `createdAt` only from fields already in the
 responses they fetch (EC2 launch time, RDS create time, S3 creation date, and
@@ -774,7 +771,7 @@ AWS commands.
 least-privilege policy must not grow for it. EC2 `LaunchTime` is the last
 start for stopped and restarted instances; the column says so in a tooltip.
 
-### E7 — CSV safety and format (PROVISIONAL – review)
+### E7 — CSV safety and format (confirmed 2026-10-21)
 
 **Decision:** The CSV follows RFC 4180 with CRLF line ends and UTF-8 without
 a BOM. Cells starting with `=`, `+`, `-`, or `@` are prefixed with `'`.
@@ -784,7 +781,7 @@ line when the scan was partial.
 **Reason:** Inventory CSVs are opened in spreadsheets, where formula
 injection through tag values is a known risk.
 
-### E8 — CSV scope (PROVISIONAL – review)
+### E8 — CSV scope (confirmed 2026-10-21)
 
 **Decision:** "Export CSV" exports the current view's claimable resources:
 the whole account on "All resources", a sub-system's members and shared
@@ -793,7 +790,7 @@ resources, or the Unassigned list.
 **Reason:** It matches what the user sees, and the account-wide export stays
 available from "All resources".
 
-### E9 — Tags column format (PROVISIONAL – review)
+### E9 — Tags column format (confirmed 2026-10-21)
 
 **Decision:** Tags are written as `key=value` pairs joined by `; `, with keys
 sorted and any `;` or `=` inside values escaped with a backslash. Unknown
@@ -802,7 +799,7 @@ tags are written as `unknown`.
 **Reason:** It gives one column, as the spec lists, that is stable for
 golden diffs and readable in a spreadsheet.
 
-### E10 — Unassigned list sorting (PROVISIONAL – review)
+### E10 — Unassigned list sorting (confirmed 2026-10-21)
 
 **Decision:** The default sort is category, then type, then name. Unknown
 created dates sort last in both directions. Ties break by node ID.
