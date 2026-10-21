@@ -92,3 +92,39 @@ describe("Unassigned and compliance on the dedicated fixture scan (EGIS rules)",
     expect(evaluate(shuffledGraph(scan.graph), rules)).toEqual(result);
   });
 });
+
+describe("the same scan re-evaluated under a second rules file with another prefix (Acme)", () => {
+  const load = async () => {
+    const scan = scanSchema.parse(JSON.parse(await read("fixtures/scans/unassigned-scan.json")));
+    const egis = parseRulesConfigYaml(await read("fixtures/config/tag-rules.egis.yaml"));
+    const acme = parseRulesConfigYaml(await read("fixtures/config/tag-rules.acme.yaml"));
+    return { scan, egis: evaluate(scan.graph, egis), acme: evaluate(scan.graph, acme) };
+  };
+  const acl = ec2("network-acl/acl-fixture-ua");
+
+  test("finds the exact Acme sets: different homes, the ACL no longer exempt, the bucket now exempt", async () => {
+    const { acme } = await load();
+    expect(acme.unassigned).toEqual({
+      orphaned: sorted(ids.app, ids.db, acl),
+      untagged: [ids.tg],
+      unreadable: sorted(ids.unknown1, ids.unknown2),
+    });
+  });
+
+  test("evaluates Acme compliance from Acme keys only", async () => {
+    const { acme } = await load();
+    const byId = new Map(acme.compliance.map((entry) => [entry.nodeId, entry]));
+    expect(byId.has(ids.bucket)).toBe(false);
+    expect(byId.get(ids.alb)?.violations).toEqual(["missing CostCenter"]);
+    expect(byId.get(ids.web)?.violations).toEqual(["missing Acme.Owner"]);
+    expect(byId.get(ids.app)?.review).toEqual([]);
+    expect(byId.get(ids.orphan)?.violations).toEqual(["missing Acme.Owner", "Environment=Prod not in [prod, test]"]);
+  });
+
+  test("differs from the EGIS results, and matches the Acme goldens byte for byte", async () => {
+    const { egis, acme } = await load();
+    expect(acme.unassigned).not.toEqual(egis.unassigned);
+    expect(json(acme.unassigned)).toBe(await golden("fixtures/golden/unassigned.acme.json", json(acme.unassigned)));
+    expect(json(acme.compliance)).toBe(await golden("fixtures/golden/compliance.acme.json", json(acme.compliance)));
+  });
+});

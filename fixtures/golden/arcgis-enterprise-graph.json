@@ -428,6 +428,7 @@
       "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-a",
       "attachments": [],
       "tags": {
+        "Acme.Subsystem": "Platform",
         "EGIS.ConnectsTo": "egis-portal-01:egis-server-01:egis-notebook-01",
         "EGIS.Subsystem": "Maritime",
         "Name": "egis-web-01"
@@ -480,6 +481,7 @@
       "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-b",
       "attachments": [],
       "tags": {
+        "Acme.Subsystem": "Platform",
         "EGIS.ConnectsTo": "egis-portal-01:egis-server-01:egis-notebook-01",
         "EGIS.Subsystem": "Maritime",
         "Name": "egis-web-02"
@@ -865,6 +867,8 @@
         "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-pub-b"
       ],
       "tags": {
+        "Acme.Owner": "platform-team",
+        "Acme.Subsystem": "Platform",
         "EGIS.Subsystem": "Maritime",
         "Name": "egis-alb"
       },
@@ -965,6 +969,7 @@
         "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-b"
       ],
       "tags": {
+        "Acme.Owner": "dba-team",
         "EGIS.Subsystem": "Shared",
         "Name": "egis-pg-rds"
       },

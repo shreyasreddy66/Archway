@@ -1,0 +1,21 @@
+# Second system's rules: a different prefix re-evaluates the same cached scan
+# (Milestone 4 done-when). Fixture only.
+system:
+  name: Acme
+  tagPrefix: Acme
+  subsystemSuffix: Subsystem
+  connectsToSuffix: ConnectsTo
+  connectsToDelimiter: ","
+markings:
+  enabled: true
+  text: "CONTROLLED"
+  color: "#502b85"
+defaults:
+  required: ["{prefix}.Subsystem", "{prefix}.Owner"]
+rules:
+  - types: ["elb:*"]
+    required: [CostCenter]
+  - key: Environment
+    allowed: [prod, test]
+exempt:
+  types: ["s3:*", "ec2:route-table"]

@@ -40,6 +40,10 @@
                 {
                   "Key": "EGIS.ConnectsTo",
                   "Value": "egis-portal-01:egis-server-01:egis-notebook-01"
+                },
+                {
+                  "Key": "Acme.Subsystem",
+                  "Value": "Platform"
                 }
               ]
             },
@@ -78,6 +82,10 @@
                 {
                   "Key": "EGIS.ConnectsTo",
                   "Value": "egis-portal-01:egis-server-01:egis-notebook-01"
+                },
+                {
+                  "Key": "Acme.Subsystem",
+                  "Value": "Platform"
                 }
               ]
             },

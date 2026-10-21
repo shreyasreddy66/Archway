@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 5.1 Second rules file with a different prefix
+NEXT: Milestone 4 completion gate, then plan-m5.md
 
 ## Run summary
 
@@ -506,4 +506,53 @@ NEXT: 5.1 Second rules file with a different prefix
 - Golden files: **new** `fixtures/golden/unassigned.egis.json` and
   `fixtures/golden/compliance.egis.json`. Per the run brief, these may only
   change with a task that changes that behavior.
+- New dependencies: none.
+
+### Task 5.1 — Second rules file with a different prefix
+
+- Summary: Added `fixtures/config/tag-rules.acme.yaml`. It differs from the
+  EGIS rules in every respect that matters:
+  - prefix `Acme` and a `,` delimiter;
+  - required `{prefix}.Subsystem` and `{prefix}.Owner`;
+  - ELB types require `CostCenter`;
+  - `Environment` must be `prod` or `test`;
+  - exempts `s3:*` and route tables;
+  - marking "CONTROLLED".
+
+  The ArcGIS generator adds `Acme.*` tags to the ALB, web hosts, and RDS,
+  and the fixture was regenerated. Both scans are re-evaluated under both
+  rules files from one scan, with no rescan:
+  - **Dedicated scan (shared test):** exact Acme sets. Orphaned is app, db,
+    and the network ACL (no longer exempt); Untagged is the target group;
+    the bucket is now exempt. Acme-only compliance shows ALB missing
+    CostCenter, web missing Acme.Owner, and the orphan's Environment `Prod`
+    outside `[prod, test]`. The EGIS ConnectsTo review note disappears.
+  - **ArcGIS (backend end-to-end test):** Unassigned, compliance, and
+    inventory under both rules from the single mocked scan. Under Acme,
+    Portal, Server, and others become Orphaned (no Maritime), and the Acme
+    CSV is stamped "CONTROLLED".
+- Cleanup: five template literals in `arcgisEnterprise.test.ts` (one from
+  Milestone 3) ended in a raw line break instead of `\n`, from shell
+  escaping. They are restored with a byte-level fix. A scan of all sources
+  found no other cases.
+- Files: `fixtures/config/tag-rules.acme.yaml`,
+  `fixtures/aws/accounts/arcgis-enterprise/generate.mjs` and its regenerated
+  files (instances, RDS, tagging, README),
+  `shared/src/subsystems/unassignedGolden.test.ts`,
+  `backend/src/scan/arcgisEnterprise.test.ts`, goldens.
+- Tests: exact Acme sets and compliance on the dedicated scan; differs from
+  EGIS; Acme goldens; ArcGIS both-rules goldens and key assertions. 869
+  tests pass.
+- Golden files:
+  - **Changed (intended, Acme tags added to the fixture):**
+    - `arcgis-enterprise-graph.json`: 5 tag lines;
+    - `arcgis-enterprise-inventory.csv`: the tags column of 4 rows (web-01,
+      web-02, ALB, RDS).
+  - **New:** `unassigned.acme.json`, `compliance.acme.json`,
+    `arcgis-enterprise-unassigned.egis.json`,
+    `arcgis-enterprise-unassigned.acme.json`,
+    `arcgis-enterprise-compliance.egis.json`,
+    `arcgis-enterprise-compliance.acme.json`,
+    `arcgis-enterprise-inventory.acme.csv`.
+  - Unchanged: the Maritime view and the dedicated EGIS goldens.
 - New dependencies: none.

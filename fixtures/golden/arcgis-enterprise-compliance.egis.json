@@ -1,0 +1,130 @@
+[
+  {
+    "nodeId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-datastore-01",
+    "state": "non-compliant",
+    "violations": [
+      "missing CostCenter",
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-imagery-01",
+    "state": "non-compliant",
+    "violations": [
+      "missing CostCenter",
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-notebook-01",
+    "state": "non-compliant",
+    "violations": [
+      "missing CostCenter",
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": [
+      "egis-license-server"
+    ]
+  },
+  {
+    "nodeId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-portal-01",
+    "state": "non-compliant",
+    "violations": [
+      "missing CostCenter",
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-server-01",
+    "state": "non-compliant",
+    "violations": [
+      "missing CostCenter",
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+    "state": "non-compliant",
+    "violations": [
+      "missing CostCenter",
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+    "state": "non-compliant",
+    "violations": [
+      "missing CostCenter",
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-egis",
+    "state": "non-compliant",
+    "violations": [
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/egis-alb/fixtureegisalb",
+    "state": "non-compliant",
+    "violations": [
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/egis-web-tg/fixtureegistg",
+    "state": "non-compliant",
+    "violations": [
+      "missing EGIS.Subsystem",
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:egis-pg-rds",
+    "state": "non-compliant",
+    "violations": [
+      "missing CostCenter",
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:s3:::egis-portal-content",
+    "state": "non-compliant",
+    "violations": [
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:s3:::egis-server-objectstore",
+    "state": "non-compliant",
+    "violations": [
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "orphaned": [],
+  "untagged": [
+    "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/egis-web-tg/fixtureegistg"
+  ],
+  "unreadable": []
+}

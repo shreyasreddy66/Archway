@@ -33,6 +33,10 @@
             {
               "Key": "EGIS.Subsystem",
               "Value": "Shared"
+            },
+            {
+              "Key": "Acme.Owner",
+              "Value": "dba-team"
             }
           ]
         }

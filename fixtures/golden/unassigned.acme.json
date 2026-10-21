@@ -1,0 +1,14 @@
+{
+  "orphaned": [
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-app-01",
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:network-acl/acl-fixture-ua",
+    "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:ua-db-01"
+  ],
+  "untagged": [
+    "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/ua-tg/fixtureua"
+  ],
+  "unreadable": [
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-unknown-01",
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-unknown-02"
+  ]
+}

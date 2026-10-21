@@ -17,11 +17,19 @@ const w = (path, obj) => {
   writeFileSync(full, `${JSON.stringify(obj, null, 2)}\n`);
 };
 
-/** Name tag, the sub-system tag unless `subsystem` is null, then extra tags in order. */
+/** Tags read only by the second rules file, fixtures/config/tag-rules.acme.yaml (Milestone 4). */
+const acmeTags = {
+  "egis-alb": [["Acme.Subsystem", "Platform"], ["Acme.Owner", "platform-team"]],
+  "egis-web-01": [["Acme.Subsystem", "Platform"]],
+  "egis-web-02": [["Acme.Subsystem", "Platform"]],
+  "egis-pg-rds": [["Acme.Owner", "dba-team"]],
+};
+
+/** Name tag, the sub-system tag unless `subsystem` is null, extra tags, then any Acme tags, in order. */
 const tags = (name, subsystem = "Maritime", extra = []) => [
   { Key: "Name", Value: name },
   ...(subsystem === null ? [] : [{ Key: "EGIS.Subsystem", Value: subsystem }]),
-  ...extra.map(([Key, Value]) => ({ Key, Value })),
+  ...[...extra, ...(acmeTags[name] ?? [])].map(([Key, Value]) => ({ Key, Value })),
 ];
 
 const subnets = [
@@ -445,6 +453,8 @@ Milestone 2 end-to-end golden test (\`backend/src/scan/arcgisEnterprise.test.ts\
 - Sub-systems: everything is \`Maritime\` except the RDS instance (\`Shared\`) and
   \`egis-imagery-01\` (\`Imagery\`, which calls the Portal). The target group has
   no sub-system tag, so the Maritime view flags it.
+- \`Acme.*\` tags on the ALB, web hosts, and RDS are read only by the second
+  rules file, \`fixtures/config/tag-rules.acme.yaml\` (Milestone 4).
 - OpenSearch discovery is denied to exercise the coverage banner; other
   services return the empty pages under \`empty/\`.
 

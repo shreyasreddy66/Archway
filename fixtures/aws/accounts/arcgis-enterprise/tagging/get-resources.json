@@ -12,6 +12,14 @@
             {
               "Key": "EGIS.Subsystem",
               "Value": "Maritime"
+            },
+            {
+              "Key": "Acme.Subsystem",
+              "Value": "Platform"
+            },
+            {
+              "Key": "Acme.Owner",
+              "Value": "platform-team"
             }
           ]
         },

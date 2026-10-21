@@ -30,7 +30,11 @@ import { GetBucketTaggingCommand, ListBucketsCommand, S3Client } from "@aws-sdk/
 import {
   coverageNote,
   deriveTagKeys,
+  evaluateCompliance,
   inventoryCsv,
+  parseRulesConfigYaml,
+  unassigned,
+  violationText,
   scanSchema,
   subsystemView,
   withDeclaredDependencies,
@@ -294,6 +298,7 @@ describe("ArcGIS Enterprise Maritime view (end to end, mocked)", () => {
   let declared: ReturnType<typeof withDeclaredDependencies>;
   let view: ReturnType<typeof subsystemView>;
   let warnings: Scan["warnings"];
+  let scanGraph: Graph;
   const maritime = async (shape: Parameters<typeof runFixtureScan>[0]) => {
     const scan = await runFixtureScan(shape);
     const withDeclared = withDeclaredDependencies(scan.graph, rules);
@@ -301,11 +306,11 @@ describe("ArcGIS Enterprise Maritime view (end to end, mocked)", () => {
       withDeclared,
       view: subsystemView(withDeclared.graph, deriveTagKeys(rules), "Maritime"),
       warnings: scan.warnings,
+      scanGraph: scan.graph,
     };
   };
   const serializeView = (selected: ReturnType<typeof subsystemView>): string =>
-    `${JSON.stringify({ entries: selected.entries, edges: selected.graph.edges }, null, 2)}
-`;
+    `${JSON.stringify({ entries: selected.entries, edges: selected.graph.edges }, null, 2)}\n`;
   const roleOf = (id: string): string | undefined => {
     const entry = view.entries.find((candidate) => candidate.id === id);
     return entry === undefined ? undefined : [entry.role, entry.flag, entry.subsystem].filter(Boolean).join(" ");
@@ -323,7 +328,7 @@ describe("ArcGIS Enterprise Maritime view (end to end, mocked)", () => {
       throw new Error("the bundled example rules are invalid");
     }
     rules = response.rules;
-    ({ withDeclared: declared, view, warnings } = await maritime((pages) => [...pages]));
+    ({ withDeclared: declared, view, warnings, scanGraph } = await maritime((pages) => [...pages]));
   });
 
   test("matches the Maritime view golden byte for byte", async () => {
@@ -394,6 +399,45 @@ describe("ArcGIS Enterprise Maritime view (end to end, mocked)", () => {
     expect(lines[0]).toBe(rules.markings.text);
     expect(lines[1]).toContain("es: us-gov-west-1 (access denied)");
     expect(lines[2]).toBe("type,id,name,region,az,vpc,subnet,tags,compliance");
+  });
+
+  test("re-evaluates the one cached scan under both rules files, with goldens", async () => {
+    const acme = parseRulesConfigYaml(await readFile(resolve(repositoryRoot, "fixtures/config/tag-rules.acme.yaml"), "utf8"));
+    const evaluateWith = (selected: RulesConfig) => {
+      const graph = withDeclaredDependencies(scanGraph, selected).graph;
+      return {
+        unassigned: unassigned(graph, deriveTagKeys(selected), selected),
+        compliance: evaluateCompliance(graph, selected).map((result) => ({
+          nodeId: result.nodeId,
+          state: result.state,
+          violations: result.violations.map(violationText),
+          review: result.review,
+        })),
+        inventory: inventoryCsv(graph, selected, warnings),
+      };
+    };
+    const results = { egis: evaluateWith(rules), acme: evaluateWith(acme) };
+    const outputs: Array<readonly [string, string]> = [
+      ["arcgis-enterprise-unassigned.egis.json", `${JSON.stringify(results.egis.unassigned, null, 2)}\n`],
+      ["arcgis-enterprise-unassigned.acme.json", `${JSON.stringify(results.acme.unassigned, null, 2)}\n`],
+      ["arcgis-enterprise-compliance.egis.json", `${JSON.stringify(results.egis.compliance, null, 2)}\n`],
+      ["arcgis-enterprise-compliance.acme.json", `${JSON.stringify(results.acme.compliance, null, 2)}\n`],
+      ["arcgis-enterprise-inventory.acme.csv", results.acme.inventory],
+    ];
+    for (const [file, content] of outputs) {
+      const path = resolve(repositoryRoot, "fixtures/golden", file);
+      if (process.env.WRITE_GOLDEN === "1") {
+        await writeFile(path, content);
+      }
+      expect({ file, same: content === (await readFile(path, "utf8")) }).toEqual({ file, same: true });
+    }
+    // Different prefix, different homes: web hosts belong to Acme's Platform; nothing is Maritime.
+    expect(results.egis.unassigned.untagged).toEqual([targetGroup]);
+    expect(results.acme.unassigned.untagged).toEqual([targetGroup]);
+    expect(results.acme.unassigned.orphaned).toContain(instance("portal-01"));
+    expect(results.egis.unassigned.orphaned).toEqual([]);
+    expect(results.acme.inventory.startsWith("CONTROLLED")).toBe(true);
+    expect(results.egis.inventory).toBe(await readFile(inventoryGoldenPath, "utf8"));
   });
 
   test("produces the identical view from shuffled pages and arrays", async () => {

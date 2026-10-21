@@ -459,7 +459,7 @@ the compliance results. Goldens:
 
 Never update these to make a test pass unless a task changes that behavior.
 
-#### [ ] Task 5.1 — Second rules file with a different prefix (55 min)
+#### [x] Task 5.1 — Second rules file with a different prefix (55 min)
 
 Add `fixtures/config/tag-rules.acme.yaml`, with prefix `Acme` and different
 required keys and allowed values. Give the ArcGIS fixture a few `Acme.*`

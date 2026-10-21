@@ -1,0 +1,15 @@
+{
+  "orphaned": [
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-datastore-01",
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-imagery-01",
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-notebook-01",
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-portal-01",
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-server-01",
+    "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-egis",
+    "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:egis-pg-rds"
+  ],
+  "untagged": [
+    "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/egis-web-tg/fixtureegistg"
+  ],
+  "unreadable": []
+}
