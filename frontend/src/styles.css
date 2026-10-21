@@ -367,3 +367,10 @@ calcite-shell {
 .edge-legend__swatch--connects-to {
   border-top-style: dashed;
 }
+
+.compliance-chip--button {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}

@@ -176,3 +176,42 @@ describe("SidePanel declared dependencies", () => {
     expect(screen.queryByRole("region", { name: "Connects to" })).toBeNull();
   });
 });
+
+describe("SidePanel tag compliance", () => {
+  test("lists violations and references to review", () => {
+    render(
+      <SidePanel
+        node={base({})}
+        onClose={() => undefined}
+        compliance={{
+          nodeId: "arn:web",
+          state: "non-compliant",
+          violations: [
+            { kind: "missing", key: "CostCenter" },
+            { kind: "not-allowed", key: "Environment", value: "Prod", allowed: ["dev", "prod"] },
+          ],
+          review: ["typo-host"],
+        }}
+      />,
+    );
+    const section = screen.getByRole("region", { name: "Tag compliance" });
+    expect([...section.querySelectorAll("li")].map((item) => item.textContent)).toEqual([
+      "missing CostCenter",
+      "Environment=Prod not in [dev, prod]",
+    ]);
+    expect(section.textContent).toContain("Declared references to review: typo-host");
+  });
+
+  test("says Compliant or Unknown, and is omitted without a result", () => {
+    const { rerender } = render(
+      <SidePanel node={base({})} onClose={() => undefined} compliance={{ nodeId: "arn:web", state: "compliant", violations: [], review: [] }} />,
+    );
+    expect(screen.getByRole("region", { name: "Tag compliance" }).textContent).toBe("Tag complianceCompliant");
+    rerender(
+      <SidePanel node={base({})} onClose={() => undefined} compliance={{ nodeId: "arn:web", state: "unknown", violations: [], review: [] }} />,
+    );
+    expect(screen.getByRole("region", { name: "Tag compliance" }).textContent).toContain("Unknown: tags could not be read");
+    rerender(<SidePanel node={base({})} onClose={() => undefined} />);
+    expect(screen.queryByRole("region", { name: "Tag compliance" })).toBeNull();
+  });
+});

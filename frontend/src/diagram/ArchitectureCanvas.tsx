@@ -1,4 +1,4 @@
-import { groupNodeTypes, type EdgeKind, type Graph, type ViewEntry } from "@aws-diagrammer/shared";
+import { groupNodeTypes, type ComplianceResult, type EdgeKind, type Graph, type ViewEntry } from "@aws-diagrammer/shared";
 import { CalciteButton, CalciteLoader, CalciteNotice } from "@esri/calcite-components-react";
 import {
   Background,
@@ -10,6 +10,7 @@ import {
 } from "@xyflow/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import ComplianceChip from "../features/compliance/ComplianceChip.js";
 import EdgeLegend, { presentEdgeKinds } from "../features/legend/EdgeLegend.js";
 import SearchBox from "../features/search/SearchBox.js";
 import { toFlowEdges, toFlowNodes } from "./flowModel.js";
@@ -41,6 +42,8 @@ export type ArchitectureCanvasProps = Readonly<{
   searchGraph?: Graph;
   /** Called when search picks a resource the current view hides. */
   onRevealHidden?: (nodeId: string) => void;
+  /** Tag compliance by node ID; the summary chip counts the drawn view (decision E4). */
+  compliance?: ReadonlyMap<string, ComplianceResult>;
 }>;
 
 const FitButton = ({ onFitView }: Readonly<{ onFitView: (() => void) | undefined }>) => {
@@ -100,6 +103,7 @@ const CanvasBody = ({
   roles,
   searchGraph,
   onRevealHidden,
+  compliance,
 }: ArchitectureCanvasProps) => {
   const [geometry, setGeometry] = useState<LayoutNode[] | undefined>();
   const [failed, setFailed] = useState(false);
@@ -199,6 +203,16 @@ const CanvasBody = ({
     [visible, hiddenKinds],
   );
   const kinds = useMemo(() => presentEdgeKinds(visible), [visible]);
+  const complianceCounts = useMemo(() => {
+    if (compliance === undefined) {
+      return undefined;
+    }
+    const states = graph.nodes.map((node) => compliance.get(node.id)?.state);
+    return {
+      nonCompliant: states.filter((state) => state === "non-compliant").length,
+      unknown: states.filter((state) => state === "unknown").length,
+    };
+  }, [graph, compliance]);
   const displayedNodes = useMemo(
     () =>
       nodes.map((node) =>
@@ -229,6 +243,9 @@ const CanvasBody = ({
             graph.nodes.some((node) => node.id === nodeId) ? showResult(nodeId) : onRevealHidden?.(nodeId)
           }
         />
+        {complianceCounts === undefined ? null : (
+          <ComplianceChip nonCompliant={complianceCounts.nonCompliant} unknown={complianceCounts.unknown} />
+        )}
         <EdgeLegend
           kinds={kinds}
           hidden={hiddenKinds}

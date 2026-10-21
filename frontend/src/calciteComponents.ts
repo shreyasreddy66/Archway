@@ -6,6 +6,7 @@ import "@esri/calcite-components/components/calcite-action-bar";
 import "@esri/calcite-components/components/calcite-block";
 import "@esri/calcite-components/components/calcite-button";
 import "@esri/calcite-components/components/calcite-checkbox";
+import "@esri/calcite-components/components/calcite-chip";
 import "@esri/calcite-components/components/calcite-dialog";
 import "@esri/calcite-components/components/calcite-input";
 import "@esri/calcite-components/components/calcite-label";

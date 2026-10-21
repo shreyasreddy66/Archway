@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 2.2 Violations in the side panel and a summary chip
+NEXT: 2.3 Tag overlay
 
 ## Run summary
 
@@ -211,5 +211,37 @@ NEXT: 2.2 Violations in the side panel and a summary chip
   - deterministic under shuffling.
 
   816 tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 2.2 — Violations in the side panel and a summary chip
+
+- Summary: The app evaluates compliance on the view-time graph
+  (`evaluateCompliance(withDeclaredDependencies(...).graph, rules)`),
+  memoized on the scan and the rules, and passes it to the canvas and the
+  side panel.
+  - The side panel's "Tag compliance" section lists each violation, or
+    "Compliant", or "Unknown: tags could not be read", plus "Declared
+    references to review" when ConnectsTo names match nothing.
+  - The canvas toolbar shows a `calcite-chip`: "N non-compliant" (plus
+    ", M unknown"), counting only the drawn view (E4). It is a status for
+    now; Task 2.3 makes it a button that turns on the overlay.
+  - `calcite-chip` is registered, mocked, and covered by the existing
+    registration test.
+- Files: `frontend/src/features/compliance/ComplianceChip.tsx` (+ test),
+  `frontend/src/features/details/SidePanel.tsx` (+ test),
+  `frontend/src/diagram/ArchitectureCanvas.tsx` (+ test),
+  `frontend/src/App.tsx`, `frontend/src/calciteComponents.ts`,
+  `frontend/src/test/calciteMock.tsx`, `frontend/src/styles.css`.
+- Tests:
+  - chip text with and without unknowns;
+  - the status role versus a labelled, focusable button that fires
+    `onActivate`;
+  - side panel violations, review, Compliant, Unknown, and no section
+    without a result;
+  - on the canvas, the chip counts the whole account, then only the
+    Maritime view after switching.
+
+  822 tests pass.
 - New dependencies: none.
 - Golden files: none.

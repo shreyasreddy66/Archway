@@ -32,6 +32,15 @@ export const CalciteNotice = ({
 
 type ValueEvent = Readonly<{ target: Readonly<{ value: string }> }>;
 
+export const CalciteChip = ({
+  children,
+  kind,
+}: Readonly<{ children?: ComponentProps<"span">["children"]; kind?: string; icon?: string; label?: string; scale?: string }>) => (
+  <span data-calcite-component="chip" data-kind={kind}>
+    {children}
+  </span>
+);
+
 export const CalciteLabel = ({ children }: ComponentProps<"label">) => <label>{children}</label>;
 
 export const CalciteInput = ({

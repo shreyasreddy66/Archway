@@ -277,7 +277,7 @@ Tests to add:
 - A second prefix gives different results.
 - Deterministic under shuffling.
 
-#### [ ] Task 2.2 — Violations in the side panel and a summary chip (45 min)
+#### [x] Task 2.2 — Violations in the side panel and a summary chip (45 min)
 
 The side panel gains a "Tag compliance" section listing each violation, or
 "Compliant", or "Unknown: tags could not be read". A `calcite-chip`

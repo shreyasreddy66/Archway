@@ -5,8 +5,10 @@ import {
   reachabilitySchema,
   type JsonValue,
   type Node,
+  type ComplianceResult,
   type ReachabilityEntry,
   type ReferenceResolution,
+  violationText,
 } from "@aws-diagrammer/shared";
 import { CalciteButton } from "@esri/calcite-components-react";
 import { useEffect, useRef } from "react";
@@ -25,7 +27,30 @@ export type SidePanelProps = Readonly<{
   node: Node;
   onClose: () => void;
   connections?: PanelConnections;
+  /** Tag compliance for this resource; omitted for context, exempt types, or without rules. */
+  compliance?: ComplianceResult;
 }>;
+
+/** The resource's tag-compliance violations, state, and references to review. */
+const ComplianceSection = ({ compliance }: Readonly<{ compliance: ComplianceResult }>) => (
+  <section aria-label="Tag compliance">
+    <h3>Tag compliance</h3>
+    {compliance.state === "unknown" ? (
+      <p>Unknown: tags could not be read</p>
+    ) : compliance.state === "compliant" ? (
+      <p>Compliant</p>
+    ) : (
+      <ul className="details-violations">
+        {compliance.violations.map((violation) => (
+          <li key={violationText(violation)}>{violationText(violation)}</li>
+        ))}
+      </ul>
+    )}
+    {compliance.review.length === 0 ? null : (
+      <p>{`Declared references to review: ${compliance.review.join(", ")}`}</p>
+    )}
+  </section>
+);
 
 const statusText: Readonly<Record<ReferenceResolution["status"], string>> = {
   resolved: "resolved",
@@ -154,7 +179,7 @@ const ReachabilityTable = ({ caption, entries }: Readonly<{ caption: string; ent
   );
 
 /** Details for the selected node: attributes, tags, reachability, and routes. */
-const SidePanel = ({ node, onClose, connections }: SidePanelProps) => {
+const SidePanel = ({ node, onClose, connections, compliance }: SidePanelProps) => {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -226,6 +251,7 @@ const SidePanel = ({ node, onClose, connections }: SidePanelProps) => {
         )}
       </section>
 
+      {compliance === undefined ? null : <ComplianceSection compliance={compliance} />}
       {connections === undefined ? null : <ConnectsToSection node={node} connections={connections} />}
       {connections !== undefined && (node.type === declaredStubType || node.type === externalContainerType) ? (
         <ReviewSection connections={connections} />

@@ -10,7 +10,7 @@ import {
 } from "@esri/calcite-components-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { subsystemIndex, subsystemView, withDeclaredDependencies, type Scan } from "@aws-diagrammer/shared";
+import { evaluateCompliance, subsystemIndex, subsystemView, withDeclaredDependencies, type Scan } from "@aws-diagrammer/shared";
 
 import type { ApiClient } from "./api/client.js";
 import AccountForm, { type ConfirmedAccount } from "./features/account/AccountForm.js";
@@ -64,6 +64,13 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
         : subsystemView(view.graph, ready.tagKeys, subsystem),
     [view, ready, subsystem],
   );
+  const compliance = useMemo(
+    () =>
+      view === undefined || activeRules === undefined
+        ? undefined
+        : new Map(evaluateCompliance(view.graph, activeRules).map((result) => [result.nodeId, result])),
+    [view, activeRules],
+  );
   const roles = useMemo(
     () => (selection === undefined ? undefined : new Map(selection.entries.map((entry) => [entry.id, entry]))),
     [selection],
@@ -78,6 +85,7 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
     setSubsystem(allResources);
     setCenterRequest({ nodeId });
   };
+  const selectedCompliance = selectedId === undefined ? undefined : compliance?.get(selectedId);
   const selected = view?.graph.nodes.find((node) => node.id === selectedId);
   const nameOf = (nodeId: string): string => view?.graph.nodes.find((node) => node.id === nodeId)?.name ?? nodeId;
   const closeDetails = (): void => {
@@ -152,6 +160,7 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
                 onRevealHidden={revealHidden}
                 {...(centerRequest === undefined ? {} : { centerRequest })}
                 {...(roles === undefined ? {} : { roles })}
+                {...(compliance === undefined ? {} : { compliance })}
               /> : null}
             {!loading && error === undefined && scan === undefined ? (
               <section aria-label="Diagram workspace" className="canvas-placeholder">
@@ -174,6 +183,7 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
                       onShowNode: (nodeId: string) => setCenterRequest({ nodeId }),
                     },
                   })}
+              {...(selectedCompliance === undefined ? {} : { compliance: selectedCompliance })}
             />
           </CalciteShellPanel>
         )}

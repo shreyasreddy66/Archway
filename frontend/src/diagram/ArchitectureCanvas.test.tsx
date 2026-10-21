@@ -252,6 +252,24 @@ describe("sub-system views on the canvas", () => {
     await waitFor(() => expect(declaredEdges()).toBe(2));
   });
 
+  test("the compliance chip counts only the drawn view", async () => {
+    const graph = await withSubsystems();
+    const view = subsystemView(graph, keys, "Maritime");
+    const result = (nodeId: string, state: "compliant" | "non-compliant" | "unknown") => ({ nodeId, state, violations: [], review: [] });
+    const hiddenId = "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-imagery-only";
+    const webId = "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-web";
+    const appId = "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-app";
+    const compliance = new Map([
+      [hiddenId, result(hiddenId, "non-compliant")],
+      [webId, result(webId, "non-compliant")],
+      [appId, result(appId, "unknown")],
+    ]);
+    const { rerender } = render(<ArchitectureCanvas graph={graph} layout={deterministicLayout} compliance={compliance} />);
+    expect((await screen.findByRole("status", { name: "" })).textContent).toBe("2 non-compliant, 1 unknown");
+    rerender(<ArchitectureCanvas graph={view.graph} layout={deterministicLayout} compliance={compliance} />);
+    await waitFor(() => expect(screen.getByText("1 non-compliant, 1 unknown")).not.toBeNull());
+  });
+
   test("lays the same view out identically twice", async () => {
     const view = subsystemView(await withSubsystems(), keys, "Maritime");
     expect(await layoutNetworkGraph(view.graph)).toEqual(await layoutNetworkGraph(view.graph));
