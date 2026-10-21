@@ -40,6 +40,23 @@ const typeLabels: Readonly<Record<string, string>> = {
   "ec2:vpc-endpoint": "VPC endpoint",
   "autoscaling:group": "Auto Scaling group",
   "eks:nodegroup": "EKS node group",
+  "ec2:instance": "EC2 instance",
+  "ec2:transit-gateway": "Transit gateway",
+  "ec2:vpc-peering-connection": "VPC peering connection",
+  "elb:load-balancer": "Load balancer",
+  "elb:target-group": "Target group",
+  "eks:cluster": "EKS cluster",
+  "ecs:cluster": "ECS cluster",
+  "ecs:service": "ECS service",
+  "lambda:function": "Lambda function",
+  "rds:db-instance": "RDS DB instance",
+  "rds:db-cluster": "RDS DB cluster",
+  "dynamodb:table": "DynamoDB table",
+  "s3:bucket": "S3 bucket",
+  "efs:file-system": "EFS file system",
+  "elasticache:replication-group": "ElastiCache replication group",
+  "elasticache:cache-cluster": "ElastiCache cluster",
+  "opensearch:domain": "OpenSearch domain",
 };
 
 export const typeLabelFor = (type: string): string =>

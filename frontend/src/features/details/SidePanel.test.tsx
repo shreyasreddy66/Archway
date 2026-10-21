@@ -116,7 +116,7 @@ describe("canvas selection", () => {
   test("selects a node by click and by Enter on the focused node", async () => {
     const selected: string[] = [];
     render(<ArchitectureCanvas graph={graph} layout={layout} onSelectNode={(id) => selected.push(id)} />);
-    const node = await screen.findByLabelText("ec2:instance fixture-web-01");
+    const node = await screen.findByLabelText("EC2 instance fixture-web-01");
 
     fireEvent.click(node);
     act(() => {

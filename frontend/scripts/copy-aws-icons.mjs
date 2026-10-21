@@ -25,6 +25,24 @@ export const iconManifest = {
   "router.svg": `Resource-Icons_${iconRelease}/Res_Networking-Content-Delivery/Res_Amazon-VPC_Router_48.svg`,
   "ec2-instance.svg": `Resource-Icons_${iconRelease}/Res_Compute/Res_Amazon-EC2_Instance_48.svg`,
   "transit-gateway.svg": `Architecture-Service-Icons_${iconRelease}/Arch_Networking-Content-Delivery/48/Arch_AWS-Transit-Gateway_48.svg`,
+  // Milestone 2 (decision C17): Group icon where AWS defines one, else Resource, else Service.
+  "auto-scaling-group.svg": `Architecture-Group-Icons_${iconRelease}/Auto-Scaling-group_32.svg`,
+  "application-load-balancer.svg": `Resource-Icons_${iconRelease}/Res_Networking-Content-Delivery/Res_Elastic-Load-Balancing_Application-Load-Balancer_48.svg`,
+  "network-load-balancer.svg": `Resource-Icons_${iconRelease}/Res_Networking-Content-Delivery/Res_Elastic-Load-Balancing_Network-Load-Balancer_48.svg`,
+  "elastic-load-balancing.svg": `Architecture-Service-Icons_${iconRelease}/Arch_Networking-Content-Delivery/48/Arch_Elastic-Load-Balancing_48.svg`,
+  "eks.svg": `Architecture-Service-Icons_${iconRelease}/Arch_Containers/48/Arch_Amazon-Elastic-Kubernetes-Service_48.svg`,
+  "ecs.svg": `Architecture-Service-Icons_${iconRelease}/Arch_Containers/48/Arch_Amazon-Elastic-Container-Service_48.svg`,
+  "ecs-service.svg": `Resource-Icons_${iconRelease}/Res_Containers/Res_Amazon-Elastic-Container-Service_Service_48.svg`,
+  "lambda-function.svg": `Resource-Icons_${iconRelease}/Res_Compute/Res_AWS-Lambda_Lambda-Function_48.svg`,
+  "rds-instance.svg": `Resource-Icons_${iconRelease}/Res_Databases/Res_Amazon-Aurora_Amazon-RDS-Instance_48.svg`,
+  "aurora.svg": `Architecture-Service-Icons_${iconRelease}/Arch_Databases/48/Arch_Amazon-Aurora_48.svg`,
+  "dynamodb-table.svg": `Resource-Icons_${iconRelease}/Res_Databases/Res_Amazon-DynamoDB_Table_48.svg`,
+  "s3.svg": `Architecture-Service-Icons_${iconRelease}/Arch_Storage/48/Arch_Amazon-Simple-Storage-Service_48.svg`,
+  "efs.svg": `Architecture-Service-Icons_${iconRelease}/Arch_Storage/48/Arch_Amazon-EFS_48.svg`,
+  "elasticache-redis.svg": `Resource-Icons_${iconRelease}/Res_Databases/Res_Amazon-ElastiCache_ElastiCache-for-Redis_48.svg`,
+  "elasticache-memcached.svg": `Resource-Icons_${iconRelease}/Res_Databases/Res_Amazon-ElastiCache_ElastiCache-for-Memcached_48.svg`,
+  "elasticache-node.svg": `Resource-Icons_${iconRelease}/Res_Databases/Res_Amazon-ElastiCache_Cache-Node_48.svg`,
+  "opensearch.svg": `Architecture-Service-Icons_${iconRelease}/Arch_Analytics/48/Arch_Amazon-OpenSearch-Service_48.svg`,
 };
 
 const frontendRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");

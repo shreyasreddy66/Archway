@@ -717,7 +717,7 @@ Tests to add: visibility follows zoom; the minimap has an accessible label.
 
 ### 8. Icons
 
-#### Task 8.1 — Icon mapping for every new resource type (45 min)
+#### [x] Task 8.1 — Icon mapping for every new resource type (45 min)
 
 Extend the manifest in `frontend/scripts/copy-aws-icons.mjs` with the icons
 for every Milestone 2 node type from release 07312026. Use Group icons for the

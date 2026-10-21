@@ -73,7 +73,7 @@ describe("GroupNode on the canvas", () => {
     render(<ArchitectureCanvas graph={graph} layout={deterministicLayout} />);
 
     expect(await screen.findByLabelText("Auto Scaling group web-asg, 2 instances")).not.toBeNull();
-    expect(screen.queryByLabelText("ec2:instance i-1")).toBeNull();
+    expect(screen.queryByLabelText("EC2 instance i-1")).toBeNull();
     const toggle = screen.getByRole("button", { name: "Expand web-asg, 2 instances" });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
   });
@@ -89,6 +89,7 @@ describe("GroupNode on the canvas", () => {
     // Native buttons activate on Enter and Space by dispatching click.
     fireEvent.click(toggle);
     await waitFor(() => expect(screen.getByText("i-1")).not.toBeNull());
+    expect(screen.getByLabelText("EC2 instance i-1")).not.toBeNull();
     const collapse = screen.getByRole("button", { name: "Collapse web-asg, 2 instances" });
     expect(collapse.getAttribute("aria-expanded")).toBe("true");
 

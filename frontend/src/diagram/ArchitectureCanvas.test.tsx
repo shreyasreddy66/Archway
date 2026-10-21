@@ -9,7 +9,14 @@ import { fileURLToPath } from "node:url";
 
 import { installReactFlowEnvironment } from "../test/reactFlowEnvironment.js";
 import ArchitectureCanvas from "./ArchitectureCanvas.js";
-import { awsIconBase, awsIconRelease, iconFileFor, iconUrlFor, milestoneOneNodeTypes } from "./awsIcons.js";
+import {
+  awsIconBase,
+  awsIconRelease,
+  iconFileFor,
+  iconlessContainerTypes,
+  iconUrlFor,
+  supportedNodeTypes,
+} from "./awsIcons.js";
 import { toFlowEdges, toFlowNodes } from "./flowModel.js";
 import { layoutNetworkGraph, type ElkLayout } from "./layout.js";
 
@@ -105,7 +112,7 @@ describe("flow model", () => {
 });
 
 describe("bundled AWS icons", () => {
-  test("resolves every Milestone 1 resource type to a bundled icon from the recorded release", async () => {
+  test("resolves every Milestone 1 and 2 resource type to a bundled icon from the recorded release", async () => {
     const manifest = JSON.parse(await readFile(resolve(iconDirectory, "manifest.json"), "utf8")) as {
       release: string;
       icons: Record<string, string>;
@@ -113,10 +120,10 @@ describe("bundled AWS icons", () => {
 
     expect(awsIconRelease).toBe("07312026");
     expect(manifest.release).toBe(`AWS Architecture Icons ${awsIconRelease}`);
-    for (const type of milestoneOneNodeTypes) {
+    for (const type of supportedNodeTypes) {
       for (const attrs of [{}, { mapPublicIpOnLaunch: true }]) {
         const url = iconUrlFor({ type, attrs });
-        if (type === "container:availability-zone") {
+        if (iconlessContainerTypes.includes(type)) {
           expect(url).toBeUndefined();
           continue;
         }
@@ -135,6 +142,41 @@ describe("bundled AWS icons", () => {
     expect(iconFileFor({ type: "ec2:subnet", attrs: { mapPublicIpOnLaunch: true } })).toBe("public-subnet.svg");
     expect(iconFileFor({ type: "ec2:subnet", attrs: {} })).toBe("private-subnet.svg");
     expect(iconFileFor({ type: "external:something-new", attrs: {} })).toBe("router.svg");
+  });
+
+  test("covers every Milestone 2 node type and picks attribute variants", () => {
+    const milestoneTwoTypes = [
+      "ec2:instance",
+      "ec2:transit-gateway",
+      "ec2:vpc-peering-connection",
+      "autoscaling:group",
+      "eks:cluster",
+      "eks:nodegroup",
+      "elb:load-balancer",
+      "elb:target-group",
+      "ecs:cluster",
+      "ecs:service",
+      "lambda:function",
+      "rds:db-instance",
+      "rds:db-cluster",
+      "dynamodb:table",
+      "s3:bucket",
+      "efs:file-system",
+      "elasticache:replication-group",
+      "elasticache:cache-cluster",
+      "opensearch:domain",
+    ];
+    for (const type of milestoneTwoTypes) {
+      expect(supportedNodeTypes).toContain(type);
+      expect(iconFileFor({ type, attrs: {} })).not.toBe("router.svg");
+    }
+    expect(iconFileFor({ type: "elb:load-balancer", attrs: { loadBalancerType: "network" } })).toBe("network-load-balancer.svg");
+    expect(iconFileFor({ type: "elb:load-balancer", attrs: { loadBalancerType: "application" } })).toBe(
+      "application-load-balancer.svg",
+    );
+    expect(iconFileFor({ type: "elasticache:cache-cluster", attrs: { engine: "memcached" } })).toBe("elasticache-memcached.svg");
+    expect(iconFileFor({ type: "elasticache:replication-group", attrs: { engine: "redis" } })).toBe("elasticache-redis.svg");
+    expect(iconFileFor({ type: "container:regional-services", attrs: {} })).toBeUndefined();
   });
 
   test("bundled SVGs reference no remote resources", async () => {

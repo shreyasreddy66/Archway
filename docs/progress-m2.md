@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 9.1 Coverage banner
+NEXT: 10.1 ArcGIS Enterprise fixture account golden
 
 ## Run summary
 
@@ -668,6 +668,37 @@ NEXT: 9.1 Coverage banner
   highlighted the node, opened its details, and centered it at zoom 1.2; the
   minimap appeared at zoom 2 and hid after fit-to-screen; no console errors.
   679 tests pass.
+- Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 8.1 — Icon mapping for every new resource type
+
+- Summary: The copy script's manifest now includes 17 more icons from
+  release 07312026 (32 bundled in total, decision C17):
+  - **Group icon:** Auto Scaling group, also used for EKS node groups.
+  - **Resource icons:** EC2 instance, ALB, NLB, ECS service, Lambda function,
+    RDS instance, DynamoDB table, ElastiCache for Redis, ElastiCache for
+    Memcached, and the ElastiCache node.
+  - **Service icons:** Elastic Load Balancing (for target groups), EKS, ECS,
+    Aurora (for DB clusters), S3, EFS, and OpenSearch.
+
+  Load balancers pick ALB or NLB by `loadBalancerType`; ElastiCache picks
+  Redis, Memcached, or node by engine. Every Milestone 2 node type also has a
+  readable type label (for example "EC2 instance", "Target group"). The
+  vendor folder is still read only by the copy script. Two tests that named
+  nodes by the old raw type label were updated, including one "hidden
+  member" check that would otherwise have passed trivially; it now also
+  asserts the member appears after expanding.
+- Files: `frontend/scripts/copy-aws-icons.mjs`,
+  `frontend/public/assets/aws/*` (17 new SVGs, manifest),
+  `frontend/src/diagram/awsIcons.ts`, `flowModel.ts`,
+  `ArchitectureCanvas.test.tsx`, `nodes/GroupNode.test.tsx`,
+  `features/details/SidePanel.test.tsx`.
+- Tests: every Milestones 1–2 node type resolves to a bundled, local icon in
+  the 07312026 manifest that exists on disk (no generic fallback for Milestone 2
+  types); ALB/NLB and ElastiCache engine variants; the band has no icon;
+  bundled SVGs carry only XML namespace URIs. 679 tests pass.
 - Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none.
