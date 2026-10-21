@@ -1,0 +1,60 @@
+{
+  "pages": [
+    {
+      "nodegroup": {
+        "nodegroupName": "fixture-ng-general",
+        "nodegroupArn": "arn:aws-us-gov:eks:us-gov-west-1:111122223333:nodegroup/fixture-eks/fixture-ng-general/fixture-uuid",
+        "clusterName": "fixture-eks",
+        "status": "ACTIVE",
+        "scalingConfig": {
+          "minSize": 1,
+          "maxSize": 3,
+          "desiredSize": 2
+        },
+        "instanceTypes": [
+          "m5.large"
+        ],
+        "subnets": [
+          "subnet-fixture-a2",
+          "subnet-fixture-a3"
+        ],
+        "resources": {
+          "autoScalingGroups": [
+            {
+              "name": "eks-fixture-ng-general-asg"
+            }
+          ]
+        },
+        "tags": {}
+      }
+    },
+    {
+      "nodegroup": {
+        "nodegroupName": "fixture-ng-gpu",
+        "nodegroupArn": "arn:aws-us-gov:eks:us-gov-west-1:111122223333:nodegroup/fixture-eks/fixture-ng-gpu/fixture-uuid",
+        "clusterName": "fixture-eks",
+        "status": "ACTIVE",
+        "scalingConfig": {
+          "minSize": 1,
+          "maxSize": 3,
+          "desiredSize": 2
+        },
+        "instanceTypes": [
+          "m5.large"
+        ],
+        "subnets": [
+          "subnet-fixture-a2",
+          "subnet-fixture-a3"
+        ],
+        "resources": {
+          "autoScalingGroups": [
+            {
+              "name": "eks-fixture-ng-gpu-asg"
+            }
+          ]
+        },
+        "tags": {}
+      }
+    }
+  ]
+}

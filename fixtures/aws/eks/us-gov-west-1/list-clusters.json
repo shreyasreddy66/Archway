@@ -1,0 +1,15 @@
+{
+  "pages": [
+    {
+      "clusters": [
+        "fixture-eks"
+      ],
+      "nextToken": "clusters-page-2"
+    },
+    {
+      "clusters": [
+        "fixture-eks-dev"
+      ]
+    }
+  ]
+}

@@ -289,7 +289,7 @@ Tests to add:
 
 Dependency justification to report: `@aws-sdk/client-elastic-load-balancing-v2`.
 
-#### Task 2.4 — EKS clusters and managed node groups (45 min)
+#### [x] Task 2.4 — EKS clusters and managed node groups (45 min)
 
 Add `eks.ts` for clusters (version, control-plane subnets) and managed node
 groups (scaling config, backing Auto Scaling group name) only; no Kubernetes

@@ -14,6 +14,26 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "eks:DescribeCluster",
+    command: "DescribeClusterCommand",
+    module: "@aws-sdk/client-eks",
+  },
+  {
+    action: "eks:DescribeNodegroup",
+    command: "DescribeNodegroupCommand",
+    module: "@aws-sdk/client-eks",
+  },
+  {
+    action: "eks:ListClusters",
+    command: "ListClustersCommand",
+    module: "@aws-sdk/client-eks",
+  },
+  {
+    action: "eks:ListNodegroups",
+    command: "ListNodegroupsCommand",
+    module: "@aws-sdk/client-eks",
+  },
+  {
     action: "elasticloadbalancing:DescribeListeners",
     command: "DescribeListenersCommand",
     module: "@aws-sdk/client-elastic-load-balancing-v2",

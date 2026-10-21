@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 2.5 ECS clusters and services
+NEXT: 2.6 Lambda functions
 
 ## Run summary
 
@@ -164,4 +164,28 @@ NEXT: 2.5 ECS clusters and services
   `DescribeListeners`, `DescribeTargetGroups`, `DescribeTargetHealth`.
 - New dependencies: `@aws-sdk/client-elastic-load-balancing-v2@3.1153.0`
   (read-only ELB v2 API required by the spec).
+- Golden files: none.
+
+### Task 2.4 — EKS clusters and managed node groups
+
+- Summary: Added the EKS collector (`ListClusters` → `DescribeCluster`,
+  `ListNodegroups` → `DescribeNodegroup`; no Kubernetes API, decision C9).
+  Clusters record version, status, VPC, control-plane subnets, and security
+  groups; node groups record scaling config, instance types, subnets, and
+  backing Auto Scaling group names. EKS tag maps are read as known tags. The
+  graph group pass now folds an Auto Scaling group that backs a node group
+  into the node group (instance IDs, count, ASG ARNs) and removes it from the
+  graph, so node-group membership wins (decision C8). This replaces the plan's
+  "autoscaling.ts defers to node groups" step with a graph-level fold, so the
+  two collectors stay independent.
+- Files: `backend/src/collectors/eks.ts` (+ test), `backend/src/graph/groups.ts`,
+  `registry.ts` (+ test), `fixtures/aws/eks/**`, `allowedCommands.ts` (+ test
+  expectation), `least-privilege.json`, `backend/package.json`, lockfile.
+- Tests: standard collector suite (`nextToken` paging); cluster and node
+  group details and tag maps; one denied `DescribeNodegroup` keeps the rest;
+  no Fargate/add-on/Kubernetes actions; backing ASG folded and node-group
+  membership assigned. 522 tests pass.
+- Commands added to the allowlist: `eks:ListClusters`, `eks:DescribeCluster`,
+  `eks:ListNodegroups`, `eks:DescribeNodegroup`.
+- New dependencies: `@aws-sdk/client-eks@3.1153.0` (read-only EKS API).
 - Golden files: none.

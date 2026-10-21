@@ -11,13 +11,56 @@ const stringList = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
 
 /**
+ * Folds Auto Scaling groups that back EKS managed node groups into their node
+ * group (decision C8): the node group takes their instance IDs and records
+ * their ARNs, and the backing groups are not drawn separately.
+ */
+export const foldBackingAutoScalingGroups = (nodes: readonly Node[]): Node[] => {
+  const asgByName = new Map(
+    nodes.flatMap((node) =>
+      node.type === "autoscaling:group" && typeof node.attrs.resourceId === "string"
+        ? [[`${node.region}/${node.attrs.resourceId}`, node] as const]
+        : [],
+    ),
+  );
+  const folded = new Set<string>();
+  const updated = nodes.map((node): Node => {
+    if (node.type !== "eks:nodegroup") {
+      return node;
+    }
+    const backing = stringList(node.attrs.autoScalingGroupNames).flatMap((name) => {
+      const group = asgByName.get(`${node.region}/${name}`);
+      return group === undefined ? [] : [group];
+    });
+    if (backing.length === 0) {
+      return node;
+    }
+    for (const group of backing) {
+      folded.add(group.id);
+    }
+    const instanceIds = [...new Set(backing.flatMap((group) => stringList(group.attrs.instanceIds)))].sort();
+    return {
+      ...node,
+      attrs: {
+        ...node.attrs,
+        instanceIds,
+        instanceCount: instanceIds.length,
+        autoScalingGroupArns: backing.map((group) => group.id).sort(),
+      },
+    };
+  });
+  return updated.filter((node) => !folded.has(node.id));
+};
+
+/**
  * Sets `groupId` on member instances (matched by instance ID in the group's
  * `instanceIds` attribute), records `memberCount` on each group, and warns
  * when a group lists instances that were not collected.
  */
 export const assignGroupMembers = (
-  nodes: readonly Node[],
+  input: readonly Node[],
 ): Readonly<{ nodes: Node[]; warnings: ScanWarning[] }> => {
+  const nodes = foldBackingAutoScalingGroups(input);
   const instanceIds = new Map(
     nodes.flatMap((node) =>
       node.type === "ec2:instance" && typeof node.attrs.resourceId === "string"

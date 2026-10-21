@@ -1,0 +1,15 @@
+{
+  "pages": [
+    {
+      "nodegroups": [
+        "fixture-ng-general"
+      ],
+      "nextToken": "ng-page-2"
+    },
+    {
+      "nodegroups": [
+        "fixture-ng-gpu"
+      ]
+    }
+  ]
+}

@@ -64,7 +64,7 @@ describe("collector registry", () => {
     const policyActions = policy.Statement.flatMap((statement) => statement.Action).sort();
     const allowed: readonly string[] = allowedAwsCommands.map(({ action }) => action);
 
-    expect(collectorRegistry.map((collector) => collector.service)).toEqual(["ec2", "autoscaling", "elasticloadbalancing", "tagging"]);
+    expect(collectorRegistry.map((collector) => collector.service)).toEqual(["ec2", "autoscaling", "elasticloadbalancing", "eks", "tagging"]);
     expect(declaredActions()).toEqual(policyActions);
     expect(declaredActions().every((action) => allowed.includes(action))).toBe(true);
   });

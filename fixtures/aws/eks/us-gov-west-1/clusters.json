@@ -1,0 +1,45 @@
+{
+  "pages": [
+    {
+      "cluster": {
+        "name": "fixture-eks",
+        "arn": "arn:aws-us-gov:eks:us-gov-west-1:111122223333:cluster/fixture-eks",
+        "version": "1.33",
+        "status": "ACTIVE",
+        "resourcesVpcConfig": {
+          "vpcId": "vpc-fixture-a",
+          "subnetIds": [
+            "subnet-fixture-a3",
+            "subnet-fixture-a2"
+          ],
+          "securityGroupIds": [
+            "sg-fixture-eks"
+          ],
+          "clusterSecurityGroupId": "sg-fixture-eks-cluster"
+        },
+        "tags": {
+          "Name": "fixture-eks",
+          "Fixture.Subsystem": "analytics"
+        }
+      }
+    },
+    {
+      "cluster": {
+        "name": "fixture-eks-dev",
+        "arn": "arn:aws-us-gov:eks:us-gov-west-1:111122223333:cluster/fixture-eks-dev",
+        "version": "1.33",
+        "status": "ACTIVE",
+        "resourcesVpcConfig": {
+          "vpcId": "vpc-fixture-a",
+          "subnetIds": [
+            "subnet-fixture-a2"
+          ],
+          "securityGroupIds": [
+            "sg-fixture-eks"
+          ],
+          "clusterSecurityGroupId": "sg-fixture-eks-cluster"
+        }
+      }
+    }
+  ]
+}

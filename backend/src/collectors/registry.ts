@@ -1,5 +1,6 @@
 import { AutoScalingClient } from "@aws-sdk/client-auto-scaling";
 import { EC2Client } from "@aws-sdk/client-ec2";
+import { EKSClient } from "@aws-sdk/client-eks";
 import { ElasticLoadBalancingV2Client } from "@aws-sdk/client-elastic-load-balancing-v2";
 import { ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-tagging-api";
 import type { AwsIdentity } from "@aws-diagrammer/shared";
@@ -12,6 +13,7 @@ import type { CollectorUnit, CollectorUnitResult, ScanRequest } from "../scan/ru
 import { autoscalingCollector, collectAutoScalingRegion } from "./autoscaling.js";
 import type { RegionContext } from "./common/collect.js";
 import { collectEc2Region, ec2Collector } from "./ec2.js";
+import { collectEksRegion, eksCollector } from "./eks.js";
 import { collectElbRegion, elbCollector } from "./elb.js";
 import { collectTaggingRegion, taggingCollector } from "./tagging.js";
 
@@ -49,6 +51,10 @@ export const collectorRegistry: readonly CollectorDefinition[] = [
     ...elbCollector,
     collect: async ({ context, clientConfig }) =>
       collectElbRegion(new ElasticLoadBalancingV2Client(await clientConfig("elasticloadbalancing")), context),
+  },
+  {
+    ...eksCollector,
+    collect: async ({ context, clientConfig }) => collectEksRegion(new EKSClient(await clientConfig("eks")), context),
   },
   {
     ...taggingCollector,
