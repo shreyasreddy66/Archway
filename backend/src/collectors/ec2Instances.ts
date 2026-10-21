@@ -10,8 +10,10 @@ import {
   tagsSchema,
   type Ec2RegionContext,
 } from "./ec2Common.js";
+import { isoTimestamp, timestampSchema } from "./common/collect.js";
 
 export const instanceSchema = z.object({
+  LaunchTime: timestampSchema,
   InstanceId: z.string().min(1),
   InstanceType: z.string().optional(),
   State: z.object({ Name: z.string().optional() }).optional(),
@@ -89,6 +91,7 @@ export const normalizeInstances = ({ context, vpcNodeIds, subnetNodeIds, instanc
       ...tagState,
       attrs: definedAttrs({
         resourceId: instance.InstanceId,
+        createdAt: isoTimestamp(instance.LaunchTime),
         instanceType: instance.InstanceType,
         state,
         vpcId: instance.VpcId,

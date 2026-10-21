@@ -140,3 +140,14 @@ describe("EC2 instances", () => {
     expect(actions.filter((action) => /Attribute|ConsoleOutput|PasswordData|UserData/u.test(action))).toEqual([]);
   });
 });
+
+describe("ec2Instances created dates", () => {
+  test("records createdAt as an ISO string from the response (decision E6)", async () => {
+    const { nodes } = await collect();
+    for (const type of ["ec2:instance"]) {
+      const created = nodes.filter((node) => node.type === type).map((node) => node.attrs.createdAt);
+      expect(created.length).toBeGreaterThan(0);
+      expect(created.every((value) => typeof value === "string" && /^2026-\d{2}-\d{2}T08:00:00\.000Z$/u.test(value))).toBe(true);
+    }
+  });
+});

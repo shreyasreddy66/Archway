@@ -15,7 +15,8 @@
           ],
           "AuthTokenEnabled": true,
           "TransitEncryptionEnabled": true,
-          "AtRestEncryptionEnabled": true
+          "AtRestEncryptionEnabled": true,
+          "ReplicationGroupCreateTime": "2026-02-11T08:00:00.000Z"
         }
       ]
     }

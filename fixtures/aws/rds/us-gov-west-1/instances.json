@@ -31,7 +31,8 @@
               "Key": "Name",
               "Value": "fixture-pg-rds"
             }
-          ]
+          ],
+          "InstanceCreateTime": "2026-02-11T08:00:00.000Z"
         },
         {
           "DBInstanceIdentifier": "fixture-single",
@@ -57,7 +58,8 @@
               "Status": "active"
             }
           ],
-          "TagList": []
+          "TagList": [],
+          "InstanceCreateTime": "2026-03-12T08:00:00.000Z"
         }
       ],
       "Marker": "instances-2"
@@ -94,7 +96,8 @@
               "Key": "Name",
               "Value": "fixture-aurora-1"
             }
-          ]
+          ],
+          "InstanceCreateTime": "2026-04-13T08:00:00.000Z"
         },
         {
           "DBInstanceIdentifier": "fixture-ambiguous",
@@ -125,7 +128,8 @@
               "Key": "Name",
               "Value": "fixture-ambiguous"
             }
-          ]
+          ],
+          "InstanceCreateTime": "2026-05-14T08:00:00.000Z"
         }
       ]
     }

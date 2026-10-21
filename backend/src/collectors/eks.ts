@@ -8,7 +8,15 @@ import {
 import type { CollectorResult, Node, ScanWarning } from "@aws-diagrammer/shared";
 import { z } from "zod";
 
-import { collectCall, collectPages, compareText, definedAttrs, type RegionContext } from "./common/collect.js";
+import {
+  collectCall,
+  collectPages,
+  compareText,
+  definedAttrs,
+  isoTimestamp,
+  type RegionContext,
+  timestampSchema,
+} from "./common/collect.js";
 
 /** Collector declaration: EKS clusters and managed node groups only (decision C9). */
 export const eksCollector = {
@@ -21,6 +29,7 @@ const tagMapSchema = z.record(z.string(), z.string()).optional();
 
 const clusterSchema = z.object({
   cluster: z.object({
+    createdAt: timestampSchema,
     name: z.string().min(1),
     arn: z.string().min(1),
     version: z.string().optional(),
@@ -39,6 +48,7 @@ const clusterSchema = z.object({
 
 const nodegroupSchema = z.object({
   nodegroup: z.object({
+    createdAt: timestampSchema,
     nodegroupName: z.string().min(1),
     nodegroupArn: z.string().min(1),
     clusterName: z.string().optional(),
@@ -72,6 +82,7 @@ export const normalizeCluster = (cluster: Cluster, context: RegionContext): Node
   ...tagState(cluster.tags),
   attrs: definedAttrs({
     resourceId: cluster.name,
+    createdAt: isoTimestamp(cluster.createdAt),
     version: cluster.version,
     status: cluster.status,
     vpcId: cluster.resourcesVpcConfig?.vpcId,
@@ -96,6 +107,7 @@ export const normalizeNodegroup = (nodegroup: Nodegroup, clusterName: string, co
   ...tagState(nodegroup.tags),
   attrs: definedAttrs({
     resourceId: nodegroup.nodegroupName,
+    createdAt: isoTimestamp(nodegroup.createdAt),
     clusterName,
     status: nodegroup.status,
     desiredCapacity: nodegroup.scalingConfig?.desiredSize,

@@ -356,7 +356,7 @@ Files to update:
   reuse, with no behavior change. The Maritime golden must stay
   byte-identical.
 
-#### [ ] Task 3.3 — Created dates from collector responses (55 min)
+#### [x] Task 3.3 — Created dates from collector responses (55 min)
 
 Collectors add an ISO `createdAt` attribute where the response they already
 fetch provides one (decision E6):

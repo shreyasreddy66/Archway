@@ -23,7 +23,8 @@
           ],
           "State": {
             "Code": "active"
-          }
+          },
+          "CreatedTime": "2026-02-11T08:00:00.000Z"
         }
       ],
       "NextMarker": "lb-page-2"
@@ -44,14 +45,16 @@
           ],
           "State": {
             "Code": "active"
-          }
+          },
+          "CreatedTime": "2026-03-12T08:00:00.000Z"
         },
         {
           "LoadBalancerArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/gwy/fixture-gwlb/fixturegwlb001",
           "LoadBalancerName": "fixture-gwlb",
           "Type": "gateway",
           "VpcId": "vpc-fixture-a",
-          "AvailabilityZones": []
+          "AvailabilityZones": [],
+          "CreatedTime": "2026-04-13T08:00:00.000Z"
         }
       ]
     }

@@ -9,6 +9,7 @@
           "Engine": "postgres",
           "EngineVersion": "16.4",
           "DBInstanceStatus": "available",
+          "InstanceCreateTime": "2026-01-05T10:00:00.000Z",
           "MultiAZ": true,
           "AvailabilityZone": "us-gov-west-1a",
           "SecondaryAvailabilityZone": "us-gov-west-1b",

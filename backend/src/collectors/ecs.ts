@@ -8,7 +8,15 @@ import {
 import type { CollectorResult, Node, ScanWarning } from "@aws-diagrammer/shared";
 import { z } from "zod";
 
-import { collectCall, collectPages, compareText, definedAttrs, type RegionContext } from "./common/collect.js";
+import {
+  collectCall,
+  collectPages,
+  compareText,
+  definedAttrs,
+  isoTimestamp,
+  type RegionContext,
+  timestampSchema,
+} from "./common/collect.js";
 
 /** Collector declaration: ECS clusters and services; tasks are not drawn (decision C10). */
 export const ecsCollector = {
@@ -30,6 +38,7 @@ const clusterSchema = z.object({
 });
 
 const serviceSchema = z.object({
+  createdAt: timestampSchema,
   serviceArn: z.string().min(1),
   serviceName: z.string().min(1),
   status: z.string().optional(),
@@ -79,6 +88,7 @@ export const normalizeEcsService = (service: Service, clusterArn: string, contex
     ...readEcsTags(service.tags),
     attrs: definedAttrs({
       resourceId: service.serviceName,
+      createdAt: isoTimestamp(service.createdAt),
       clusterArn,
       status: service.status,
       launchType: service.launchType,

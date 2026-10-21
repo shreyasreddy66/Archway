@@ -7,6 +7,7 @@
           "FileSystemArn": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-egis",
           "Name": "egis-shared-config",
           "LifeCycleState": "available",
+          "CreationTime": "2026-01-05T11:00:00.000Z",
           "Encrypted": true,
           "Tags": [
             {

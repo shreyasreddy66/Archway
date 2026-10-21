@@ -7,7 +7,15 @@ import {
 import type { CollectorResult, Node, ScanWarning } from "@aws-diagrammer/shared";
 import { z } from "zod";
 
-import { collectPages, compareText, definedAttrs, readTags, type RegionContext } from "./common/collect.js";
+import {
+  collectPages,
+  compareText,
+  definedAttrs,
+  isoTimestamp,
+  readTags,
+  type RegionContext,
+  timestampSchema,
+} from "./common/collect.js";
 
 /** Collector declaration: replication groups, standalone clusters, and subnet groups. */
 export const elasticacheCollector = {
@@ -30,6 +38,7 @@ const subnetGroupSchema = z.object({
 
 /** Auth tokens and endpoints' credentials are not parsed and never stored. */
 const clusterSchema = z.object({
+  CacheClusterCreateTime: timestampSchema,
   CacheClusterId: z.string().min(1),
   ARN: z.string().min(1),
   CacheNodeType: z.string().optional(),
@@ -43,6 +52,7 @@ const clusterSchema = z.object({
 });
 
 const replicationGroupSchema = z.object({
+  ReplicationGroupCreateTime: timestampSchema,
   ReplicationGroupId: z.string().min(1),
   ARN: z.string().min(1),
   Status: z.string().optional(),
@@ -81,6 +91,7 @@ export const normalizeReplicationGroup = (
     ...readTags(undefined),
     attrs: definedAttrs({
       resourceId: group.ReplicationGroupId,
+      createdAt: isoTimestamp(group.ReplicationGroupCreateTime),
       status: group.Status,
       engine: group.Engine ?? members[0]?.Engine,
       engineVersion: members[0]?.EngineVersion,
@@ -115,6 +126,7 @@ export const normalizeCacheCluster = (
     ...readTags(undefined),
     attrs: definedAttrs({
       resourceId: cluster.CacheClusterId,
+      createdAt: isoTimestamp(cluster.CacheClusterCreateTime),
       status: cluster.CacheClusterStatus,
       engine: cluster.Engine,
       engineVersion: cluster.EngineVersion,

@@ -33,7 +33,8 @@
               "ResourceId": "fixture-web-asg",
               "ResourceType": "auto-scaling-group"
             }
-          ]
+          ],
+          "CreatedTime": "2026-02-11T08:00:00.000Z"
         }
       ],
       "NextToken": "asg-page-2"
@@ -52,7 +53,8 @@
             "LaunchTemplateName": "fixture-web-template"
           },
           "Instances": [],
-          "Tags": []
+          "Tags": [],
+          "CreatedTime": "2026-03-12T08:00:00.000Z"
         }
       ]
     }

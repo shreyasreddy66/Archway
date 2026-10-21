@@ -11,9 +11,11 @@ import {
   collectPages,
   compareText,
   definedAttrs,
+  isoTimestamp,
   readTags,
-  tagsSchema,
   type RegionContext,
+  tagsSchema,
+  timestampSchema,
 } from "./common/collect.js";
 
 /** Collector declaration: DB instances, Aurora/Multi-AZ clusters, and subnet groups. */
@@ -38,6 +40,7 @@ const subnetGroupSchema = z.object({
 
 /** Credentials, master usernames, and connection secrets are not parsed and never stored. */
 const instanceSchema = z.object({
+  InstanceCreateTime: timestampSchema,
   DBInstanceIdentifier: z.string().min(1),
   DBInstanceArn: z.string().min(1),
   DBInstanceClass: z.string().optional(),
@@ -55,6 +58,7 @@ const instanceSchema = z.object({
 });
 
 const clusterSchema = z.object({
+  ClusterCreateTime: timestampSchema,
   DBClusterIdentifier: z.string().min(1),
   DBClusterArn: z.string().min(1),
   Engine: z.string().optional(),
@@ -109,6 +113,7 @@ export const normalizeDbInstance = (
   ...readTags(instance.TagList),
   attrs: definedAttrs({
     resourceId: instance.DBInstanceIdentifier,
+    createdAt: isoTimestamp(instance.InstanceCreateTime),
     engine: instance.Engine,
     engineVersion: instance.EngineVersion,
     instanceClass: instance.DBInstanceClass,
@@ -138,6 +143,7 @@ export const normalizeDbCluster = (cluster: DbCluster, group: SubnetGroup | unde
   ...readTags(cluster.TagList),
   attrs: definedAttrs({
     resourceId: cluster.DBClusterIdentifier,
+    createdAt: isoTimestamp(cluster.ClusterCreateTime),
     engine: cluster.Engine,
     engineVersion: cluster.EngineVersion,
     status: cluster.Status,

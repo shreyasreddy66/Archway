@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 3.3 Created dates from collector responses
+NEXT: 3.4 Unassigned list
 
 ## Run summary
 
@@ -325,3 +325,41 @@ NEXT: 3.3 Created dates from collector responses
   832 tests pass.
 - New dependencies: none.
 - Golden files: none (the Maritime view golden was verified unchanged).
+
+### Task 3.3 — Created dates from collector responses
+
+- Summary: Collectors record an ISO `createdAt` attribute from fields their
+  existing calls already return (decision E6; no new commands):
+
+  | Collector | Source field |
+  | --- | --- |
+  | EC2 instances | `LaunchTime` |
+  | Auto Scaling | `CreatedTime` |
+  | DynamoDB | `CreationDateTime` |
+  | ECS services | `createdAt` |
+  | EFS | `CreationTime` |
+  | EKS clusters and node groups | `createdAt` |
+  | ElastiCache | `CacheClusterCreateTime` / `ReplicationGroupCreateTime` |
+  | ELB load balancers | `CreatedTime` |
+  | RDS | `InstanceCreateTime` / `ClusterCreateTime` |
+  | S3 | `CreationDate` (already recorded) |
+
+  Lambda functions and target groups have no created date. The shared
+  `timestampSchema` (`Date` or string) and `isoTimestamp` live in
+  `collectors/common/collect.ts`, and S3 now uses them instead of its own
+  helper.
+- Files: `backend/src/collectors/common/collect.ts` (+ test), the nine
+  collectors above plus `s3.ts`, their tests, the per-service fixtures under
+  `fixtures/aws/<service>/us-gov-west-1/` (date fields added), and the
+  ArcGIS generator and its regenerated fixture files.
+- Tests:
+  - `isoTimestamp` converts `Date` objects and strings;
+  - every collector test asserts an ISO `createdAt` on each of its resource
+    types from the fixture.
+
+  The fixture changes add fields only; existing assertions are unchanged.
+  845 tests pass.
+- Golden files: **changed** `fixtures/golden/arcgis-enterprise-graph.json`
+  (intended): 10 `createdAt` lines added (7 instances, RDS, EFS, ALB);
+  nothing else changed. The Maritime view golden is unchanged.
+- New dependencies: none.

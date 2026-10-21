@@ -12,10 +12,12 @@ import {
   collectPages,
   compareText,
   definedAttrs,
+  isoTimestamp,
   nameFrom,
   readTags,
-  tagsSchema,
   type RegionContext,
+  tagsSchema,
+  timestampSchema,
 } from "./common/collect.js";
 
 /** Collector declaration: file systems, mount targets, and their security groups. */
@@ -30,6 +32,7 @@ export const efsCollector = {
 } as const;
 
 const fileSystemSchema = z.object({
+  CreationTime: timestampSchema,
   FileSystemId: z.string().min(1),
   FileSystemArn: z.string().min(1),
   Name: z.string().optional(),
@@ -68,6 +71,7 @@ export const normalizeFileSystem = (
     ...tagState,
     attrs: definedAttrs({
       resourceId: fileSystem.FileSystemId,
+      createdAt: isoTimestamp(fileSystem.CreationTime),
       state: fileSystem.LifeCycleState,
       performanceMode: fileSystem.PerformanceMode,
       throughputMode: fileSystem.ThroughputMode,

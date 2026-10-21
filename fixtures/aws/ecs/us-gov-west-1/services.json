@@ -26,7 +26,8 @@
               "key": "Fixture.Subsystem",
               "value": "portal"
             }
-          ]
+          ],
+          "createdAt": "2026-02-11T08:00:00.000Z"
         },
         {
           "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-02",
@@ -34,7 +35,8 @@
           "status": "ACTIVE",
           "desiredCount": 2,
           "runningCount": 2,
-          "launchType": "EC2"
+          "launchType": "EC2",
+          "createdAt": "2026-03-12T08:00:00.000Z"
         },
         {
           "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-03",
@@ -54,7 +56,8 @@
               ],
               "assignPublicIp": "DISABLED"
             }
-          }
+          },
+          "createdAt": "2026-04-13T08:00:00.000Z"
         },
         {
           "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-04",
@@ -62,7 +65,8 @@
           "status": "ACTIVE",
           "desiredCount": 2,
           "runningCount": 2,
-          "launchType": "EC2"
+          "launchType": "EC2",
+          "createdAt": "2026-05-14T08:00:00.000Z"
         },
         {
           "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-05",
@@ -82,7 +86,8 @@
               ],
               "assignPublicIp": "DISABLED"
             }
-          }
+          },
+          "createdAt": "2026-06-15T08:00:00.000Z"
         },
         {
           "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-06",
@@ -90,7 +95,8 @@
           "status": "ACTIVE",
           "desiredCount": 2,
           "runningCount": 2,
-          "launchType": "EC2"
+          "launchType": "EC2",
+          "createdAt": "2026-07-16T08:00:00.000Z"
         },
         {
           "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-07",
@@ -110,7 +116,8 @@
               ],
               "assignPublicIp": "DISABLED"
             }
-          }
+          },
+          "createdAt": "2026-08-17T08:00:00.000Z"
         },
         {
           "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-08",
@@ -118,7 +125,8 @@
           "status": "ACTIVE",
           "desiredCount": 2,
           "runningCount": 2,
-          "launchType": "EC2"
+          "launchType": "EC2",
+          "createdAt": "2026-09-18T08:00:00.000Z"
         },
         {
           "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-09",
@@ -138,7 +146,8 @@
               ],
               "assignPublicIp": "DISABLED"
             }
-          }
+          },
+          "createdAt": "2026-01-19T08:00:00.000Z"
         },
         {
           "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-10",
@@ -146,7 +155,8 @@
           "status": "ACTIVE",
           "desiredCount": 2,
           "runningCount": 2,
-          "launchType": "EC2"
+          "launchType": "EC2",
+          "createdAt": "2026-02-10T08:00:00.000Z"
         },
         {
           "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-11",
@@ -166,7 +176,8 @@
               ],
               "assignPublicIp": "DISABLED"
             }
-          }
+          },
+          "createdAt": "2026-03-11T08:00:00.000Z"
         },
         {
           "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-12",
@@ -174,7 +185,8 @@
           "status": "ACTIVE",
           "desiredCount": 2,
           "runningCount": 2,
-          "launchType": "EC2"
+          "launchType": "EC2",
+          "createdAt": "2026-04-12T08:00:00.000Z"
         }
       ]
     }

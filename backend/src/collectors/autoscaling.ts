@@ -6,9 +6,11 @@ import {
   collectPages,
   compareText,
   definedAttrs,
+  isoTimestamp,
   readTags,
-  tagsSchema,
   type RegionContext,
+  tagsSchema,
+  timestampSchema,
 } from "./common/collect.js";
 
 /** Collector declaration: regional Auto Scaling group reads. */
@@ -19,6 +21,7 @@ export const autoscalingCollector = {
 } as const;
 
 export const autoScalingGroupSchema = z.object({
+  CreatedTime: timestampSchema,
   AutoScalingGroupName: z.string().min(1),
   AutoScalingGroupARN: z.string().min(1).optional(),
   DesiredCapacity: z.number().optional(),
@@ -64,6 +67,7 @@ export const normalizeAutoScalingGroup = (group: AutoScalingGroup, context: Regi
     ...readTags(group.Tags),
     attrs: definedAttrs({
       resourceId: group.AutoScalingGroupName,
+      createdAt: isoTimestamp(group.CreatedTime),
       desiredCapacity: group.DesiredCapacity,
       minSize: group.MinSize,
       maxSize: group.MaxSize,

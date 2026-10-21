@@ -5,9 +5,11 @@ import {
   collectCall,
   collectPages,
   definedAttrs,
+  isoTimestamp,
   nameFrom,
   readTags,
   resourceArn,
+  timestampSchema,
   warningFor,
 } from "./collect.js";
 
@@ -109,5 +111,14 @@ describe("shared normalization helpers", () => {
   test("falls back to the resource ID for blank names and drops undefined attributes", () => {
     expect(nameFrom({ Name: "  " }, "id-1")).toBe("id-1");
     expect(definedAttrs({ a: "x", b: undefined, c: 3, d: false })).toEqual({ a: "x", c: 3, d: false });
+  });
+});
+
+describe("isoTimestamp", () => {
+  test("turns SDK Dates and fixture strings into ISO strings", () => {
+    expect(isoTimestamp(new Date("2026-01-05T08:00:00Z"))).toBe("2026-01-05T08:00:00.000Z");
+    expect(isoTimestamp("2026-01-05T08:00:00.000Z")).toBe("2026-01-05T08:00:00.000Z");
+    expect(isoTimestamp(undefined)).toBeUndefined();
+    expect(timestampSchema.parse(new Date(0))).toEqual(new Date(0));
   });
 });

@@ -185,3 +185,14 @@ describe("EKS details", () => {
     });
   });
 });
+
+describe("eks created dates", () => {
+  test("records createdAt as an ISO string from the response (decision E6)", async () => {
+    const { nodes } = await run(west);
+    for (const type of ["eks:cluster", "eks:nodegroup"]) {
+      const created = nodes.filter((node) => node.type === type).map((node) => node.attrs.createdAt);
+      expect(created.length).toBeGreaterThan(0);
+      expect(created.every((value) => typeof value === "string" && /^2026-\d{2}-\d{2}T08:00:00\.000Z$/u.test(value))).toBe(true);
+    }
+  });
+});

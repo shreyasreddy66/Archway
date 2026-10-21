@@ -12,10 +12,12 @@ import {
   collectPages,
   compareText,
   definedAttrs,
+  isoTimestamp,
   readTags,
+  type RegionContext,
   resourceArn,
   tagsSchema,
-  type RegionContext,
+  timestampSchema,
 } from "./common/collect.js";
 
 /** Collector declaration: bucket-level reads only; objects are never listed or read. */
@@ -28,10 +30,8 @@ export const s3Collector = {
 const bucketSchema = z.object({
   Name: z.string().min(1),
   BucketRegion: z.string().optional(),
-  CreationDate: z.union([z.date(), z.string()]).optional(),
+  CreationDate: timestampSchema,
 });
-
-type Bucket = z.infer<typeof bucketSchema>;
 
 export type S3CollectorInput = Readonly<{
   /** The client for the listing region (the first selected region). */
@@ -56,9 +56,6 @@ const readBucketTags = async (client: S3Client, bucket: string): Promise<Pick<No
     return errorName(error) === "NoSuchTagSet" ? { tags: {}, tagReadState: "known" } : readTags(undefined);
   }
 };
-
-const iso = (value: Bucket["CreationDate"]): string | undefined =>
-  value === undefined ? undefined : value instanceof Date ? value.toISOString() : value;
 
 /**
  * Collects buckets once for the scan (decision C4). Each bucket's region is
@@ -109,7 +106,7 @@ export const collectS3 = async (input: S3CollectorInput): Promise<CollectorResul
       region,
       attachments: [],
       ...tagState,
-      attrs: definedAttrs({ resourceId: bucket.Name, createdAt: iso(bucket.CreationDate) }),
+      attrs: definedAttrs({ resourceId: bucket.Name, createdAt: isoTimestamp(bucket.CreationDate) }),
     });
   }
   if (outOfScope > 0) {

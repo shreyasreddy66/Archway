@@ -16,7 +16,8 @@
           {
             "RegionName": "us-gov-east-1"
           }
-        ]
+        ],
+        "CreationDateTime": "2026-02-11T08:00:00.000Z"
       }
     },
     {
@@ -27,7 +28,8 @@
         "ItemCount": 7,
         "BillingModeSummary": {
           "BillingMode": "PROVISIONED"
-        }
+        },
+        "CreationDateTime": "2026-03-12T08:00:00.000Z"
       }
     }
   ]

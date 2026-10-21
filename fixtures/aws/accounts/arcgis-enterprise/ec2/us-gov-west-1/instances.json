@@ -8,6 +8,7 @@
             {
               "InstanceId": "i-fixture-egis-web-01",
               "InstanceType": "m5.2xlarge",
+              "LaunchTime": "2026-01-06T08:00:00.000Z",
               "State": {
                 "Name": "running"
               },
@@ -45,6 +46,7 @@
             {
               "InstanceId": "i-fixture-egis-web-02",
               "InstanceType": "m5.2xlarge",
+              "LaunchTime": "2026-01-06T08:00:00.000Z",
               "State": {
                 "Name": "running"
               },
@@ -82,6 +84,7 @@
             {
               "InstanceId": "i-fixture-egis-portal-01",
               "InstanceType": "m5.2xlarge",
+              "LaunchTime": "2026-01-06T08:00:00.000Z",
               "State": {
                 "Name": "running"
               },
@@ -129,6 +132,7 @@
             {
               "InstanceId": "i-fixture-egis-server-01",
               "InstanceType": "m5.2xlarge",
+              "LaunchTime": "2026-01-06T08:00:00.000Z",
               "State": {
                 "Name": "running"
               },
@@ -166,6 +170,7 @@
             {
               "InstanceId": "i-fixture-egis-notebook-01",
               "InstanceType": "m5.2xlarge",
+              "LaunchTime": "2026-01-06T08:00:00.000Z",
               "State": {
                 "Name": "running"
               },
@@ -203,6 +208,7 @@
             {
               "InstanceId": "i-fixture-egis-imagery-01",
               "InstanceType": "m5.2xlarge",
+              "LaunchTime": "2026-01-06T08:00:00.000Z",
               "State": {
                 "Name": "running"
               },
@@ -240,6 +246,7 @@
             {
               "InstanceId": "i-fixture-egis-datastore-01",
               "InstanceType": "m5.2xlarge",
+              "LaunchTime": "2026-01-06T08:00:00.000Z",
               "State": {
                 "Name": "running"
               },

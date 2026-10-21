@@ -15,6 +15,7 @@
       "tagReadState": "known",
       "attrs": {
         "resourceId": "i-fixture-egis-datastore-01",
+        "createdAt": "2026-01-06T08:00:00.000Z",
         "instanceType": "m5.2xlarge",
         "state": "running",
         "vpcId": "vpc-fixture-egis",
@@ -130,6 +131,7 @@
       "tagReadState": "known",
       "attrs": {
         "resourceId": "i-fixture-egis-imagery-01",
+        "createdAt": "2026-01-06T08:00:00.000Z",
         "instanceType": "m5.2xlarge",
         "state": "running",
         "vpcId": "vpc-fixture-egis",
@@ -205,6 +207,7 @@
       "tagReadState": "known",
       "attrs": {
         "resourceId": "i-fixture-egis-notebook-01",
+        "createdAt": "2026-01-06T08:00:00.000Z",
         "instanceType": "m5.2xlarge",
         "state": "running",
         "vpcId": "vpc-fixture-egis",
@@ -280,6 +283,7 @@
       "tagReadState": "known",
       "attrs": {
         "resourceId": "i-fixture-egis-portal-01",
+        "createdAt": "2026-01-06T08:00:00.000Z",
         "instanceType": "m5.2xlarge",
         "state": "running",
         "vpcId": "vpc-fixture-egis",
@@ -355,6 +359,7 @@
       "tagReadState": "known",
       "attrs": {
         "resourceId": "i-fixture-egis-server-01",
+        "createdAt": "2026-01-06T08:00:00.000Z",
         "instanceType": "m5.2xlarge",
         "state": "running",
         "vpcId": "vpc-fixture-egis",
@@ -430,6 +435,7 @@
       "tagReadState": "known",
       "attrs": {
         "resourceId": "i-fixture-egis-web-01",
+        "createdAt": "2026-01-06T08:00:00.000Z",
         "instanceType": "m5.2xlarge",
         "state": "running",
         "vpcId": "vpc-fixture-egis",
@@ -481,6 +487,7 @@
       "tagReadState": "known",
       "attrs": {
         "resourceId": "i-fixture-egis-web-02",
+        "createdAt": "2026-01-06T08:00:00.000Z",
         "instanceType": "m5.2xlarge",
         "state": "running",
         "vpcId": "vpc-fixture-egis",
@@ -773,6 +780,7 @@
       "tagReadState": "known",
       "attrs": {
         "resourceId": "fs-fixture-egis",
+        "createdAt": "2026-01-05T11:00:00.000Z",
         "state": "available",
         "encrypted": true,
         "mountTargetsKnown": true,
@@ -863,6 +871,7 @@
       "tagReadState": "known",
       "attrs": {
         "resourceId": "egis-alb",
+        "createdAt": "2026-01-05T09:00:00.000Z",
         "loadBalancerType": "application",
         "scheme": "internet-facing",
         "state": "active",
@@ -962,6 +971,7 @@
       "tagReadState": "known",
       "attrs": {
         "resourceId": "egis-pg-rds",
+        "createdAt": "2026-01-05T10:00:00.000Z",
         "engine": "postgres",
         "engineVersion": "16.4",
         "instanceClass": "db.r6g.xlarge",

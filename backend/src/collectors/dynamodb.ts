@@ -2,7 +2,16 @@ import { DescribeTableCommand, paginateListTables, type DynamoDBClient } from "@
 import type { CollectorResult, Node, ScanWarning } from "@aws-diagrammer/shared";
 import { z } from "zod";
 
-import { collectCall, collectPages, compareText, definedAttrs, readTags, type RegionContext } from "./common/collect.js";
+import {
+  collectCall,
+  collectPages,
+  compareText,
+  definedAttrs,
+  isoTimestamp,
+  readTags,
+  type RegionContext,
+  timestampSchema,
+} from "./common/collect.js";
 
 /** Collector declaration: table metadata only; items are never read. */
 export const dynamodbCollector = {
@@ -13,6 +22,7 @@ export const dynamodbCollector = {
 
 const tableSchema = z.object({
   Table: z.object({
+    CreationDateTime: timestampSchema,
     TableName: z.string().min(1),
     TableArn: z.string().min(1),
     TableStatus: z.string().optional(),
@@ -33,6 +43,7 @@ export const normalizeTable = (table: Table, context: RegionContext): Node => ({
   ...readTags(undefined),
   attrs: definedAttrs({
     resourceId: table.TableName,
+    createdAt: isoTimestamp(table.CreationDateTime),
     status: table.TableStatus,
     billingMode: table.BillingModeSummary?.BillingMode,
     replicaRegions:

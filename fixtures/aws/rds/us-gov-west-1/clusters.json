@@ -29,7 +29,8 @@
               "Key": "Name",
               "Value": "fixture-aurora"
             }
-          ]
+          ],
+          "ClusterCreateTime": "2026-02-11T08:00:00.000Z"
         }
       ]
     }

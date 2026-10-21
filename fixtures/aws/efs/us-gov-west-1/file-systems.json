@@ -15,7 +15,8 @@
               "Key": "Name",
               "Value": "fixture-arcgis-shared"
             }
-          ]
+          ],
+          "CreationTime": "2026-02-11T08:00:00.000Z"
         }
       ],
       "NextMarker": "fs-page-2"
@@ -27,7 +28,8 @@
           "FileSystemArn": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-scratch",
           "LifeCycleState": "available",
           "Encrypted": false,
-          "Tags": []
+          "Tags": [],
+          "CreationTime": "2026-03-12T08:00:00.000Z"
         }
       ]
     }

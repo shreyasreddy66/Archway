@@ -13,8 +13,10 @@ import {
   collectPages,
   compareText,
   definedAttrs,
+  isoTimestamp,
   readTags,
   type RegionContext,
+  timestampSchema,
 } from "./common/collect.js";
 
 /** Collector declaration: ALB/NLB, listeners, target groups, and target health. */
@@ -30,6 +32,7 @@ export const elbCollector = {
 } as const;
 
 const loadBalancerSchema = z.object({
+  CreatedTime: timestampSchema,
   LoadBalancerArn: z.string().min(1),
   LoadBalancerName: z.string().min(1),
   Type: z.string().optional(),
@@ -111,6 +114,7 @@ export const normalizeLoadBalancer = (
     ...readTags(undefined),
     attrs: definedAttrs({
       resourceId: loadBalancer.LoadBalancerName,
+      createdAt: isoTimestamp(loadBalancer.CreatedTime),
       loadBalancerType: loadBalancer.Type,
       scheme: loadBalancer.Scheme,
       state: loadBalancer.State?.Code,

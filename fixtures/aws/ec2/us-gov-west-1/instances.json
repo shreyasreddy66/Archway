@@ -42,7 +42,8 @@
               "IamInstanceProfile": {
                 "Arn": "arn:aws-us-gov:iam::111122223333:instance-profile/fixture-web-profile",
                 "Id": "AIPAFIXTUREPROFILE"
-              }
+              },
+              "LaunchTime": "2026-02-11T08:00:00.000Z"
             },
             {
               "InstanceId": "i-fixture-appliance",
@@ -76,7 +77,8 @@
                   "Key": "Name",
                   "Value": "fixture-appliance"
                 }
-              ]
+              ],
+              "LaunchTime": "2026-03-12T08:00:00.000Z"
             }
           ]
         }
@@ -115,7 +117,8 @@
                   "VpcId": "vpc-fixture-a",
                   "PrivateIpAddress": "192.0.2.21"
                 }
-              ]
+              ],
+              "LaunchTime": "2026-04-13T08:00:00.000Z"
             },
             {
               "InstanceId": "i-fixture-stopped",
@@ -138,7 +141,8 @@
                   "VpcId": "vpc-fixture-b",
                   "PrivateIpAddress": "198.51.100.10"
                 }
-              ]
+              ],
+              "LaunchTime": "2026-05-14T08:00:00.000Z"
             },
             {
               "InstanceId": "i-fixture-terminated",
@@ -159,7 +163,8 @@
                   "GroupName": "fixture-web"
                 }
               ],
-              "NetworkInterfaces": []
+              "NetworkInterfaces": [],
+              "LaunchTime": "2026-06-15T08:00:00.000Z"
             }
           ]
         }

@@ -114,3 +114,10 @@ export const collectCall = async <T>(
     return { ok: false, warning: warningFor(service, operation, region, error) };
   }
 };
+
+/** SDK timestamps arrive as `Date`; recorded fixtures carry ISO strings. */
+export const timestampSchema = z.union([z.date(), z.string()]).optional();
+
+/** An SDK timestamp as an ISO string for `createdAt` attributes (decision E6). */
+export const isoTimestamp = (value: Date | string | undefined): string | undefined =>
+  value === undefined ? undefined : value instanceof Date ? value.toISOString() : value;

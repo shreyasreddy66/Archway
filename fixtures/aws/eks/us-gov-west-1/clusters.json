@@ -20,7 +20,8 @@
         "tags": {
           "Name": "fixture-eks",
           "Fixture.Subsystem": "analytics"
-        }
+        },
+        "createdAt": "2026-02-11T08:00:00.000Z"
       }
     },
     {
@@ -38,7 +39,8 @@
             "sg-fixture-eks"
           ],
           "clusterSecurityGroupId": "sg-fixture-eks-cluster"
-        }
+        },
+        "createdAt": "2026-03-12T08:00:00.000Z"
       }
     }
   ]
