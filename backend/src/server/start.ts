@@ -11,8 +11,9 @@ import {
 import { loadEndpointOverrides } from "../aws/endpoints.js";
 import { discoverProfiles } from "../aws/profiles.js";
 import { buildRegionCatalog, loadSdkPartitionMetadata } from "../aws/regions.js";
+import { createRulesService, getDefaultAccountRulesPath } from "../rules/accountRules.js";
 import { getDefaultRulesDirectory, listRulesFiles } from "../rules/rulesDirectory.js";
-import { bundledExampleRulesPath, getDefaultRulesPath, loadRules } from "../rules/rulesFile.js";
+import { bundledExampleRulesPath, getDefaultRulesPath } from "../rules/rulesFile.js";
 import { readSavedTargets, writeSavedTargets } from "../targets/targetStore.js";
 import { createScanCache } from "../cache/scanCache.js";
 import { registryCollectorUnits } from "../collectors/registry.js";
@@ -44,6 +45,12 @@ export const startServer = async (
     loadEndpointOverrides(),
   );
   const scanCache = createScanCache();
+  const rulesLocations = {
+    rulesDirectory: getDefaultRulesDirectory(),
+    legacyPath: getDefaultRulesPath(),
+    examplePath: bundledExampleRulesPath,
+  };
+  const rulesService = createRulesService({ ...rulesLocations, accountRulesPath: getDefaultAccountRulesPath() });
   const confirm = (request: IdentityRequest) => confirmIdentity(request, identityDependencies);
   const app = await createApp(sessions, {
     staticRoot: defaultStaticRoot,
@@ -58,17 +65,8 @@ export const startServer = async (
       writeTargets: (targets) => writeSavedTargets(targets),
     },
     scanCache,
-    rules: {
-      loadRules: () => loadRules({ userPath: getDefaultRulesPath(), examplePath: bundledExampleRulesPath }),
-    },
-    rulesFiles: {
-      listRulesFiles: () =>
-        listRulesFiles({
-          rulesDirectory: getDefaultRulesDirectory(),
-          legacyPath: getDefaultRulesPath(),
-          examplePath: bundledExampleRulesPath,
-        }),
-    },
+    rules: rulesService,
+    rulesFiles: { listRulesFiles: () => listRulesFiles(rulesLocations) },
     scanJobs: createScanJobs({
       confirmIdentity: confirm,
       createCollectorUnits: registryCollectorUnits({

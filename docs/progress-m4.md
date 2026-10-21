@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 1.2 Per-account rules selection
+NEXT: 1.3 Rules picker and reload in the frontend
 
 ## Run summary
 
@@ -106,5 +106,36 @@ NEXT: 1.2 Per-account rules selection
   - a sanitized 500.
 
   795 tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 1.2 — Per-account rules selection
+
+- Summary: `~/.aws-diagrammer/account-rules.json` stores
+  `{ accountId → rules file ID }`, validated with Zod (12-digit account IDs,
+  file-name IDs). Writes go through a temporary file and a rename, with keys
+  sorted. A malformed store is renamed to `account-rules.json.invalid-<id>`
+  and treated as empty. `createRulesService` exposes:
+  - `loadRules(accountId?)`: the chosen file while it is still listed,
+    otherwise the D1 default (legacy file, then the example);
+  - `chooseRules`: accepts only listed IDs.
+
+  `GET /api/rules?accountId=` validates the query (400 on anything else).
+  `PUT /api/accounts/:accountId/rules` takes a strict body `{ id }` and
+  returns 400 for unknown files, bad IDs, or extra fields. Wired in `start.ts`.
+- Files: `backend/src/rules/accountRules.ts` (+ test),
+  `backend/src/server/routes/rules.ts` (+ test),
+  `backend/src/server/start.ts`.
+- Tests:
+  - the store round-trips, sorted, with no leftover `.tmp` files;
+  - quarantine;
+  - invalid account and file IDs are rejected;
+  - the service defaults, then honors a choice per account;
+  - an unlisted ID is refused;
+  - a deleted chosen file falls back to the default;
+  - the route passes valid account IDs and rejects malformed queries;
+  - PUT success, unknown file, traversal, bad account, and extra field.
+
+  802 tests pass.
 - New dependencies: none.
 - Golden files: none.

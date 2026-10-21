@@ -179,7 +179,7 @@ Tests to add:
 - The listing is sorted.
 - The route needs the session and the Origin checks.
 
-#### [ ] Task 1.2 — Per-account rules selection (45 min)
+#### [x] Task 1.2 — Per-account rules selection (45 min)
 
 Store `{ accountId → rules file ID }` in
 `~/.aws-diagrammer/account-rules.json`, validated with Zod and written

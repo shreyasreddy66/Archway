@@ -58,4 +58,38 @@ describe("rules route", () => {
     expect(response.statusCode).toBe(500);
     expect(response.body).not.toContain("secret");
   });
+
+  test("passes a valid account ID through and rejects malformed queries", async () => {
+    const seen: Array<string | undefined> = [];
+    const { app, headers } = await start({
+      loadRules: (accountId) => {
+        seen.push(accountId);
+        return example();
+      },
+    });
+    expect((await app.inject({ method: "GET", url: "/api/rules?accountId=111122223333", headers })).statusCode).toBe(200);
+    expect((await app.inject({ method: "GET", url: "/api/rules?accountId=../x", headers })).statusCode).toBe(400);
+    expect((await app.inject({ method: "GET", url: "/api/rules?other=1", headers })).statusCode).toBe(400);
+    expect(seen).toEqual(["111122223333"]);
+  });
+
+  test("stores a per-account choice and rejects unknown files and bad IDs", async () => {
+    const chosen: string[] = [];
+    const { app, headers } = await start({
+      loadRules: example,
+      chooseRules: (accountId, id) => {
+        chosen.push(`${accountId}=${id}`);
+        return Promise.resolve(id === "tag-rules.acme.yaml");
+      },
+    });
+    const put = (url: string, body: unknown) =>
+      app.inject({ method: "PUT", url, headers: { ...headers, "content-type": "application/json" }, payload: JSON.stringify(body) });
+    const ok = await put("/api/accounts/111122223333/rules", { id: "tag-rules.acme.yaml" });
+    expect([ok.statusCode, ok.json()]).toEqual([200, { accountId: "111122223333", id: "tag-rules.acme.yaml" }]);
+    expect((await put("/api/accounts/111122223333/rules", { id: "missing.yaml" })).statusCode).toBe(400);
+    expect((await put("/api/accounts/111122223333/rules", { id: "../tag-rules.yaml" })).statusCode).toBe(400);
+    expect((await put("/api/accounts/1234/rules", { id: "tag-rules.acme.yaml" })).statusCode).toBe(400);
+    expect((await put("/api/accounts/111122223333/rules", { id: "a.yaml", path: "/etc" })).statusCode).toBe(400);
+    expect(chosen).toEqual(["111122223333=tag-rules.acme.yaml", "111122223333=missing.yaml"]);
+  });
 });
