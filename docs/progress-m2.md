@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 3.2 Transit gateway attachments and VPC peering
+NEXT: 3.3 S3 and DynamoDB to gateway endpoints
 
 ## Run summary
 
@@ -370,4 +370,31 @@ NEXT: 3.2 Transit gateway attachments and VPC peering
 - Commands added to the allowlist: `es:ListDomainNames`, `es:DescribeDomains`.
 - New dependencies: `@aws-sdk/client-opensearch@3.1153.0` (read-only
   OpenSearch API).
+- Golden files: none.
+
+### Task 3.1 — Load balancer → target group → target edges
+
+- Summary: Added the pure graph pass `loadBalancerEdges`, wired into
+  `buildNetworkGraph`. It emits `lb-target` edges in traffic direction
+  (decision C7):
+  - load balancer → target group, labelled with each listener's protocol and
+    port (one edge per listener);
+  - target group → registered target, labelled with the target port, plus the
+    state when it is not healthy.
+
+  Targets resolve as follows:
+  - instance targets to the collected instance;
+  - Lambda targets to the function node;
+  - IP targets to the instance with that private IP;
+  - anything else to an `external:<kind>` stub (partition and region taken
+    from the target group ARN), so no edge dangles.
+
+  Listeners pointing at uncollected target groups emit nothing.
+- Files: `backend/src/graph/loadBalancerEdges.ts` (+ test),
+  `backend/src/graph/buildNetworkGraph.ts`.
+- Tests: two-hop edges and labels; draining/unavailable targets kept as
+  labelled stubs; valid graph with no dangling references; identical output
+  from shuffled input. 621 tests pass.
+- Commands added to the allowlist: none.
+- New dependencies: none.
 - Golden files: none.

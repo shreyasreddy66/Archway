@@ -9,6 +9,7 @@ import {
 } from "@aws-diagrammer/shared";
 
 import { assignGroupMembers } from "./groups.js";
+import { loadBalancerEdges } from "./loadBalancerEdges.js";
 
 export type NetworkGraphInput = Readonly<{
   partition: AwsPartition;
@@ -98,7 +99,8 @@ const placeNode = (node: Node, partition: AwsPartition): Readonly<{ node: Node; 
  */
 export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphInput): NetworkGraph => {
   const grouped = assignGroupMembers(results.flatMap((result) => result.nodes));
-  const resources = grouped.nodes;
+  const balanced = loadBalancerEdges(grouped.nodes);
+  const resources = [...grouped.nodes, ...balanced.stubs];
   const placed = resources.map((node) => placeNode(node, partition));
 
   const containers = new Map<string, Node>();
@@ -116,8 +118,7 @@ export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphI
   const nodes = [...containers.values(), ...placed.map(({ node }) => node)]
     .map(sortNode)
     .sort(compareBy((node) => node.id));
-  const edges = results
-    .flatMap((result): Edge[] => result.edges)
+  const edges = [...results.flatMap((result): Edge[] => result.edges), ...balanced.edges]
     .sort(
       compareBy(
         (edge) => edge.source,

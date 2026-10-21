@@ -487,7 +487,7 @@ Dependency justification to report: `@aws-sdk/client-opensearch`.
 
 ### 3. Network edges
 
-#### Task 3.1 — Load balancer → target group → target edges (45 min)
+#### [x] Task 3.1 — Load balancer → target group → target edges (45 min)
 
 Add a pure graph pass that emits `lb-target` edges from each load balancer to
 its target groups (label: listener port/protocol) and from each target group
