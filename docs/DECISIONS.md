@@ -842,3 +842,20 @@ impossible by construction, and file names stay unique within one listing.
 tables and network ACLs, and its rule that external stubs are not compliance
 errors. The run brief asks for unresolved references to be flagged for
 review.
+
+### E5a — "Depends on" for Untagged is outbound and transitive (PROVISIONAL – review)
+
+**Decision:**
+- A resource without a sub-system tag is Untagged when a homed resource
+  reaches it by following `lb-target` or `connects-to` edges outbound,
+  possibly through other resources without a home (including ones with
+  unreadable tags). Example: homed ALB → untagged target group → untagged
+  web host makes both the group and the host Untagged.
+- A resource that only *calls* a homed resource is still Orphaned.
+- Unreadable-tag resources are listed apart and never counted as Orphaned or
+  Untagged.
+
+**Reason:** This matches how sub-system views traverse (D7, D9). The spec's
+"a homed resource depends on it" points from the homed resource toward the
+untagged one. A caller with no home is exactly the kind of resource someone
+should claim.

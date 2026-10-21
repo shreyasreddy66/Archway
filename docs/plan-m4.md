@@ -317,7 +317,7 @@ Tests to add:
 
 ### 3. Unassigned
 
-#### [ ] Task 3.1 — Orphaned and Untagged (50 min)
+#### [x] Task 3.1 — Orphaned and Untagged (50 min)
 
 Add a pure `unassigned(graph, tagKeys, rules)`. Over claimable resources
 without a sub-system tag (excluding context types and `exempt.types`):

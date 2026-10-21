@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 3.1 Orphaned and Untagged
+NEXT: 3.2 Unassigned in the picker and on the canvas
 
 ## Run summary
 
@@ -266,5 +266,31 @@ NEXT: 3.1 Orphaned and Untagged
   checkbox turns it off; the same `.react-flow` element is kept. The Task 2.2
   chip test now finds the chip as a button, the intended change of this
   task. 823 tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 3.1 — Orphaned and Untagged
+
+- Summary: Added shared `unassigned(graph, tagKeys, rules)`, which returns
+  sorted `orphaned`, `untagged`, and `unreadable` ID lists over claimable
+  resources without a sub-system tag (context infrastructure, containers,
+  stubs, and exempt types excluded). A resource is Untagged when a homed
+  resource reaches it outbound through `lb-target` or `connects-to` edges,
+  discovered or declared, transitively through resources without a home.
+  Otherwise it is Orphaned. Resources with unreadable tags are listed apart.
+  `unassignedIds` applies the Orphaned, Untagged, or Both filter. New
+  provisional decision **E5a** covers direction and transitivity.
+- Files: `shared/src/subsystems/unassigned.ts` (+ test),
+  `shared/src/index.ts`, `docs/DECISIONS.md` (E5a).
+- Tests:
+  - exact sets for all three lists;
+  - discovered (ALB → TG → web) and declared paths;
+  - exempt (S3), VPC, container, and stub exclusions;
+  - a caller-only resource is Orphaned;
+  - the Acme prefix gives different exact sets;
+  - filters;
+  - deterministic under shuffling.
+
+  830 tests pass.
 - New dependencies: none.
 - Golden files: none.

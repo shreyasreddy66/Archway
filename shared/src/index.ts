@@ -65,3 +65,5 @@ export type { SubsystemView, ViewEntry, ViewFlag, ViewRole } from "./subsystems/
 export { matchesAnyTypeGlob, matchesTypeGlob } from "./compliance/typeGlob.js";
 export { evaluateCompliance, isClaimable, requiredKeysFor, violationText } from "./compliance/evaluateCompliance.js";
 export type { ComplianceResult, ComplianceState, Violation } from "./compliance/evaluateCompliance.js";
+export { unassigned, unassignedIds } from "./subsystems/unassigned.js";
+export type { Unassigned, UnassignedCategory } from "./subsystems/unassigned.js";
