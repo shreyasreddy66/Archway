@@ -1,0 +1,15 @@
+{
+  "orphaned": [
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-orphan-01",
+    "arn:aws-us-gov:s3:::ua-orphan-bucket"
+  ],
+  "untagged": [
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-web-01",
+    "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/ua-tg/fixtureua",
+    "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:ua-db-01"
+  ],
+  "unreadable": [
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-unknown-01",
+    "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-unknown-02"
+  ]
+}

@@ -437,7 +437,7 @@ order through the same `toCsv` and stamp.
 
 ### 5. End-to-end golden
 
-#### [ ] Task 5.0 — Unassigned and compliance golden on a dedicated fixture scan (50 min)
+#### [x] Task 5.0 — Unassigned and compliance golden on a dedicated fixture scan (50 min)
 
 Add a hand-built scan, `fixtures/scans/unassigned-scan.json` (validated with
 `scanSchema`). It contains at least one resource of each kind:

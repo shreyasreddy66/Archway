@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 1,
+  "scanId": "00000000-0000-4000-8000-0000000000a4",
+  "scannedAt": "2026-10-21T12:00:00.000Z",
+  "appVersion": "0.1.0",
+  "identity": {
+    "accountId": "111122223333",
+    "alias": "fixture-account",
+    "principalArn": "arn:aws-us-gov:sts::111122223333:assumed-role/ExampleRole/example-session",
+    "partition": "aws-us-gov"
+  },
+  "regions": [
+    "us-gov-west-1"
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "region:aws-us-gov:us-gov-west-1",
+        "type": "container:region",
+        "name": "us-gov-west-1",
+        "region": "us-gov-west-1",
+        "attachments": [],
+        "tags": {},
+        "tagReadState": "known",
+        "attrs": {}
+      },
+      {
+        "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-ua",
+        "type": "ec2:vpc",
+        "name": "ua-vpc",
+        "region": "us-gov-west-1",
+        "parentId": "region:aws-us-gov:us-gov-west-1",
+        "attachments": [],
+        "tags": {
+          "Name": "ua-vpc"
+        },
+        "tagReadState": "known",
+        "attrs": {
+          "resourceId": "vpc-fixture-ua"
+        }
+      },
+      {
+        "id": "az:aws-us-gov:us-gov-west-1a:vpc-fixture-ua",
+        "type": "container:availability-zone",
+        "name": "us-gov-west-1a",
+        "region": "us-gov-west-1",
+        "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-ua",
+        "attachments": [],
+        "tags": {},
+        "tagReadState": "known",
+        "attrs": {}
+      },
+      {
+        "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-ua",
+        "type": "ec2:subnet",
+        "name": "ua-subnet",
+        "region": "us-gov-west-1",
+        "parentId": "az:aws-us-gov:us-gov-west-1a:vpc-fixture-ua",
+        "attachments": [],
+        "tags": {
+          "Name": "ua-subnet"
+        },
+        "tagReadState": "known",
+        "attrs": {
+          "resourceId": "subnet-fixture-ua",
+          "vpcId": "vpc-fixture-ua"
+        }
+      },
+      {
+        "id": "band:aws-us-gov:us-gov-west-1",
+        "type": "container:regional-services",
+        "name": "Regional services",
+        "region": "us-gov-west-1",
+        "parentId": "region:aws-us-gov:us-gov-west-1",
+        "attachments": [],
+        "tags": {},
+        "tagReadState": "known",
+        "attrs": {}
+      },
+      {
+        "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:route-table/rtb-fixture-ua",
+        "type": "ec2:route-table",
+        "name": "ua-rtb",
+        "region": "us-gov-west-1",
+        "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-ua",
+        "attachments": [],
+        "tags": {},
+        "tagReadState": "known",
+        "attrs": {
+          "resourceId": "rtb-fixture-ua",
+          "vpcId": "vpc-fixture-ua",
+          "main": true
+        }
+      },
+      {
+        "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:network-acl/acl-fixture-ua",
+        "type": "ec2:network-acl",
+        "name": "ua-acl",
+        "region": "us-gov-west-1",
+        "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-ua",
+        "attachments": [],
+        "tags": {},
+        "tagReadState": "known",
+        "attrs": {}
+      },
+      {
+        "id": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/ua-alb/fixtureua",
+        "type": "elb:load-balancer",
+        "name": "ua-alb",
+        "region": "us-gov-west-1",
+        "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-ua",
+        "attachments": [],
+        "tags": {
+          "EGIS.Subsystem": "Ops",
+          "Owner": "gis-team",
+          "Environment": "prod",
+          "Acme.Subsystem": "Platform",
+          "Acme.Owner": "platform"
+        },
+        "tagReadState": "known",
+        "attrs": {}
+      },
+      {
+        "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-app-01",
+        "type": "ec2:instance",
+        "name": "ua-app-01",
+        "region": "us-gov-west-1",
+        "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-ua",
+        "attachments": [],
+        "tags": {
+          "EGIS.Subsystem": "Maritime",
+          "Owner": "gis-team",
+          "Environment": "prod",
+          "CostCenter": "1001",
+          "Name": "ua-app-01",
+          "EGIS.ConnectsTo": "ua-db-01:i-fixture-ua-unknown-02:ua-license-server"
+        },
+        "tagReadState": "known",
+        "attrs": {}
+      },
+      {
+        "id": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/ua-tg/fixtureua",
+        "type": "elb:target-group",
+        "name": "ua-tg",
+        "region": "us-gov-west-1",
+        "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-ua",
+        "attachments": [],
+        "tags": {},
+        "tagReadState": "known",
+        "attrs": {}
+      },
+      {
+        "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-web-01",
+        "type": "ec2:instance",
+        "name": "ua-web-01",
+        "region": "us-gov-west-1",
+        "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-ua",
+        "attachments": [],
+        "tags": {
+          "Name": "ua-web-01",
+          "Owner": "gis-team",
+          "Acme.Subsystem": "Platform"
+        },
+        "tagReadState": "known",
+        "attrs": {}
+      },
+      {
+        "id": "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:ua-db-01",
+        "type": "rds:db-instance",
+        "name": "ua-db-01",
+        "region": "us-gov-west-1",
+        "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-ua",
+        "attachments": [],
+        "tags": {
+          "Owner": "gis-team",
+          "Environment": "test"
+        },
+        "tagReadState": "known",
+        "attrs": {}
+      },
+      {
+        "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-orphan-01",
+        "type": "ec2:instance",
+        "name": "ua-orphan-01",
+        "region": "us-gov-west-1",
+        "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-ua",
+        "attachments": [],
+        "tags": {
+          "Name": "ua-orphan-01",
+          "Owner": "nobody",
+          "Environment": "Prod",
+          "Acme.Subsystem": "Legacy"
+        },
+        "tagReadState": "known",
+        "attrs": {}
+      },
+      {
+        "id": "arn:aws-us-gov:s3:::ua-orphan-bucket",
+        "type": "s3:bucket",
+        "name": "ua-orphan-bucket",
+        "region": "us-gov-west-1",
+        "parentId": "band:aws-us-gov:us-gov-west-1",
+        "attachments": [],
+        "tags": {},
+        "tagReadState": "known",
+        "attrs": {}
+      },
+      {
+        "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-unknown-01",
+        "type": "ec2:instance",
+        "name": "i-fixture-ua-unknown-01",
+        "region": "us-gov-west-1",
+        "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-ua",
+        "attachments": [],
+        "tags": {},
+        "tagReadState": "unknown",
+        "attrs": {}
+      },
+      {
+        "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-unknown-02",
+        "type": "ec2:instance",
+        "name": "i-fixture-ua-unknown-02",
+        "region": "us-gov-west-1",
+        "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-ua",
+        "attachments": [],
+        "tags": {},
+        "tagReadState": "unknown",
+        "attrs": {}
+      }
+    ],
+    "edges": [
+      {
+        "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-ua",
+        "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:route-table/rtb-fixture-ua",
+        "kind": "route",
+        "origin": "discovered",
+        "label": "192.0.2.0/24"
+      },
+      {
+        "source": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/ua-alb/fixtureua",
+        "target": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/ua-tg/fixtureua",
+        "kind": "lb-target",
+        "origin": "discovered",
+        "label": "HTTPS:443"
+      },
+      {
+        "source": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/ua-tg/fixtureua",
+        "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-web-01",
+        "kind": "lb-target",
+        "origin": "discovered",
+        "label": "443"
+      }
+    ]
+  },
+  "warnings": [
+    {
+      "service": "lambda",
+      "region": "us-gov-west-1",
+      "code": "access-denied",
+      "message": "ListFunctions was denied"
+    }
+  ]
+}

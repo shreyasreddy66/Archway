@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 5.0 Unassigned and compliance golden on a dedicated fixture scan
+NEXT: 5.1 Second rules file with a different prefix
 
 ## Run summary
 
@@ -469,3 +469,41 @@ NEXT: 5.0 Unassigned and compliance golden on a dedicated fixture scan
   file-writing tool and spliced in.
 - New dependencies: none.
 - Golden files: none.
+
+### Task 5.0 — Unassigned and compliance golden on a dedicated fixture scan
+
+- Summary: Added `fixtures/scans/unassigned-scan.json`, a scan produced by
+  the committed generator `fixtures/scans/generate-unassigned-scan.mjs` and
+  validated with `scanSchema`. It holds one of each kind:
+  - homed and compliant: an ALB (Ops) and `ua-app-01` (Maritime);
+  - Untagged through a discovered load balancer: the target group and
+    `ua-web-01`;
+  - Untagged through a declared ConnectsTo: `ua-db-01`;
+  - Orphaned and non-compliant: `ua-orphan-01` (Environment `Prod` not
+    allowed);
+  - Orphaned in the regional band: an untagged S3 bucket;
+  - two unreadable-tag hosts, one reached by a declared reference to its
+    instance ID;
+  - context infrastructure: VPC, subnet, and a route table (also exempt);
+  - an exempt `ec2:network-acl`;
+  - an unresolved reference (`ua-license-server`);
+  - one denied service (Lambda).
+
+  It also carries `Acme.*` tags for Task 5.1. The test evaluates it under
+  `fixtures/config/tag-rules.egis.yaml`.
+- Files: `fixtures/scans/generate-unassigned-scan.mjs`,
+  `fixtures/scans/unassigned-scan.json`,
+  `shared/src/subsystems/unassignedGolden.test.ts`, the two goldens.
+- Tests:
+  - exact Orphaned (2), Untagged (3), and unreadable (2) sets;
+  - compliance covers exactly the 9 claimable resources (route table and
+    ACL excluded): compliant ALB, compliant app with its review note, the
+    orphan's three violations, the database's two, unknown hosts;
+  - both goldens byte for byte;
+  - identical results for shuffled input.
+
+  866 tests pass.
+- Golden files: **new** `fixtures/golden/unassigned.egis.json` and
+  `fixtures/golden/compliance.egis.json`. Per the run brief, these may only
+  change with a task that changes that behavior.
+- New dependencies: none.

@@ -1,0 +1,77 @@
+[
+  {
+    "nodeId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-app-01",
+    "state": "compliant",
+    "violations": [],
+    "review": [
+      "ua-license-server"
+    ]
+  },
+  {
+    "nodeId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-orphan-01",
+    "state": "non-compliant",
+    "violations": [
+      "missing CostCenter",
+      "missing EGIS.Subsystem",
+      "Environment=Prod not in [dev, test, prod]"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-unknown-01",
+    "state": "unknown",
+    "violations": [],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-unknown-02",
+    "state": "unknown",
+    "violations": [],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-ua-web-01",
+    "state": "non-compliant",
+    "violations": [
+      "missing CostCenter",
+      "missing EGIS.Subsystem",
+      "missing Environment"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/ua-alb/fixtureua",
+    "state": "compliant",
+    "violations": [],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/ua-tg/fixtureua",
+    "state": "non-compliant",
+    "violations": [
+      "missing EGIS.Subsystem",
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:ua-db-01",
+    "state": "non-compliant",
+    "violations": [
+      "missing CostCenter",
+      "missing EGIS.Subsystem"
+    ],
+    "review": []
+  },
+  {
+    "nodeId": "arn:aws-us-gov:s3:::ua-orphan-bucket",
+    "state": "non-compliant",
+    "violations": [
+      "missing EGIS.Subsystem",
+      "missing Environment",
+      "missing Owner"
+    ],
+    "review": []
+  }
+]
