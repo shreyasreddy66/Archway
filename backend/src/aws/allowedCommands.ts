@@ -14,6 +14,16 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "dynamodb:DescribeTable",
+    command: "DescribeTableCommand",
+    module: "@aws-sdk/client-dynamodb",
+  },
+  {
+    action: "dynamodb:ListTables",
+    command: "ListTablesCommand",
+    module: "@aws-sdk/client-dynamodb",
+  },
+  {
     action: "rds:DescribeDBClusters",
     command: "DescribeDBClustersCommand",
     module: "@aws-sdk/client-rds",

@@ -91,6 +91,15 @@
         "rds:DescribeDBSubnetGroups"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "DescribeDynamoDb",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:ListTables"
+      ],
+      "Resource": "*"
     }
   ]
 }

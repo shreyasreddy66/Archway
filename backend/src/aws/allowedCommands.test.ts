@@ -156,6 +156,8 @@ describe("AWS SDK command allowlist", () => {
     expect(actions).toEqual(allowedActions);
     expect(actions).toEqual([
       "autoscaling:DescribeAutoScalingGroups",
+      "dynamodb:DescribeTable",
+      "dynamodb:ListTables",
       "ec2:DescribeInstances",
       "ec2:DescribeInternetGateways",
       "ec2:DescribeNatGateways",

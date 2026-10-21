@@ -1,0 +1,15 @@
+{
+  "pages": [
+    {
+      "TableNames": [
+        "fixture-sessions"
+      ],
+      "LastEvaluatedTableName": "fixture-sessions"
+    },
+    {
+      "TableNames": [
+        "fixture-state"
+      ]
+    }
+  ]
+}

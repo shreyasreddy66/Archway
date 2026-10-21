@@ -6,6 +6,7 @@ import { ElasticLoadBalancingV2Client } from "@aws-sdk/client-elastic-load-balan
 import { LambdaClient } from "@aws-sdk/client-lambda";
 import { RDSClient } from "@aws-sdk/client-rds";
 import { ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-tagging-api";
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import type { AwsIdentity } from "@aws-diagrammer/shared";
 import type { AwsCredentialIdentityProvider } from "@smithy/types";
 
@@ -21,6 +22,7 @@ import { collectEksRegion, eksCollector } from "./eks.js";
 import { collectElbRegion, elbCollector } from "./elb.js";
 import { collectLambdaRegion, lambdaCollector } from "./lambda.js";
 import { collectRdsRegion, rdsCollector } from "./rds.js";
+import { collectDynamoDbRegion, dynamodbCollector } from "./dynamodb.js";
 import { collectTaggingRegion, taggingCollector } from "./tagging.js";
 
 export type SdkClientConfig = AwsClientRuntimeConfig & Readonly<{ credentials: AwsCredentialIdentityProvider }>;
@@ -74,6 +76,11 @@ export const collectorRegistry: readonly CollectorDefinition[] = [
   {
     ...rdsCollector,
     collect: async ({ context, clientConfig }) => collectRdsRegion(new RDSClient(await clientConfig("rds")), context),
+  },
+  {
+    ...dynamodbCollector,
+    collect: async (environment) =>
+      collectDynamoDbRegion(new DynamoDBClient(await environment.clientConfig("dynamodb")), environment.context),
   },
   {
     ...taggingCollector,

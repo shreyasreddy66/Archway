@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 2.9 S3 buckets with per-bucket region
+NEXT: 2.10 EFS file systems and mount targets
 
 ## Run summary
 
@@ -251,4 +251,24 @@ NEXT: 2.9 S3 buckets with per-bucket region
 - Commands added to the allowlist: `rds:DescribeDBInstances`,
   `rds:DescribeDBClusters`, `rds:DescribeDBSubnetGroups`.
 - New dependencies: `@aws-sdk/client-rds@3.1153.0` (read-only RDS API).
+- Golden files: none.
+
+### Task 2.8 — DynamoDB tables
+
+- Summary: Added the DynamoDB collector (`ListTables` with
+  `ExclusiveStartTableName`/`LastEvaluatedTableName` paging, then
+  `DescribeTable` per table). Tables record status, billing mode, and replica
+  regions; item counts and item data are never kept or read. Tables carry no
+  subnets, so placement puts them in the regional band. Tags come from the
+  Tagging API.
+- Files: `backend/src/collectors/dynamodb.ts` (+ test), `registry.ts`
+  (+ test), `fixtures/aws/dynamodb/**`, `allowedCommands.ts` (+ test
+  expectation), `least-privilege.json`, `backend/package.json`, lockfile.
+- Tests: standard collector suite; table attributes without item counts; one
+  failed `DescribeTable` keeps the others; no item-reading action
+  allowlisted. 569 tests pass.
+- Commands added to the allowlist: `dynamodb:ListTables`,
+  `dynamodb:DescribeTable`.
+- New dependencies: `@aws-sdk/client-dynamodb@3.1153.0` (read-only DynamoDB
+  table metadata).
 - Golden files: none.

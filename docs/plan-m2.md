@@ -377,7 +377,7 @@ Tests to add:
 
 Dependency justification to report: `@aws-sdk/client-rds`.
 
-#### Task 2.8 — DynamoDB tables (35 min)
+#### [x] Task 2.8 — DynamoDB tables (35 min)
 
 Add `dynamodb.ts` for tables (billing mode, global-table replicas as
 attributes). Tables go to the regional band.
