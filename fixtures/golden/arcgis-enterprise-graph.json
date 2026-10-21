@@ -34,6 +34,22 @@
               "ports": "2443",
               "viaGroupId": "sg-fixture-egis-db",
               "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-imagery-01",
+              "peerName": "egis-imagery-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "5432",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-imagery-01",
+              "peerName": "egis-imagery-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "2443",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
               "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-notebook-01",
               "peerName": "egis-notebook-01"
             },
@@ -99,6 +115,81 @@
       }
     },
     {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-imagery-01",
+      "type": "ec2:instance",
+      "name": "egis-imagery-01",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1b",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-b",
+      "attachments": [],
+      "tags": {
+        "EGIS.ConnectsTo": "egis-portal-01",
+        "EGIS.Subsystem": "Imagery",
+        "Name": "egis-imagery-01"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "i-fixture-egis-imagery-01",
+        "instanceType": "m5.2xlarge",
+        "state": "running",
+        "vpcId": "vpc-fixture-egis",
+        "subnetId": "subnet-fixture-egis-app-b",
+        "privateIp": "192.0.2.102",
+        "securityGroupIds": [
+          "sg-fixture-egis-app"
+        ],
+        "networkInterfaceIds": [
+          "eni-fixture-egis-imagery-01"
+        ],
+        "reachability": {
+          "state": "known",
+          "inbound": [
+            {
+              "protocol": "tcp",
+              "ports": "6443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+              "peerName": "egis-web-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "7443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+              "peerName": "egis-web-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "6443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+              "peerName": "egis-web-02"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "7443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+              "peerName": "egis-web-02"
+            }
+          ],
+          "outbound": [
+            {
+              "protocol": "all",
+              "ports": "all",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "cidr",
+              "peer": "0.0.0.0/0"
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-notebook-01",
       "type": "ec2:instance",
       "name": "egis-notebook-01",
@@ -107,6 +198,7 @@
       "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-b",
       "attachments": [],
       "tags": {
+        "EGIS.ConnectsTo": "egis-license-server",
         "EGIS.Subsystem": "Maritime",
         "Name": "egis-notebook-01"
       },
@@ -820,7 +912,6 @@
       "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-egis",
       "attachments": [],
       "tags": {
-        "EGIS.Subsystem": "Maritime",
         "Name": "egis-web-tg"
       },
       "tagReadState": "known",
@@ -859,7 +950,7 @@
         "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-b"
       ],
       "tags": {
-        "EGIS.Subsystem": "Maritime",
+        "EGIS.Subsystem": "Shared",
         "Name": "egis-pg-rds"
       },
       "tagReadState": "known",
@@ -885,6 +976,22 @@
         "reachability": {
           "state": "known",
           "inbound": [
+            {
+              "protocol": "tcp",
+              "ports": "2443",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-imagery-01",
+              "peerName": "egis-imagery-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "5432",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-imagery-01",
+              "peerName": "egis-imagery-01"
+            },
             {
               "protocol": "tcp",
               "ports": "2443",

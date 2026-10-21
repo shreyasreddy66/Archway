@@ -456,7 +456,7 @@ Tests to add:
 
 ### 4. End-to-end golden
 
-#### [ ] Task 4.1 — Maritime view golden on the ArcGIS fixture account (55 min)
+#### [x] Task 4.1 — Maritime view golden on the ArcGIS fixture account (55 min)
 
 Extend `fixtures/aws/accounts/arcgis-enterprise/`:
 
@@ -493,7 +493,9 @@ Tests to add:
 - Edges run ALB → target group → web, web → Portal, Server, and Notebook, and
   Server → data store, RDS, and S3.
 - RDS is `shared` and labelled `Shared`.
-- The Imagery host is hidden, and the Portal is not shared.
+- The Portal is not shared. (Corrected during the run: the plan first said
+  the Imagery host is hidden, but spec rule 4 includes direct inbound
+  callers, so it appears as shared and is labelled Imagery.)
 - The external stub is listed.
 - The routing context includes the NAT and the S3 endpoint.
 - The untagged target group is a member flagged `needs-subsystem-tag`.

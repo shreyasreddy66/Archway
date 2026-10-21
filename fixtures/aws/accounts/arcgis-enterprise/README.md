@@ -11,7 +11,13 @@ Milestone 2 end-to-end golden test (`backend/src/scan/arcgisEnterprise.test.ts`)
   Store (software on a host is not drawn; the host is the node).
 - Multi-AZ RDS PostgreSQL `egis-pg-rds`, S3 buckets `egis-portal-content` and
   `egis-server-objectstore`, and EFS `egis-shared-config`.
-- `EGIS.ConnectsTo` tags are present but produce no edges until Milestone 3.
+- `EGIS.ConnectsTo` tags declare the application connections (Milestone 3):
+  web → Portal, Server, Notebook; Server → data store host, `rds:egis-pg-rds`,
+  object store; Portal → content bucket; Notebook → `egis-license-server`,
+  which is not in the account (an external stub).
+- Sub-systems: everything is `Maritime` except the RDS instance (`Shared`) and
+  `egis-imagery-01` (`Imagery`, which calls the Portal). The target group has
+  no sub-system tag, so the Maritime view flags it.
 - OpenSearch discovery is denied to exercise the coverage banner; other
   services return the empty pages under `empty/`.
 

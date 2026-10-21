@@ -193,6 +193,47 @@
                 {
                   "Key": "EGIS.Subsystem",
                   "Value": "Maritime"
+                },
+                {
+                  "Key": "EGIS.ConnectsTo",
+                  "Value": "egis-license-server"
+                }
+              ]
+            },
+            {
+              "InstanceId": "i-fixture-egis-imagery-01",
+              "InstanceType": "m5.2xlarge",
+              "State": {
+                "Name": "running"
+              },
+              "SubnetId": "subnet-fixture-egis-app-b",
+              "VpcId": "vpc-fixture-egis",
+              "Placement": {
+                "AvailabilityZone": "us-gov-west-1b"
+              },
+              "PrivateIpAddress": "192.0.2.102",
+              "SecurityGroups": [
+                {
+                  "GroupId": "sg-fixture-egis-app"
+                }
+              ],
+              "NetworkInterfaces": [
+                {
+                  "NetworkInterfaceId": "eni-fixture-egis-imagery-01"
+                }
+              ],
+              "Tags": [
+                {
+                  "Key": "Name",
+                  "Value": "egis-imagery-01"
+                },
+                {
+                  "Key": "EGIS.Subsystem",
+                  "Value": "Imagery"
+                },
+                {
+                  "Key": "EGIS.ConnectsTo",
+                  "Value": "egis-portal-01"
                 }
               ]
             },

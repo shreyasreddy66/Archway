@@ -21,10 +21,6 @@
             {
               "Key": "Name",
               "Value": "egis-web-tg"
-            },
-            {
-              "Key": "EGIS.Subsystem",
-              "Value": "Maritime"
             }
           ]
         }

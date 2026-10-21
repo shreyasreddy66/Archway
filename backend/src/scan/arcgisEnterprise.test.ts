@@ -27,7 +27,17 @@ import {
 } from "@aws-sdk/client-rds";
 import { GetResourcesCommand, ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-tagging-api";
 import { GetBucketTaggingCommand, ListBucketsCommand, S3Client } from "@aws-sdk/client-s3";
-import { coverageNote, scanSchema, type AwsIdentity, type Graph, type Scan } from "@aws-diagrammer/shared";
+import {
+  coverageNote,
+  deriveTagKeys,
+  scanSchema,
+  subsystemView,
+  withDeclaredDependencies,
+  type AwsIdentity,
+  type Graph,
+  type RulesConfig,
+  type Scan,
+} from "@aws-diagrammer/shared";
 import { mockClient } from "aws-sdk-client-mock";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -36,10 +46,12 @@ import { fileURLToPath } from "node:url";
 import { collectorRegistry, registryCollectorUnits } from "../collectors/registry.js";
 import { loadEc2RegionFixture, mockEc2Fixtures, type Ec2RegionFixture } from "../collectors/test/ec2Mock.js";
 import { fixtureRoot, loadFixturePages, type FixturePage } from "../collectors/test/fixtureHarness.js";
+import { bundledExampleRulesPath, loadRules } from "../rules/rulesFile.js";
 import { createScanJobs } from "./runScan.js";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const goldenPath = resolve(repositoryRoot, "fixtures/golden/arcgis-enterprise-graph.json");
+const viewGoldenPath = resolve(repositoryRoot, "fixtures/golden/arcgis-enterprise-maritime-view.json");
 const account = "accounts/arcgis-enterprise";
 const west = "us-gov-west-1";
 const identity: AwsIdentity = {
@@ -272,5 +284,103 @@ describe("ArcGIS Enterprise fixture account (end to end, mocked)", () => {
     }
     const shuffled = await runFixtureScan(shufflePages);
     expect(serialize(shuffled.graph)).toBe(serialize(scan.graph));
+  });
+});
+
+describe("ArcGIS Enterprise Maritime view (end to end, mocked)", () => {
+  let rules: RulesConfig;
+  let declared: ReturnType<typeof withDeclaredDependencies>;
+  let view: ReturnType<typeof subsystemView>;
+  const maritime = async (shape: Parameters<typeof runFixtureScan>[0]) => {
+    const scan = await runFixtureScan(shape);
+    const withDeclared = withDeclaredDependencies(scan.graph, rules);
+    return { withDeclared, view: subsystemView(withDeclared.graph, deriveTagKeys(rules), "Maritime") };
+  };
+  const serializeView = (selected: ReturnType<typeof subsystemView>): string =>
+    `${JSON.stringify({ entries: selected.entries, edges: selected.graph.edges }, null, 2)}
+`;
+  const roleOf = (id: string): string | undefined => {
+    const entry = view.entries.find((candidate) => candidate.id === id);
+    return entry === undefined ? undefined : [entry.role, entry.flag, entry.subsystem].filter(Boolean).join(" ");
+  };
+  const instance = (name: string): string => ec2Arn(`instance/i-fixture-egis-${name}`);
+  const declaredTargets = (name: string): string[] =>
+    view.graph.edges
+      .filter((edge) => edge.source === instance(name) && edge.kind === "connects-to")
+      .map((edge) => edge.target)
+      .sort();
+
+  beforeEach(async () => {
+    const response = await loadRules({ userPath: resolve(repositoryRoot, "missing.yaml"), examplePath: bundledExampleRulesPath });
+    if (response.status !== "ok") {
+      throw new Error("the bundled example rules are invalid");
+    }
+    rules = response.rules;
+    ({ withDeclared: declared, view } = await maritime((pages) => [...pages]));
+  });
+
+  test("matches the Maritime view golden byte for byte", async () => {
+    if (process.env.WRITE_GOLDEN === "1") {
+      await writeFile(viewGoldenPath, serializeView(view));
+    }
+    expect(serializeView(view)).toBe(await readFile(viewGoldenPath, "utf8"));
+  });
+
+  test("draws ALB → target group → web, web → Portal, Server, Notebook, and Server → data store, RDS, S3 from tags", () => {
+    expect(view.graph.edges.filter((edge) => edge.source === alb && edge.kind === "lb-target").map((edge) => edge.target)).toEqual([
+      targetGroup,
+    ]);
+    expect(
+      view.graph.edges.filter((edge) => edge.source === targetGroup && edge.kind === "lb-target").map((edge) => edge.target).sort(),
+    ).toEqual([instance("web-01"), instance("web-02")]);
+    for (const web of ["web-01", "web-02"]) {
+      expect(declaredTargets(web)).toEqual([instance("notebook-01"), instance("portal-01"), instance("server-01")]);
+    }
+    expect(declaredTargets("server-01")).toEqual(
+      [instance("datastore-01"), rds, "arn:aws-us-gov:s3:::egis-server-objectstore"].sort(),
+    );
+    expect(declaredTargets("portal-01")).toEqual(["arn:aws-us-gov:s3:::egis-portal-content"]);
+  });
+
+  test("labels the shared RDS, flags the untagged target group, and keeps the Portal a member", () => {
+    expect(roleOf(rds)).toBe("shared Shared");
+    expect(roleOf(targetGroup)).toBe("member needs-subsystem-tag");
+    expect(roleOf(instance("portal-01"))).toBe("member");
+    expect(roleOf(alb)).toBe("member");
+  });
+
+  test("shows the Imagery host only as a shared inbound caller of the Portal (spec rule 4)", () => {
+    expect(roleOf(instance("imagery-01"))).toBe("shared Imagery");
+    expect(view.graph.edges.filter((edge) => edge.source === instance("imagery-01")).map((edge) => edge.target)).toEqual([
+      instance("portal-01"),
+    ]);
+  });
+
+  test("lists the unresolved license server as an external stub", () => {
+    const stub = "external:declared:egis-license-server";
+    expect(roleOf(stub)).toBe("shared");
+    expect(declaredTargets("notebook-01")).toEqual([stub]);
+    expect(declared.resolutions.filter((resolution) => resolution.status === "unresolved").map((resolution) => resolution.reference)).toEqual([
+      "egis-license-server",
+    ]);
+    expect(declared.resolutions.filter((resolution) => resolution.status === "ambiguous")).toEqual([]);
+  });
+
+  test("adds the NAT, internet gateway, and S3 endpoint as routing context", () => {
+    for (const id of [
+      ec2Arn("natgateway/nat-fixture-egis"),
+      ec2Arn("internet-gateway/igw-fixture-egis"),
+      ec2Arn("vpc-endpoint/vpce-fixture-egis-s3"),
+      vpc,
+    ]) {
+      expect(roleOf(id)).toBe("context");
+    }
+  });
+
+  test("produces the identical view from shuffled pages and arrays", async () => {
+    for (const mock of mocks.splice(0)) {
+      mock.restore();
+    }
+    expect(serializeView((await maritime(shufflePages)).view)).toBe(serializeView(view));
   });
 });

@@ -31,7 +31,7 @@
             },
             {
               "Key": "EGIS.Subsystem",
-              "Value": "Maritime"
+              "Value": "Shared"
             }
           ]
         }

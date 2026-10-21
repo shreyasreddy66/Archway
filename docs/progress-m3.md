@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: 4.1 Maritime view golden on the ArcGIS fixture account
+NEXT: Milestone 3 completion gate, then plan-m4.md
 
 ## Run summary
 
@@ -360,3 +360,49 @@ NEXT: 4.1 Maritime view golden on the ArcGIS fixture account
   return while node positions stay unchanged. 772 tests pass.
 - New dependencies: none.
 - Golden files: none.
+
+### Task 4.1 — Maritime view golden on the ArcGIS fixture account
+
+- Summary: Extended the ArcGIS fixture account. The generator was rerun, and
+  the README was updated:
+  - RDS is tagged `Shared`;
+  - new host `egis-imagery-01` (Imagery) connects to the Portal;
+  - the target group lost its sub-system tag;
+  - Notebook references the non-existent `egis-license-server`.
+
+  The Server's ConnectsTo already used the spec form
+  `egis-datastore-01:rds:egis-pg-rds:egis-server-objectstore`. The end-to-end
+  test now also builds the Maritime view with the bundled example rules,
+  using the same fully mocked registry scan (no network).
+- **Plan correction (spec wins):** the plan said the Imagery host would be
+  hidden. Spec rule 4 includes direct callers one hop inbound, so it appears
+  as `shared`, labelled Imagery. The plan text is annotated.
+- Files: `backend/src/scan/arcgisEnterprise.test.ts`,
+  `fixtures/aws/accounts/arcgis-enterprise/**` (instances, RDS, tagging,
+  README), `fixtures/golden/arcgis-enterprise-graph.json` (changed),
+  `fixtures/golden/arcgis-enterprise-maritime-view.json` (new),
+  `docs/plan-m3.md`.
+- Tests:
+  - the view golden matches byte for byte;
+  - edges run ALB → target group → both web hosts, each web → Notebook,
+    Portal, Server, Server → data store, RDS (via `rds:` prefix), and object
+    store, and Portal → content bucket;
+  - RDS is `shared Shared`;
+  - the target group is a member flagged `needs-subsystem-tag`;
+  - Portal and ALB are members;
+  - the Imagery host is shared, with only its Portal edge;
+  - the license-server stub is shared and listed as unresolved, with no
+    ambiguous references;
+  - NAT, IGW, S3 endpoint, and VPC are context;
+  - shuffled pages and arrays give an identical view.
+
+  779 tests pass.
+- Golden files:
+  - **Changed** `arcgis-enterprise-graph.json`: an intended fixture change
+    (tags only, plus the new Imagery host and its reachability peers).
+  - **New** `arcgis-enterprise-maritime-view.json`: 11 members, 3 shared, 17
+    context, 33 edges.
+
+  Regenerate either only with
+  `WRITE_GOLDEN=1 npm test -w backend -- arcgisEnterprise`.
+- New dependencies: none.
