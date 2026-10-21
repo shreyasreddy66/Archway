@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: 3.3 Inbound callers
+NEXT: 3.4 Muted routing context
 
 ## Run summary
 
@@ -242,5 +242,26 @@ NEXT: 3.3 Inbound callers
   pass-through; stop with label; stubs shared; route edges not followed;
   cycles terminate; only tagged starts; deterministic under shuffling. 757
   tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 3.3 — Inbound callers
+
+- Summary: `subsystemView` adds one hop of inbound callers. These are the
+  sources of dependency edges into members that are not members themselves,
+  drawn as `shared` with their own sub-system label when they are tagged.
+  When a caller is a target group, every load balancer forwarding to it is
+  added too (D8). Members keep their role, callers of callers are left out,
+  and context nodes are never callers.
+- Files: `shared/src/subsystems/subsystemView.ts` (+ test).
+- Tests:
+  - the target group plus the ALB and NLB in front of it are shared, with
+    labels;
+  - callers of callers are excluded;
+  - a caller that is itself a member stays a member;
+  - deterministic under shuffling.
+
+  The Task 3.2 "Imagery" expectation now also contains the untagged caller
+  `app`, shared, as this task intends. 760 tests pass.
 - New dependencies: none.
 - Golden files: none.

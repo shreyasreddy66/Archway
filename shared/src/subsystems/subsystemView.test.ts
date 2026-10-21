@@ -73,16 +73,65 @@ describe("subsystemView members and the stop rule", () => {
     expect(subsystemView(cyclic, keys, "Maritime").entries).toEqual(subsystemView(graph, keys, "Maritime").entries);
   });
 
-  test("starts only from resources tagged with the value", () => {
+  test("starts only from resources tagged with the value, plus one hop of inbound callers", () => {
     expect(roles(subsystemView(graph, keys, "Imagery").entries)).toEqual({
       [shared]: "member",
       [beyond]: "member needs-subsystem-tag",
       [unrelated]: "member",
+      [app]: "shared",
     });
     expect(subsystemView(graph, keys, "Nothing").entries).toEqual([]);
   });
 
   test("is deterministic under shuffled input", () => {
     expect(subsystemView(shuffledGraph(graph), keys, "Maritime")).toEqual(subsystemView(graph, keys, "Maritime"));
+  });
+});
+
+describe("subsystemView inbound callers", () => {
+  const alb = elbArn("loadbalancer/app/web-alb/x");
+  const nlb = elbArn("loadbalancer/net/other/x");
+  const caller = ec2Arn("instance/i-caller");
+  const callerOfCaller = ec2Arn("instance/i-caller-of-caller");
+  const inbound: Graph = {
+    nodes: [
+      node({ id: web, type: "ec2:instance", tags: tags("Maritime") }),
+      node({ id: tg, type: "elb:target-group" }),
+      node({ id: alb, type: "elb:load-balancer", tags: tags("Shared") }),
+      node({ id: nlb, type: "elb:load-balancer" }),
+      node({ id: caller, type: "ec2:instance", tags: tags("Imagery") }),
+      node({ id: callerOfCaller, type: "ec2:instance", tags: tags("Imagery") }),
+    ],
+    edges: [
+      edge(alb, tg, "lb-target"),
+      edge(nlb, tg, "lb-target"),
+      edge(tg, web, "lb-target"),
+      edge(caller, web, "connects-to", "declared"),
+      edge(callerOfCaller, caller, "connects-to", "declared"),
+    ],
+  };
+
+  test("adds the target group and every load balancer in front of it as one caller (D8)", () => {
+    expect(roles(subsystemView(inbound, keys, "Maritime").entries)).toEqual({
+      [web]: "member",
+      [tg]: "shared",
+      [alb]: "shared Shared",
+      [nlb]: "shared",
+      [caller]: "shared Imagery",
+    });
+  });
+
+  test("callers of callers are not included, and members keep their role", () => {
+    const view = roles(subsystemView(inbound, keys, "Maritime").entries);
+    expect(view[callerOfCaller]).toBeUndefined();
+    const tagged: Graph = {
+      ...inbound,
+      nodes: inbound.nodes.map((entry) => (entry.id === caller ? { ...entry, tags: tags("Maritime") } : entry)),
+    };
+    expect(roles(subsystemView(tagged, keys, "Maritime").entries)[caller]).toBe("member");
+  });
+
+  test("is deterministic under shuffled input", () => {
+    expect(subsystemView(shuffledGraph(inbound), keys, "Maritime")).toEqual(subsystemView(inbound, keys, "Maritime"));
   });
 });

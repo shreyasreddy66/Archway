@@ -351,7 +351,7 @@ Tests to add:
 - Cycles terminate.
 - Deterministic under shuffling.
 
-#### [ ] Task 3.3 — Inbound callers (40 min)
+#### [x] Task 3.3 — Inbound callers (40 min)
 
 Extend `subsystemView`: add one hop of inbound callers, styled `shared`.
 These are the sources of dependency edges into members that are not already

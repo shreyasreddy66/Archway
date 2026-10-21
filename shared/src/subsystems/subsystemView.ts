@@ -84,8 +84,40 @@ const followDependencies = (
   return entries;
 };
 
+/**
+ * One hop of inbound callers into members, drawn as shared. A target group and
+ * the load balancers forwarding to it count as one caller (decision D8).
+ */
+const addInboundCallers = (graph: Graph, tagKeys: SubsystemTagKeys, entries: Map<string, ViewEntry>): void => {
+  const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+  const dependencies = graph.edges.filter(isDependency);
+  const addShared = (id: string): void => {
+    const caller = byId.get(id);
+    if (caller === undefined || entries.has(id) || isContextNode(caller)) {
+      return;
+    }
+    const callerValue = subsystemOf(caller, tagKeys);
+    entries.set(id, callerValue === undefined ? { id, role: "shared" } : { id, role: "shared", subsystem: callerValue });
+  };
+  const memberIds = new Set([...entries.values()].filter((entry) => entry.role === "member").map((entry) => entry.id));
+  const callers = [
+    ...new Set(dependencies.filter((edge) => memberIds.has(edge.target) && !memberIds.has(edge.source)).map((edge) => edge.source)),
+  ].sort(compareText);
+  for (const callerId of callers) {
+    addShared(callerId);
+    if (byId.get(callerId)?.type === "elb:target-group") {
+      dependencies
+        .filter((edge) => edge.target === callerId && edge.kind === "lb-target")
+        .map((edge) => edge.source)
+        .sort(compareText)
+        .forEach(addShared);
+    }
+  }
+};
+
 /** The sub-system view for `value`: which nodes are drawn, and how. Pure and order-independent. */
 export const subsystemView = (graph: Graph, tagKeys: SubsystemTagKeys, value: string): SubsystemView => {
   const entries = followDependencies(graph, tagKeys, value);
+  addInboundCallers(graph, tagKeys, entries);
   return { entries: [...entries.values()].sort((left, right) => compareText(left.id, right.id)) };
 };
