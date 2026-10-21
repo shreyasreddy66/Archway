@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 7.2 Search
+NEXT: 7.3 Minimap
 
 ## Run summary
 
@@ -592,6 +592,30 @@ NEXT: 7.2 Search
   prefix lists, self, and an uncarried group; unknown when groups are missing;
   untouched resources without groups; port formatting; identical edge set with
   and without reachability. 662 tests pass.
+- Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 7.1 — Side panel
+
+- Summary: Added `SidePanel` (an `aside` named "Resource details" in the
+  shell's end panel). It shows the name, type, ID, region, and AZ, every
+  attribute in compact text, tags with "Tags unknown" distinct from "No
+  tags", and Inbound/Outbound reachability tables (peer, protocol, ports, via
+  group) or "Reachability unknown". For route tables it also lists blackhole
+  routes. The canvas selects a node on click or on Enter when the node
+  itself is focused. The panel focuses its heading on open; Escape or "Close
+  details" closes it and returns focus to the node.
+- Files: `frontend/src/features/details/SidePanel.tsx` (+ test),
+  `frontend/src/diagram/ArchitectureCanvas.tsx`, `frontend/src/App.tsx`,
+  `frontend/src/styles.css`.
+- Tests: attributes, tags, and reachability tables with ports; unknown vs no
+  tags; unknown reachability and blackhole routes; heading focus, Escape and
+  button close; compact attribute text; canvas selection by click and by
+  Enter. Built-app check with a stubbed local server (no AWS): Enter on an
+  expanded group member opened the panel with attributes, tags, and
+  reachability; Escape closed it and focus returned to the node; no console
+  errors. 668 tests pass.
 - Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none.

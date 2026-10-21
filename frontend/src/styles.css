@@ -205,3 +205,52 @@ calcite-shell {
   outline: 2px solid var(--calcite-color-brand);
   outline-offset: 2px;
 }
+
+.side-panel {
+  display: grid;
+  gap: var(--calcite-spacing-md);
+  padding: var(--calcite-spacing-md);
+  overflow-wrap: anywhere;
+}
+
+.side-panel h2,
+.side-panel h3 {
+  margin: 0;
+}
+
+.side-panel h3 {
+  font-size: var(--calcite-font-size-md);
+}
+
+.details-list {
+  display: grid;
+  gap: var(--calcite-spacing-xs);
+  margin: 0;
+}
+
+.details-list dt {
+  color: var(--calcite-color-text-3);
+  font-size: var(--calcite-font-size-xs);
+}
+
+.details-list dd {
+  margin: 0;
+}
+
+.details-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--calcite-font-size-sm);
+}
+
+.details-table caption {
+  text-align: start;
+  font-weight: var(--calcite-font-weight-bold);
+}
+
+.details-table th,
+.details-table td {
+  padding: var(--calcite-spacing-xxs) var(--calcite-spacing-xs);
+  border-bottom: 1px solid var(--calcite-color-border-3);
+  text-align: start;
+}

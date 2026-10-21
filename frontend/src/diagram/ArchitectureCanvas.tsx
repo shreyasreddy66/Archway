@@ -26,6 +26,8 @@ export type ArchitectureCanvasProps = Readonly<{
   layout?: ElkLayout;
   /** Called after a fit-to-screen request completes. */
   onFitView?: () => void;
+  /** Called when a node is selected by click or by Enter on a focused node. */
+  onSelectNode?: (nodeId: string) => void;
 }>;
 
 const FitButton = ({ onFitView }: Readonly<{ onFitView: (() => void) | undefined }>) => {
@@ -41,7 +43,7 @@ const FitButton = ({ onFitView }: Readonly<{ onFitView: (() => void) | undefined
   );
 };
 
-const CanvasBody = ({ graph, layout, onFitView }: ArchitectureCanvasProps) => {
+const CanvasBody = ({ graph, layout, onFitView, onSelectNode }: ArchitectureCanvasProps) => {
   const [geometry, setGeometry] = useState<LayoutNode[] | undefined>();
   const [failed, setFailed] = useState(false);
   // Groups start collapsed (decision C8); this holds the ones the user expanded.
@@ -112,8 +114,21 @@ const CanvasBody = ({ graph, layout, onFitView }: ArchitectureCanvasProps) => {
       <div className="canvas-toolbar">
         <FitButton onFitView={onFitView} />
       </div>
-      <div className="canvas-flow">
+      <div
+        className="canvas-flow"
+        onKeyDown={(event) => {
+          const target = event.target;
+          if (event.key !== "Enter" || !(target instanceof HTMLElement)) {
+            return;
+          }
+          const nodeId = target.closest<HTMLElement>(".react-flow__node")?.dataset.id;
+          if (nodeId !== undefined && target.classList.contains("react-flow__node")) {
+            onSelectNode?.(nodeId);
+          }
+        }}
+      >
         <ReactFlow
+          onNodeClick={(_event, node) => onSelectNode?.(node.id)}
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}

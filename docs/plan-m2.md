@@ -674,7 +674,7 @@ Tests to add:
 
 ### 7. Interaction
 
-#### Task 7.1 — Side panel (55 min)
+#### [x] Task 7.1 — Side panel (55 min)
 
 Add a Calcite side panel that opens on node selection (click, or Enter on a
 focused node). It shows attributes, tags with read state ("Tags unknown"

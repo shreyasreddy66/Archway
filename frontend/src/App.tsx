@@ -17,6 +17,7 @@ import AccountForm, { type ConfirmedAccount } from "./features/account/AccountFo
 import ScanAge from "./features/scan/ScanAge.js";
 import ScanControls from "./features/scan/ScanControls.js";
 import ArchitectureCanvas from "./diagram/ArchitectureCanvas.js";
+import SidePanel from "./features/details/SidePanel.js";
 
 export type AppProps = Readonly<{
   error?: string;
@@ -30,6 +31,18 @@ export type AppProps = Readonly<{
 const App = ({ error, loading = false, client, now = () => new Date() }: AppProps) => {
   const [account, setAccount] = useState<ConfirmedAccount | undefined>();
   const [scan, setScan] = useState<Scan | undefined>();
+  const [selectedId, setSelectedId] = useState<string | undefined>();
+  const selected = scan?.graph.nodes.find((node) => node.id === selectedId);
+  const closeDetails = (): void => {
+    const nodeId = selectedId;
+    setSelectedId(undefined);
+    // Return focus to the node that opened the panel.
+    if (nodeId !== undefined) {
+      requestAnimationFrame(() => {
+        [...document.querySelectorAll<HTMLElement>(".react-flow__node")].find((element) => element.dataset.id === nodeId)?.focus();
+      });
+    }
+  };
   return (
     <div className="app-root" role="application" aria-label="AWS Architecture Diagrammer">
       <CalciteShell>
@@ -72,7 +85,7 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
             {client !== undefined && account !== undefined ? (
               <ScanControls client={client} account={account} onScanLoaded={(loaded) => setScan(loaded)} />
             ) : null}
-            {!loading && error === undefined && scan !== undefined ? <ArchitectureCanvas graph={scan.graph} /> : null}
+            {!loading && error === undefined && scan !== undefined ? <ArchitectureCanvas graph={scan.graph} onSelectNode={setSelectedId} /> : null}
             {!loading && error === undefined && scan === undefined ? (
               <section aria-label="Diagram workspace" className="canvas-placeholder">
                 <p>Choose an account and regions to begin.</p>
@@ -80,6 +93,11 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
             ) : null}
           </main>
         </CalcitePanel>
+        {selected === undefined ? null : (
+          <CalciteShellPanel slot="panel-end" position="end" widthScale="m">
+            <SidePanel node={selected} onClose={closeDetails} />
+          </CalciteShellPanel>
+        )}
       </CalciteShell>
     </div>
   );
