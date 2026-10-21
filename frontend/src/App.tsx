@@ -10,7 +10,7 @@ import {
 } from "@esri/calcite-components-react";
 import { useMemo, useState } from "react";
 
-import { subsystemIndex, withDeclaredDependencies, type Scan } from "@aws-diagrammer/shared";
+import { subsystemIndex, subsystemView, withDeclaredDependencies, type Scan } from "@aws-diagrammer/shared";
 
 import type { ApiClient } from "./api/client.js";
 import AccountForm, { type ConfirmedAccount } from "./features/account/AccountForm.js";
@@ -55,6 +55,21 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
     () => (view === undefined || ready === undefined ? undefined : subsystemIndex(view.graph, ready.tagKeys)),
     [view, ready],
   );
+  const selection = useMemo(
+    () =>
+      view === undefined || ready === undefined || subsystem === allResources
+        ? undefined
+        : subsystemView(view.graph, ready.tagKeys, subsystem),
+    [view, ready, subsystem],
+  );
+  const roles = useMemo(
+    () => (selection === undefined ? undefined : new Map(selection.entries.map((entry) => [entry.id, entry]))),
+    [selection],
+  );
+  const revealHidden = (nodeId: string): void => {
+    setSubsystem(allResources);
+    setCenterRequest({ nodeId });
+  };
   const selected = view?.graph.nodes.find((node) => node.id === selectedId);
   const nameOf = (nodeId: string): string => view?.graph.nodes.find((node) => node.id === nodeId)?.name ?? nodeId;
   const closeDetails = (): void => {
@@ -114,7 +129,14 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
             {subsystems === undefined ? null : (
               <SubsystemPicker index={subsystems} value={subsystem} onChange={setSubsystem} />
             )}
-            {!loading && error === undefined && scan !== undefined ? <ArchitectureCanvas graph={view?.graph ?? scan.graph} onSelectNode={setSelectedId} {...(centerRequest === undefined ? {} : { centerRequest })} /> : null}
+            {!loading && error === undefined && scan !== undefined ? <ArchitectureCanvas
+                graph={selection?.graph ?? view?.graph ?? scan.graph}
+                searchGraph={view?.graph ?? scan.graph}
+                onSelectNode={setSelectedId}
+                onRevealHidden={revealHidden}
+                {...(centerRequest === undefined ? {} : { centerRequest })}
+                {...(roles === undefined ? {} : { roles })}
+              /> : null}
             {!loading && error === undefined && scan === undefined ? (
               <section aria-label="Diagram workspace" className="canvas-placeholder">
                 <p>Choose an account and regions to begin.</p>

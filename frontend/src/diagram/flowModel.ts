@@ -1,4 +1,4 @@
-import { groupNodeTypes, type Graph, type Node } from "@aws-diagrammer/shared";
+import { groupNodeTypes, type Graph, type Node, type ViewEntry } from "@aws-diagrammer/shared";
 import { MarkerType, type Edge as FlowEdge, type Node as FlowNode } from "@xyflow/react";
 
 import { iconUrlFor } from "./awsIcons.js";
@@ -9,7 +9,26 @@ export type DiagramNodeData = {
   typeLabel: string;
   variant: string;
   icon: string | undefined;
+  /** Sub-system view role, flag, and the shared node's own sub-system (Task 3.5). */
+  role?: ViewEntry["role"];
+  flag?: ViewEntry["flag"];
+  subsystem?: string;
   [key: string]: unknown;
+};
+
+/** Role-dependent suffix for accessible names, e.g. ", shared, sub-system Imagery". */
+export const roleDescription = (entry: ViewEntry | undefined): string => {
+  if (entry === undefined || entry.role === "member") {
+    return entry?.flag === "needs-subsystem-tag"
+      ? ", needs a sub-system tag"
+      : entry?.flag === "tags-unreadable"
+        ? ", tags unreadable"
+        : "";
+  }
+  if (entry.role === "shared") {
+    return entry.subsystem === undefined ? ", shared" : `, shared, sub-system ${entry.subsystem}`;
+  }
+  return ", context";
 };
 
 export type DiagramNode = FlowNode<DiagramNodeData, "container" | "resource" | "resourceGroup">;
@@ -93,6 +112,7 @@ export const toFlowNodes = (
   graph: Graph,
   layout: readonly LayoutNode[],
   groups: GroupState | undefined = undefined,
+  roles: ReadonlyMap<string, ViewEntry> | undefined = undefined,
 ): DiagramNode[] => {
   const byId = new Map(graph.nodes.map((node) => [node.id, node]));
   const geometry = new Map(layout.map((entry) => [entry.id, entry]));
@@ -105,6 +125,15 @@ export const toFlowNodes = (
       const typeLabel = typeLabelFor(node.type);
       const isGroup = groupNodeTypes.includes(node.type);
       const memberCount = groups?.memberCounts.get(node.id);
+      const entry = roles?.get(node.id);
+      const roleData =
+        entry === undefined
+          ? {}
+          : {
+              role: entry.role,
+              ...(entry.flag === undefined ? {} : { flag: entry.flag }),
+              ...(entry.subsystem === undefined ? {} : { subsystem: entry.subsystem }),
+            };
       const groupData =
         isGroup && groups !== undefined
           ? {
@@ -121,14 +150,16 @@ export const toFlowNodes = (
           width: box.width,
           height: box.height,
           ...(box.parentId === undefined ? {} : { parentId: box.parentId, extent: "parent" as const }),
-          ariaLabel:
+          ariaLabel: `${
             isGroup && memberCount !== undefined
               ? `${typeLabel} ${node.name}, ${memberCount} instance${memberCount === 1 ? "" : "s"}`
-              : `${typeLabel} ${node.name}`,
+              : `${typeLabel} ${node.name}`
+          }${roleDescription(entry)}`,
+          ...(entry === undefined ? {} : { className: `diagram-node--${entry.role}` }),
           focusable: true,
           draggable: false,
           connectable: false,
-          data: { label: node.name, typeLabel, variant: variantFor(node), icon: iconUrlFor(node), ...groupData },
+          data: { label: node.name, typeLabel, variant: variantFor(node), icon: iconUrlFor(node), ...roleData, ...groupData },
         },
       ];
     })

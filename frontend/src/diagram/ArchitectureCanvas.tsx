@@ -1,4 +1,4 @@
-import { groupNodeTypes, type Graph } from "@aws-diagrammer/shared";
+import { groupNodeTypes, type Graph, type ViewEntry } from "@aws-diagrammer/shared";
 import { CalciteButton, CalciteLoader, CalciteNotice } from "@esri/calcite-components-react";
 import {
   Background,
@@ -8,7 +8,7 @@ import {
   useReactFlow,
   type NodeTypes,
 } from "@xyflow/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import SearchBox from "../features/search/SearchBox.js";
 import { toFlowEdges, toFlowNodes } from "./flowModel.js";
@@ -34,6 +34,12 @@ export type ArchitectureCanvasProps = Readonly<{
   onCentered?: (nodeId: string) => void;
   /** A request (new object each time) to center on and select a node, e.g. from the side panel. */
   centerRequest?: Readonly<{ nodeId: string }>;
+  /** Sub-system view roles for the drawn nodes; omitted for "All resources". */
+  roles?: ReadonlyMap<string, ViewEntry>;
+  /** The whole account, so search also finds resources the current view hides. */
+  searchGraph?: Graph;
+  /** Called when search picks a resource the current view hides. */
+  onRevealHidden?: (nodeId: string) => void;
 }>;
 
 const FitButton = ({ onFitView }: Readonly<{ onFitView: (() => void) | undefined }>) => {
@@ -47,6 +53,17 @@ const FitButton = ({ onFitView }: Readonly<{ onFitView: (() => void) | undefined
       Fit to screen
     </CalciteButton>
   );
+};
+
+/** Fits the viewport each time `token` changes (a new graph finished laying out). */
+const FitOnChange = ({ token }: Readonly<{ token: number }>) => {
+  const { fitView } = useReactFlow();
+  useEffect(() => {
+    if (token > 0) {
+      void fitView({ padding: 0.1 });
+    }
+  }, [token, fitView]);
+  return null;
 };
 
 /** Centers the viewport on the highlighted node once it is laid out. */
@@ -72,7 +89,17 @@ const CenterOn = ({
   return null;
 };
 
-const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered, centerRequest }: ArchitectureCanvasProps) => {
+const CanvasBody = ({
+  graph,
+  layout,
+  onFitView,
+  onSelectNode,
+  onCentered,
+  centerRequest,
+  roles,
+  searchGraph,
+  onRevealHidden,
+}: ArchitectureCanvasProps) => {
   const [geometry, setGeometry] = useState<LayoutNode[] | undefined>();
   const [failed, setFailed] = useState(false);
   // Groups start collapsed (decision C8); this holds the ones the user expanded.
@@ -87,12 +114,6 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered, center
     setHighlighted(nodeId);
     onSelectNode?.(nodeId);
   };
-  useEffect(() => {
-    if (centerRequest !== undefined) {
-      showResult(centerRequest.nodeId);
-    }
-    // Only a new request object re-centers; showResult changes on every render.
-  }, [centerRequest]);
   const visible = useMemo(() => collapseGroups(graph, expanded), [graph, expanded]);
   const memberCounts = useMemo(
     () =>
@@ -104,13 +125,25 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered, center
     [graph],
   );
 
-  // A new graph starts from scratch; re-layouts of the same graph (expanding a
-  // group) keep the canvas mounted so its viewport and centering survive.
+  // A new graph (another sub-system view, a rescan) resets groups and fits the
+  // viewport once laid out, but keeps the canvas mounted: the old geometry
+  // stays until the new layout lands, so React Flow is never torn down.
+  const mounted = useRef(false);
+  const fitPending = useRef(false);
+  const [fitToken, setFitToken] = useState(0);
   useEffect(() => {
-    setGeometry(undefined);
     setExpanded(new Set());
     setHighlighted(undefined);
+    fitPending.current = mounted.current;
+    mounted.current = true;
   }, [graph]);
+
+  useEffect(() => {
+    if (centerRequest !== undefined) {
+      showResult(centerRequest.nodeId);
+    }
+    // Only a new request object re-centers; showResult changes on every render.
+  }, [centerRequest]);
 
   useEffect(() => {
     let active = true;
@@ -119,6 +152,10 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered, center
       .then((result) => {
         if (active) {
           setGeometry(result);
+          if (fitPending.current) {
+            fitPending.current = false;
+            setFitToken((token) => token + 1);
+          }
         }
       })
       .catch(() => {
@@ -135,7 +172,10 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered, center
     () =>
       geometry === undefined
         ? []
-        : toFlowNodes(visible, geometry, {
+        : toFlowNodes(
+            visible,
+            geometry,
+            {
             expanded,
             memberCounts,
             onToggle: (groupId) =>
@@ -146,14 +186,18 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered, center
                 }
                 return next;
               }),
-          }),
-    [visible, geometry, expanded, memberCounts],
+            },
+            roles,
+          ),
+    [visible, geometry, expanded, memberCounts, roles],
   );
   const edges = useMemo(() => toFlowEdges(visible), [visible]);
   const displayedNodes = useMemo(
     () =>
       nodes.map((node) =>
-        node.id === highlighted ? { ...node, className: "diagram-node--highlight", selected: true } : node,
+        node.id === highlighted
+          ? { ...node, className: [node.className, "diagram-node--highlight"].filter(Boolean).join(" "), selected: true }
+          : node,
       ),
     [nodes, highlighted],
   );
@@ -172,7 +216,12 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered, center
     <>
       <div className="canvas-toolbar">
         <FitButton onFitView={onFitView} />
-        <SearchBox graph={graph} onSelect={showResult} />
+        <SearchBox
+          graph={searchGraph ?? graph}
+          onSelect={(nodeId) =>
+            graph.nodes.some((node) => node.id === nodeId) ? showResult(nodeId) : onRevealHidden?.(nodeId)
+          }
+        />
       </div>
       <div
         className="canvas-flow"
@@ -205,6 +254,7 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered, center
           <Controls showInteractive={false} aria-label="Zoom controls" />
           <Background gap={24} />
           <ZoomMinimap minZoom={0.1} maxZoom={2} />
+          <FitOnChange token={fitToken} />
           <CenterOn
             nodeId={highlighted}
             ready={nodes.some((node) => node.id === highlighted)}

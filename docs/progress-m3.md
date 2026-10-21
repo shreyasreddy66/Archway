@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: 3.5 Render the view
+NEXT: 3.6 Edge-kind legend
 
 ## Run summary
 
@@ -295,5 +295,49 @@ NEXT: 3.5 Render the view
   - deterministic under shuffling.
 
   764 tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 3.5 — Render the view
+
+- Summary: Choosing a sub-system draws `subsystemView(...).graph` with the
+  existing deterministic layout.
+  - Nodes get `diagram-node--member`, `--shared`, or `--context` classes.
+  - Shared resources get a dashed border and their sub-system label.
+  - Context is muted (opacity; colors are Calcite tokens).
+  - Flagged members show a "Needs a sub-system tag" or "Tags unreadable"
+    badge.
+  - Accessible names gain the role: ", shared, sub-system Imagery",
+    ", needs a sub-system tag", or ", context".
+  - Search runs over the whole account. Picking a hidden resource switches
+    to "All resources" and centers it.
+  - **Canvas fix:** a new graph no longer clears the geometry (which used to
+    swap React Flow for a loader). The previous layout stays until the new
+    one lands, then a `FitOnChange` helper fits the viewport. Switching
+    views or rescanning keeps the same canvas element. Group expansion and
+    the highlight still reset per graph, and center requests are applied
+    after that reset.
+- Files: `frontend/src/App.tsx`, `frontend/src/diagram/ArchitectureCanvas.tsx`
+  (+ test), `frontend/src/diagram/flowModel.ts`,
+  `frontend/src/diagram/nodes/ResourceNode.tsx`, `frontend/src/styles.css`.
+- Tests:
+  - role classes, flags, and accessible names (member, flagged, shared with
+    label, context);
+  - a hidden resource is absent;
+  - the badge and label render;
+  - All → Maritime → All keeps the same `.react-flow` element;
+  - the same view lays out identically twice;
+  - search reveals a hidden resource through `onRevealHidden`.
+
+  768 tests pass.
+- Built-app check (stub server, ArcGIS fixture, example rules):
+  - the picker shows "All resources" and "Maritime (12)";
+  - choosing Maritime gives 12 members and 16 context nodes, all 28 visible,
+    because the ALB spans both public subnets;
+  - the same React Flow element is kept;
+  - no console errors.
+- The plan listed `ContainerNode.tsx` and `SearchBox.tsx`; neither needed
+  changes, because role classes sit on the React Flow node wrapper and the
+  canvas handles hidden search results.
 - New dependencies: none.
 - Golden files: none.

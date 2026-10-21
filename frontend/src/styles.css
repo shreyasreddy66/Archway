@@ -326,3 +326,24 @@ calcite-shell {
 .diagram-resource--external-declared {
   border-style: dashed;
 }
+
+/* Sub-system view roles (Task 3.5): shared nodes keep full color with a dashed border; context is muted. */
+.diagram-node--shared .diagram-resource,
+.diagram-node--shared .diagram-group {
+  border: 2px dashed var(--calcite-color-border-input);
+}
+
+.diagram-node--context {
+  opacity: 0.55;
+}
+
+.diagram-resource__subsystem {
+  color: var(--calcite-color-text-2);
+  font-size: var(--calcite-font-size-xs);
+}
+
+.diagram-resource__badge {
+  color: var(--calcite-color-status-warning);
+  font-size: var(--calcite-font-size-xs);
+  font-weight: var(--calcite-font-weight-medium);
+}

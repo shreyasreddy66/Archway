@@ -1,5 +1,11 @@
 import { afterEach, beforeAll, describe, expect, jest, test } from "@jest/globals";
-import { graphSchema, withDeclaredDependencies, type Graph, type Node } from "@aws-diagrammer/shared";
+import {
+  graphSchema,
+  subsystemView,
+  withDeclaredDependencies,
+  type Graph,
+  type Node,
+} from "@aws-diagrammer/shared";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ElkNode } from "elkjs";
 import { existsSync } from "node:fs";
@@ -168,6 +174,90 @@ describe("declared dependencies on the canvas", () => {
       ).toBe(true),
     );
     expect(container.querySelector(".react-flow")).toBe(flow);
+  });
+});
+
+/** Golden graph plus web (Maritime) → untagged app → shared db (Imagery), and a hidden Imagery host. */
+const withSubsystems = async (): Promise<Graph> => {
+  const golden = await loadGoldenGraph();
+  const subnet = golden.nodes.find((node) => node.type === "ec2:subnet");
+  if (subnet === undefined) {
+    throw new Error("golden graph lacks a subnet");
+  }
+  const host = (name: string, tags: Record<string, string>): Node => ({
+    ...resource(`arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-${name}`, "ec2:instance", subnet.id),
+    name,
+    tags,
+    tagReadState: "known",
+  });
+  const nodes = [
+    ...golden.nodes,
+    host("web", { "Fixture.Subsystem": "Maritime", "Fixture.ConnectsTo": "app" }),
+    host("app", { Name: "app", "Fixture.ConnectsTo": "db" }),
+    host("db", { Name: "db", "Fixture.Subsystem": "Imagery" }),
+    host("imagery-only", { Name: "imagery-only", "Fixture.Subsystem": "Imagery" }),
+  ];
+  return withDeclaredDependencies(graphSchema.parse({ nodes, edges: [] }), fixtureRules).graph;
+};
+
+describe("sub-system views on the canvas", () => {
+  const keys = { subsystem: "Fixture.Subsystem" };
+
+  test("styles roles, badges, and accessible names", async () => {
+    const graph = await withSubsystems();
+    const view = subsystemView(graph, keys, "Maritime");
+    const roles = new Map(view.entries.map((entry) => [entry.id, entry]));
+    const nodes = toFlowNodes(view.graph, await layoutNetworkGraph(view.graph, deterministicLayout), undefined, roles);
+    const byName = (name: string) => nodes.find((node) => node.data.label === name);
+    expect(byName("web")).toMatchObject({ className: "diagram-node--member", ariaLabel: "EC2 instance web" });
+    expect(byName("app")).toMatchObject({ ariaLabel: "EC2 instance app, needs a sub-system tag" });
+    expect(byName("app")?.data.flag).toBe("needs-subsystem-tag");
+    expect(byName("db")).toMatchObject({
+      className: "diagram-node--shared",
+      ariaLabel: "EC2 instance db, shared, sub-system Imagery",
+    });
+    expect(byName("fixture-subnet")).toMatchObject({ className: "diagram-node--context" });
+    expect(byName("imagery-only")).toBeUndefined();
+  });
+
+  test("renders the badge and shared label, and switching views keeps the canvas element", async () => {
+    const graph = await withSubsystems();
+    const view = subsystemView(graph, keys, "Maritime");
+    const roles = new Map(view.entries.map((entry) => [entry.id, entry]));
+    const { container, rerender } = render(<ArchitectureCanvas graph={graph} layout={deterministicLayout} />);
+    await screen.findByText("imagery-only");
+    const flow = container.querySelector(".react-flow");
+    rerender(<ArchitectureCanvas graph={view.graph} layout={deterministicLayout} roles={roles} searchGraph={graph} />);
+    await waitFor(() => expect(screen.queryByText("imagery-only")).toBeNull());
+    expect(screen.getByText("Needs a sub-system tag")).not.toBeNull();
+    expect(screen.getByText("Imagery")).not.toBeNull();
+    expect(container.querySelector(".react-flow")).toBe(flow);
+    rerender(<ArchitectureCanvas graph={graph} layout={deterministicLayout} />);
+    await screen.findByText("imagery-only");
+    expect(container.querySelector(".react-flow")).toBe(flow);
+  });
+
+  test("lays the same view out identically twice", async () => {
+    const view = subsystemView(await withSubsystems(), keys, "Maritime");
+    expect(await layoutNetworkGraph(view.graph)).toEqual(await layoutNetworkGraph(view.graph));
+  });
+
+  test("search finds resources the view hides and asks to reveal them", async () => {
+    const graph = await withSubsystems();
+    const view = subsystemView(graph, keys, "Maritime");
+    const revealed: string[] = [];
+    render(
+      <ArchitectureCanvas
+        graph={view.graph}
+        layout={deterministicLayout}
+        searchGraph={graph}
+        onRevealHidden={(id) => revealed.push(id)}
+      />,
+    );
+    await screen.findByText("web");
+    fireEvent.change(screen.getByLabelText("Search resources"), { target: { value: "imagery-only" } });
+    fireEvent.click(await screen.findByRole("button", { name: /imagery-only/u }));
+    expect(revealed).toEqual(["arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-imagery-only"]);
   });
 });
 

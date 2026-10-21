@@ -397,7 +397,7 @@ Tests to add:
 - Security groups are never added.
 - Every visible node's parent is visible.
 
-#### [ ] Task 3.5 — Render the view (55 min)
+#### [x] Task 3.5 — Render the view (55 min)
 
 Selecting a sub-system lays out and draws only the visible nodes, using the
 existing deterministic layout:

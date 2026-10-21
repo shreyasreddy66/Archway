@@ -10,6 +10,14 @@ const ResourceNode = ({ data }: NodeProps<DiagramNode>) => (
     <div className="diagram-resource__text">
       <span className="diagram-resource__label">{data.label}</span>
       <span className="diagram-resource__type">{data.typeLabel}</span>
+      {data.role === "shared" && data.subsystem !== undefined ? (
+        <span className="diagram-resource__subsystem">{data.subsystem}</span>
+      ) : null}
+      {data.flag === undefined ? null : (
+        <span className="diagram-resource__badge">
+          {data.flag === "needs-subsystem-tag" ? "Needs a sub-system tag" : "Tags unreadable"}
+        </span>
+      )}
     </div>
     <Handle type="source" position={Position.Right} className="diagram-handle" isConnectable={false} />
   </div>
