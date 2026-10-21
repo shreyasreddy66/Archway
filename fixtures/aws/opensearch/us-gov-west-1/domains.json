@@ -1,0 +1,50 @@
+{
+  "pages": [
+    {
+      "DomainStatusList": [
+        {
+          "DomainId": "111122223333/fixture-logs",
+          "DomainName": "fixture-logs",
+          "ARN": "arn:aws-us-gov:es:us-gov-west-1:111122223333:domain/fixture-logs",
+          "EngineVersion": "OpenSearch_2.19",
+          "Processing": false,
+          "Deleted": false,
+          "AccessPolicies": "{\"fixture\":\"policy-never-stored\"}",
+          "VPCOptions": {
+            "VPCId": "vpc-fixture-a",
+            "SubnetIds": [
+              "subnet-fixture-a3",
+              "subnet-fixture-a2"
+            ],
+            "SecurityGroupIds": [
+              "sg-fixture-search"
+            ]
+          },
+          "ClusterConfig": {
+            "InstanceType": "r7g.large.search",
+            "InstanceCount": 2,
+            "ZoneAwarenessEnabled": true
+          }
+        },
+        {
+          "DomainId": "111122223333/fixture-public",
+          "DomainName": "fixture-public",
+          "ARN": "arn:aws-us-gov:es:us-gov-west-1:111122223333:domain/fixture-public",
+          "EngineVersion": "Elasticsearch_7.10",
+          "Processing": false,
+          "Deleted": false,
+          "ClusterConfig": {
+            "InstanceType": "t3.small.search",
+            "InstanceCount": 1
+          }
+        },
+        {
+          "DomainId": "111122223333/fixture-deleted",
+          "DomainName": "fixture-deleted",
+          "ARN": "arn:aws-us-gov:es:us-gov-west-1:111122223333:domain/fixture-deleted",
+          "Deleted": true
+        }
+      ]
+    }
+  ]
+}

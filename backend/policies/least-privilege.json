@@ -130,6 +130,15 @@
         "elasticache:DescribeReplicationGroups"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "DescribeOpenSearch",
+      "Effect": "Allow",
+      "Action": [
+        "es:DescribeDomains",
+        "es:ListDomainNames"
+      ],
+      "Resource": "*"
     }
   ]
 }

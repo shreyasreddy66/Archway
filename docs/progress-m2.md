@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 3.1 Load balancer to target group to target edges
+NEXT: 3.2 Transit gateway attachments and VPC peering
 
 ## Run summary
 
@@ -350,4 +350,24 @@ NEXT: 3.1 Load balancer to target group to target edges
   `elasticache:DescribeReplicationGroups`.
 - New dependencies: `@aws-sdk/client-elasticache@3.1153.0` (read-only
   ElastiCache API).
+- Golden files: none.
+
+### Task 2.12 — OpenSearch domains
+
+- Summary: Added the OpenSearch collector (`ListDomainNames`, then
+  `DescribeDomains` in batches of five; IAM prefix `es`, decision C16).
+  Domains record engine version (OpenSearch or legacy Elasticsearch), cluster
+  size, zone awareness, and, for VPC domains, VPC, subnets, and security
+  groups. Public domains carry no subnets, so they go to the regional band.
+  Deleted domains are skipped. Access policies are never parsed.
+- Files: `backend/src/collectors/opensearch.ts` (+ test), `registry.ts`
+  (+ test), `fixtures/aws/opensearch/**`, `allowedCommands.ts` (+ test
+  expectation), `least-privilege.json`, `backend/package.json`, lockfile.
+- Tests: standard collector suite (reordering via reversed domain-name
+  order, since the listing is unpaginated); VPC/public/deleted handling;
+  batches of five (the mock rejects larger batches); access policies absent.
+  617 tests pass.
+- Commands added to the allowlist: `es:ListDomainNames`, `es:DescribeDomains`.
+- New dependencies: `@aws-sdk/client-opensearch@3.1153.0` (read-only
+  OpenSearch API).
 - Golden files: none.

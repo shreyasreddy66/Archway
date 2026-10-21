@@ -465,7 +465,7 @@ Tests to add:
 
 Dependency justification to report: `@aws-sdk/client-elasticache`.
 
-#### Task 2.12 — OpenSearch domains (40 min)
+#### [x] Task 2.12 — OpenSearch domains (40 min)
 
 Add `opensearch.ts` for domains (engine version, VPC subnets and security
 groups, or public). The IAM prefix is `es` (decision C16).

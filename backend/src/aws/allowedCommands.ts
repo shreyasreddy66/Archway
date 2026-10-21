@@ -14,6 +14,16 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "es:DescribeDomains",
+    command: "DescribeDomainsCommand",
+    module: "@aws-sdk/client-opensearch",
+  },
+  {
+    action: "es:ListDomainNames",
+    command: "ListDomainNamesCommand",
+    module: "@aws-sdk/client-opensearch",
+  },
+  {
     action: "elasticache:DescribeCacheClusters",
     command: "DescribeCacheClustersCommand",
     module: "@aws-sdk/client-elasticache",

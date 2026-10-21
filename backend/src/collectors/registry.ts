@@ -10,6 +10,7 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { S3Client } from "@aws-sdk/client-s3";
 import { EFSClient } from "@aws-sdk/client-efs";
 import { ElastiCacheClient } from "@aws-sdk/client-elasticache";
+import { OpenSearchClient } from "@aws-sdk/client-opensearch";
 import type { AwsIdentity } from "@aws-diagrammer/shared";
 import type { AwsCredentialIdentityProvider } from "@smithy/types";
 
@@ -30,6 +31,7 @@ import { collectDynamoDbRegion, dynamodbCollector } from "./dynamodb.js";
 import { collectS3, s3Collector } from "./s3.js";
 import { collectEfsRegion, efsCollector } from "./efs.js";
 import { collectElastiCacheRegion, elasticacheCollector } from "./elasticache.js";
+import { collectOpenSearchRegion, opensearchCollector } from "./opensearch.js";
 import { collectTaggingRegion, taggingCollector } from "./tagging.js";
 
 export type SdkClientConfig = AwsClientRuntimeConfig & Readonly<{ credentials: AwsCredentialIdentityProvider }>;
@@ -109,6 +111,11 @@ export const collectorRegistry: readonly CollectorDefinition[] = [
     ...elasticacheCollector,
     collect: async (environment) =>
       collectElastiCacheRegion(new ElastiCacheClient(await environment.clientConfig("elasticache")), environment.context),
+  },
+  {
+    ...opensearchCollector,
+    collect: async (environment) =>
+      collectOpenSearchRegion(new OpenSearchClient(await environment.clientConfig("es")), environment.context),
   },
   {
     ...taggingCollector,

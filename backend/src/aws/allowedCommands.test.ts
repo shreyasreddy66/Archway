@@ -183,6 +183,8 @@ describe("AWS SDK command allowlist", () => {
       "elasticloadbalancing:DescribeLoadBalancers",
       "elasticloadbalancing:DescribeTargetGroups",
       "elasticloadbalancing:DescribeTargetHealth",
+      "es:DescribeDomains",
+      "es:ListDomainNames",
       "iam:ListAccountAliases",
       "lambda:ListFunctions",
       "rds:DescribeDBClusters",
