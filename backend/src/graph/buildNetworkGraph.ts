@@ -13,6 +13,7 @@ import { gatewayEndpointEdges } from "./gatewayEndpointEdges.js";
 import { assignGroupMembers } from "./groups.js";
 import { loadBalancerEdges } from "./loadBalancerEdges.js";
 import { assignRegionalBand, placeResources, regionalBandType } from "./placement.js";
+import { computeReachability } from "./reachability.js";
 
 export type NetworkGraphInput = Readonly<{
   partition: AwsPartition;
@@ -113,7 +114,15 @@ export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphI
     (az, vpcNodeId) => azContainerId(partition, az, vpcNodeId),
   );
   const banded = assignRegionalBand(located.nodes, (region) => regionalBandId(partition, region));
-  const resources = banded.nodes;
+  const securityGroups = results
+    .flatMap((result) => result.securityGroups ?? [])
+    .sort(
+      compareBy(
+        (group) => group.region,
+        (group) => group.groupId,
+      ),
+    );
+  const resources = computeReachability(banded.nodes, securityGroups);
   const placed = resources.map((node) => placeNode(node, partition));
 
   const containers = new Map<string, Node>();
@@ -169,13 +178,5 @@ export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphI
       ),
     );
 
-  const securityGroups = results
-    .flatMap((result) => result.securityGroups ?? [])
-    .sort(
-      compareBy(
-        (group) => group.region,
-        (group) => group.groupId,
-      ),
-    );
   return { graph: graphSchema.parse({ nodes, edges }), warnings, securityGroups };
 };

@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 7.1 Side panel
+NEXT: 7.2 Search
 
 ## Run summary
 
@@ -567,5 +567,31 @@ NEXT: 7.1 Side panel
   nodes/edges; denied read; scan valid with and without the table. 656 tests
   pass.
 - Commands added to the allowlist: `ec2:DescribeSecurityGroups`.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 6.2 — Compute per-resource reachability
+
+- Summary: Added a shared `reachabilitySchema` and the pure
+  `computeReachability`, wired into `buildNetworkGraph` after placement.
+  Every resource with `securityGroupIds` gets a `reachability` attribute:
+  inbound sources and outbound destinations with protocol and port text
+  (`all`, single port, or range), deduplicated and sorted (decision C11).
+  Peers are classified as follows:
+  - CIDRs, IPv6 ranges, and prefix lists are listed as-is;
+  - referenced groups expand to the resources carrying them (with names);
+  - a group nothing carries stays a security-group peer;
+  - a group referencing itself is "self".
+
+  The state is "unknown" when any of the resource's groups were not read.
+  No edges are created.
+- Files: `shared/src/schema/reachability.ts`, `shared/src/index.ts`,
+  `backend/src/graph/reachability.ts` (+ test),
+  `backend/src/graph/buildNetworkGraph.ts`.
+- Tests: CIDR/IPv6/all-traffic entries; referenced-group expansion,
+  prefix lists, self, and an uncarried group; unknown when groups are missing;
+  untouched resources without groups; port formatting; identical edge set with
+  and without reachability. 662 tests pass.
+- Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none.

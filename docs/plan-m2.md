@@ -650,7 +650,7 @@ Tests to add:
 - Ingress and egress rules with CIDR, IPv6, prefix-list, and referenced-group
   sources parse; unknown rule shapes warn.
 
-#### Task 6.2 — Compute per-resource reachability (55 min)
+#### [x] Task 6.2 — Compute per-resource reachability (55 min)
 
 Add a pure function that summarizes, for each resource with security groups,
 allowed inbound sources and outbound destinations with protocol and ports
