@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 2.6 Lambda functions
+NEXT: 2.7 RDS instances and Aurora clusters
 
 ## Run summary
 
@@ -188,4 +188,22 @@ NEXT: 2.6 Lambda functions
 - Commands added to the allowlist: `eks:ListClusters`, `eks:DescribeCluster`,
   `eks:ListNodegroups`, `eks:DescribeNodegroup`.
 - New dependencies: `@aws-sdk/client-eks@3.1153.0` (read-only EKS API).
+- Golden files: none.
+
+### Task 2.5 — ECS clusters and services
+
+- Summary: Added the ECS collector: `ListClusters` → `DescribeClusters`
+  (with tags), then per cluster `ListServices` → `DescribeServices` in batches
+  of 10 (with tags). Services record launch type, desired/running counts, and,
+  for awsvpc networking only, subnets and security groups. ECS's lowercase
+  `key`/`value` tags are read as known. Tasks are never listed (decision C10).
+- Files: `backend/src/collectors/ecs.ts` (+ test), `registry.ts` (+ test),
+  `fixtures/aws/ecs/**`, `allowedCommands.ts` (+ test expectation),
+  `least-privilege.json`, `backend/package.json`, lockfile.
+- Tests: standard collector suite; batching 12 services as 10 + 2 (the mock
+  rejects batches over 10); awsvpc vs non-awsvpc services and tags; clusters
+  kept when service listing is denied; no task actions. 534 tests pass.
+- Commands added to the allowlist: `ecs:ListClusters`, `ecs:DescribeClusters`,
+  `ecs:ListServices`, `ecs:DescribeServices`.
+- New dependencies: `@aws-sdk/client-ecs@3.1153.0` (read-only ECS API).
 - Golden files: none.

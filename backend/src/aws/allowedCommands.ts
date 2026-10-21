@@ -14,6 +14,26 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "ecs:DescribeClusters",
+    command: "DescribeClustersCommand",
+    module: "@aws-sdk/client-ecs",
+  },
+  {
+    action: "ecs:DescribeServices",
+    command: "DescribeServicesCommand",
+    module: "@aws-sdk/client-ecs",
+  },
+  {
+    action: "ecs:ListClusters",
+    command: "ListClustersCommand",
+    module: "@aws-sdk/client-ecs",
+  },
+  {
+    action: "ecs:ListServices",
+    command: "ListServicesCommand",
+    module: "@aws-sdk/client-ecs",
+  },
+  {
     action: "eks:DescribeCluster",
     command: "DescribeClusterCommand",
     module: "@aws-sdk/client-eks",

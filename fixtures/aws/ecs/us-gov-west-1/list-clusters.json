@@ -1,0 +1,15 @@
+{
+  "pages": [
+    {
+      "clusterArns": [
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:cluster/fixture-ecs"
+      ],
+      "nextToken": "ecs-clusters-2"
+    },
+    {
+      "clusterArns": [
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:cluster/fixture-ecs-empty"
+      ]
+    }
+  ]
+}

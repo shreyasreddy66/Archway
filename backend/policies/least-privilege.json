@@ -62,6 +62,17 @@
         "eks:ListNodegroups"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "DescribeEcs",
+      "Effect": "Allow",
+      "Action": [
+        "ecs:DescribeClusters",
+        "ecs:DescribeServices",
+        "ecs:ListClusters",
+        "ecs:ListServices"
+      ],
+      "Resource": "*"
     }
   ]
 }

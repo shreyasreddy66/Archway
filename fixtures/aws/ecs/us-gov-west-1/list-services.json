@@ -1,0 +1,25 @@
+{
+  "pages": [
+    {
+      "serviceArns": [
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-01",
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-02",
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-03",
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-04",
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-05",
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-06"
+      ],
+      "nextToken": "ecs-services-2"
+    },
+    {
+      "serviceArns": [
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-07",
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-08",
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-09",
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-10",
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-11",
+        "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-12"
+      ]
+    }
+  ]
+}

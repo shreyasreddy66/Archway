@@ -1,0 +1,182 @@
+{
+  "pages": [
+    {
+      "services": [
+        {
+          "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-01",
+          "serviceName": "fixture-svc-01",
+          "status": "ACTIVE",
+          "desiredCount": 2,
+          "runningCount": 2,
+          "launchType": "FARGATE",
+          "networkConfiguration": {
+            "awsvpcConfiguration": {
+              "subnets": [
+                "subnet-fixture-a3",
+                "subnet-fixture-a2"
+              ],
+              "securityGroups": [
+                "sg-fixture-svc"
+              ],
+              "assignPublicIp": "DISABLED"
+            }
+          },
+          "tags": [
+            {
+              "key": "Fixture.Subsystem",
+              "value": "portal"
+            }
+          ]
+        },
+        {
+          "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-02",
+          "serviceName": "fixture-svc-02",
+          "status": "ACTIVE",
+          "desiredCount": 2,
+          "runningCount": 2,
+          "launchType": "EC2"
+        },
+        {
+          "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-03",
+          "serviceName": "fixture-svc-03",
+          "status": "ACTIVE",
+          "desiredCount": 2,
+          "runningCount": 2,
+          "launchType": "FARGATE",
+          "networkConfiguration": {
+            "awsvpcConfiguration": {
+              "subnets": [
+                "subnet-fixture-a3",
+                "subnet-fixture-a2"
+              ],
+              "securityGroups": [
+                "sg-fixture-svc"
+              ],
+              "assignPublicIp": "DISABLED"
+            }
+          }
+        },
+        {
+          "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-04",
+          "serviceName": "fixture-svc-04",
+          "status": "ACTIVE",
+          "desiredCount": 2,
+          "runningCount": 2,
+          "launchType": "EC2"
+        },
+        {
+          "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-05",
+          "serviceName": "fixture-svc-05",
+          "status": "ACTIVE",
+          "desiredCount": 2,
+          "runningCount": 2,
+          "launchType": "FARGATE",
+          "networkConfiguration": {
+            "awsvpcConfiguration": {
+              "subnets": [
+                "subnet-fixture-a3",
+                "subnet-fixture-a2"
+              ],
+              "securityGroups": [
+                "sg-fixture-svc"
+              ],
+              "assignPublicIp": "DISABLED"
+            }
+          }
+        },
+        {
+          "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-06",
+          "serviceName": "fixture-svc-06",
+          "status": "ACTIVE",
+          "desiredCount": 2,
+          "runningCount": 2,
+          "launchType": "EC2"
+        },
+        {
+          "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-07",
+          "serviceName": "fixture-svc-07",
+          "status": "ACTIVE",
+          "desiredCount": 2,
+          "runningCount": 2,
+          "launchType": "FARGATE",
+          "networkConfiguration": {
+            "awsvpcConfiguration": {
+              "subnets": [
+                "subnet-fixture-a3",
+                "subnet-fixture-a2"
+              ],
+              "securityGroups": [
+                "sg-fixture-svc"
+              ],
+              "assignPublicIp": "DISABLED"
+            }
+          }
+        },
+        {
+          "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-08",
+          "serviceName": "fixture-svc-08",
+          "status": "ACTIVE",
+          "desiredCount": 2,
+          "runningCount": 2,
+          "launchType": "EC2"
+        },
+        {
+          "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-09",
+          "serviceName": "fixture-svc-09",
+          "status": "ACTIVE",
+          "desiredCount": 2,
+          "runningCount": 2,
+          "launchType": "FARGATE",
+          "networkConfiguration": {
+            "awsvpcConfiguration": {
+              "subnets": [
+                "subnet-fixture-a3",
+                "subnet-fixture-a2"
+              ],
+              "securityGroups": [
+                "sg-fixture-svc"
+              ],
+              "assignPublicIp": "DISABLED"
+            }
+          }
+        },
+        {
+          "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-10",
+          "serviceName": "fixture-svc-10",
+          "status": "ACTIVE",
+          "desiredCount": 2,
+          "runningCount": 2,
+          "launchType": "EC2"
+        },
+        {
+          "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-11",
+          "serviceName": "fixture-svc-11",
+          "status": "ACTIVE",
+          "desiredCount": 2,
+          "runningCount": 2,
+          "launchType": "FARGATE",
+          "networkConfiguration": {
+            "awsvpcConfiguration": {
+              "subnets": [
+                "subnet-fixture-a3",
+                "subnet-fixture-a2"
+              ],
+              "securityGroups": [
+                "sg-fixture-svc"
+              ],
+              "assignPublicIp": "DISABLED"
+            }
+          }
+        },
+        {
+          "serviceArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:service/fixture-ecs/fixture-svc-12",
+          "serviceName": "fixture-svc-12",
+          "status": "ACTIVE",
+          "desiredCount": 2,
+          "runningCount": 2,
+          "launchType": "EC2"
+        }
+      ]
+    }
+  ]
+}

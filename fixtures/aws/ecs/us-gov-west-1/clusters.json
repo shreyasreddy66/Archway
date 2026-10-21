@@ -1,0 +1,24 @@
+{
+  "pages": [
+    {
+      "clusters": [
+        {
+          "clusterArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:cluster/fixture-ecs",
+          "clusterName": "fixture-ecs",
+          "status": "ACTIVE",
+          "tags": [
+            {
+              "key": "Name",
+              "value": "fixture-ecs"
+            }
+          ]
+        },
+        {
+          "clusterArn": "arn:aws-us-gov:ecs:us-gov-west-1:111122223333:cluster/fixture-ecs-empty",
+          "clusterName": "fixture-ecs-empty",
+          "status": "ACTIVE"
+        }
+      ]
+    }
+  ]
+}

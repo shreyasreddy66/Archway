@@ -314,7 +314,7 @@ Tests to add:
 
 Dependency justification to report: `@aws-sdk/client-eks`.
 
-#### Task 2.5 — ECS clusters and services (45 min)
+#### [x] Task 2.5 — ECS clusters and services (45 min)
 
 Add `ecs.ts` for clusters and services (launch type, desired/running counts,
 awsvpc subnets and security groups); tasks are not drawn (decision C10).
