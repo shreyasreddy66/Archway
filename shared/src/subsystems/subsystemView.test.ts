@@ -2,7 +2,7 @@ import { describe, expect, test } from "@jest/globals";
 
 import type { Graph } from "../schema/scan.js";
 import { bucketArn, ec2Arn, edge, elbArn, node, rdsArn, shuffledGraph } from "../test/graphFixture.js";
-import { subsystemView, type ViewEntry } from "./subsystemView.js";
+import { subsystemView, withContext, type ViewEntry } from "./subsystemView.js";
 
 const keys = { subsystem: "Fixture.Subsystem" };
 const tags = (value: string | undefined): Record<string, string> =>
@@ -233,5 +233,31 @@ describe("subsystemView routing context", () => {
   test("never adds security groups and is deterministic under shuffled input", () => {
     expect(view.graph.nodes.some((entry) => entry.type.includes("security-group"))).toBe(false);
     expect(subsystemView(shuffledGraph(network), keys, "Maritime")).toEqual(view);
+  });
+});
+
+describe("withContext (Unassigned in place)", () => {
+  test("draws chosen resources with their containers and routing context, nothing else", () => {
+    const region = "region:aws-us-gov:us-gov-west-1";
+    const vpc = ec2Arn("vpc/vpc-a");
+    const subnet = ec2Arn("subnet/subnet-a");
+    const nat = ec2Arn("natgateway/nat-a");
+    const lonely = ec2Arn("instance/i-lonely");
+    const other = ec2Arn("instance/i-other");
+    const graph: Graph = {
+      nodes: [
+        node({ id: region, type: "container:region" }),
+        node({ id: vpc, type: "ec2:vpc", parentId: region }),
+        node({ id: subnet, type: "ec2:subnet", parentId: vpc }),
+        node({ id: nat, type: "ec2:nat-gateway", parentId: subnet }),
+        node({ id: lonely, type: "ec2:instance", parentId: subnet }),
+        node({ id: other, type: "ec2:instance", parentId: subnet, tags: tags("Maritime") }),
+      ],
+      edges: [edge(subnet, nat, "route"), edge(other, lonely, "route")],
+    };
+    const view = withContext(graph, [{ id: lonely, role: "member" }]);
+    expect(roles(view.entries)).toEqual({ [lonely]: "member", [subnet]: "context", [vpc]: "context", [region]: "context", [nat]: "context" });
+    expect(view.graph.edges).toEqual([edge(subnet, nat, "route")]);
+    expect(withContext(shuffledGraph(graph), [{ id: lonely, role: "member" }])).toEqual(view);
   });
 });

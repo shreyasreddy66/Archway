@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 3.2 Unassigned in the picker and on the canvas
+NEXT: 3.3 Created dates from collector responses
 
 ## Run summary
 
@@ -294,3 +294,34 @@ NEXT: 3.2 Unassigned in the picker and on the canvas
   830 tests pass.
 - New dependencies: none.
 - Golden files: none.
+
+### Task 3.2 — Unassigned in the picker and on the canvas
+
+- Summary: "Unassigned (N)" sits at the top of the sub-system picker, with N
+  = Orphaned + Untagged so the count is always visible. Its value is a
+  NUL-prefixed constant that cannot be an AWS tag value. Selecting it:
+  - shows an "Unassigned filter" select (Orphaned and Untagged, Orphaned,
+    or Untagged; the default is both);
+  - draws those resources in place, with their containers and routing path
+    as muted context.
+
+  The shared context pass is exported as `withContext(graph, chosen)`;
+  `subsystemView` now calls it with no behavior change, and the Maritime
+  view golden still passes byte for byte. The app memoizes
+  `unassigned(...)` on the view graph and the rules. A rules switch keeps an
+  Unassigned selection.
+- Files: `shared/src/subsystems/subsystemView.ts` (+ test),
+  `shared/src/index.ts`, `frontend/src/features/subsystems/SubsystemPicker.tsx`
+  (+ test), `frontend/src/App.tsx`.
+- Tests:
+  - picker order with Unassigned first and its count;
+  - the filter is hidden until Unassigned is selected;
+  - filter options and changes;
+  - `withContext` draws the chosen resource, its subnet, VPC, Region, and NAT
+    as context, hides others, keeps only visible edges, and is deterministic
+    under shuffling;
+  - the existing Maritime golden is unchanged.
+
+  832 tests pass.
+- New dependencies: none.
+- Golden files: none (the Maritime view golden was verified unchanged).

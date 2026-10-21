@@ -341,7 +341,7 @@ Tests to add:
 - A second prefix changes the result.
 - Deterministic under shuffling.
 
-#### [ ] Task 3.2 — Unassigned in the picker and on the canvas (50 min)
+#### [x] Task 3.2 — Unassigned in the picker and on the canvas (50 min)
 
 "Unassigned (N)" sits at the top of the sub-system picker, with its count
 always visible. Selecting it draws the Unassigned resources in place, plus

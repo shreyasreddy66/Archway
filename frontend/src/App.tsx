@@ -10,7 +10,16 @@ import {
 } from "@esri/calcite-components-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { evaluateCompliance, subsystemIndex, subsystemView, withDeclaredDependencies, type Scan } from "@aws-diagrammer/shared";
+import {
+  evaluateCompliance,
+  subsystemIndex,
+  subsystemView,
+  unassigned,
+  unassignedIds,
+  withContext,
+  withDeclaredDependencies,
+  type Scan,
+} from "@aws-diagrammer/shared";
 
 import type { ApiClient } from "./api/client.js";
 import AccountForm, { type ConfirmedAccount } from "./features/account/AccountForm.js";
@@ -22,7 +31,11 @@ import SidePanel from "./features/details/SidePanel.js";
 import RulesNotice from "./features/rules/RulesNotice.js";
 import RulesPicker from "./features/rules/RulesPicker.js";
 import { readyRules, useRules } from "./features/rules/useRules.js";
-import SubsystemPicker, { allResources } from "./features/subsystems/SubsystemPicker.js";
+import SubsystemPicker, {
+  allResources,
+  unassignedValue,
+  type UnassignedFilter,
+} from "./features/subsystems/SubsystemPicker.js";
 
 export type AppProps = Readonly<{
   error?: string;
@@ -38,6 +51,7 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
   const [scan, setScan] = useState<Scan | undefined>();
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [subsystem, setSubsystem] = useState<string>(allResources);
+  const [unassignedFilter, setUnassignedFilter] = useState<UnassignedFilter>("both");
   const [centerRequest, setCenterRequest] = useState<Readonly<{ nodeId: string }> | undefined>();
   const [rulesVersion, setRulesVersion] = useState(0);
   const rules = useRules(client, account?.identity.accountId, rulesVersion);
@@ -57,13 +71,21 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
     () => (view === undefined || ready === undefined ? undefined : subsystemIndex(view.graph, ready.tagKeys)),
     [view, ready],
   );
-  const selection = useMemo(
-    () =>
-      view === undefined || ready === undefined || subsystem === allResources
-        ? undefined
-        : subsystemView(view.graph, ready.tagKeys, subsystem),
-    [view, ready, subsystem],
+  const homeless = useMemo(
+    () => (view === undefined || ready === undefined ? undefined : unassigned(view.graph, ready.tagKeys, ready.rules)),
+    [view, ready],
   );
+  const selection = useMemo(() => {
+    if (view === undefined || ready === undefined || subsystem === allResources) {
+      return undefined;
+    }
+    if (subsystem === unassignedValue) {
+      // Unassigned resources drawn in place, with their containers as context.
+      const ids = homeless === undefined ? [] : unassignedIds(homeless, unassignedFilter);
+      return withContext(view.graph, ids.map((id) => ({ id, role: "member" as const })));
+    }
+    return subsystemView(view.graph, ready.tagKeys, subsystem);
+  }, [view, ready, subsystem, homeless, unassignedFilter]);
   const compliance = useMemo(
     () =>
       view === undefined || activeRules === undefined
@@ -77,7 +99,12 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
   );
   // A rules switch can remove the selected sub-system value; fall back to the whole account.
   useEffect(() => {
-    if (subsystem !== allResources && subsystems !== undefined && !subsystems.values.some((entry) => entry.value === subsystem)) {
+    if (
+      subsystem !== allResources &&
+      subsystem !== unassignedValue &&
+      subsystems !== undefined &&
+      !subsystems.values.some((entry) => entry.value === subsystem)
+    ) {
       setSubsystem(allResources);
     }
   }, [subsystem, subsystems]);
@@ -151,7 +178,14 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
             ) : null}
             {scan === undefined ? null : <CoverageBanner warnings={scan.warnings} />}
             {subsystems === undefined ? null : (
-              <SubsystemPicker index={subsystems} value={subsystem} onChange={setSubsystem} />
+              <SubsystemPicker
+                index={subsystems}
+                value={subsystem}
+                onChange={setSubsystem}
+                {...(homeless === undefined ? {} : { unassignedCount: homeless.orphaned.length + homeless.untagged.length })}
+                unassignedFilter={unassignedFilter}
+                onUnassignedFilterChange={setUnassignedFilter}
+              />
             )}
             {!loading && error === undefined && scan !== undefined ? <ArchitectureCanvas
                 graph={selection?.graph ?? view?.graph ?? scan.graph}

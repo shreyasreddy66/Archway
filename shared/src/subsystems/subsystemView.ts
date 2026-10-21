@@ -201,10 +201,13 @@ const addContext = (graph: Graph, entries: Map<string, ViewEntry>): void => {
 
 const edgeKey = (edge: Edge): string => [edge.source, edge.target, edge.kind, edge.origin, edge.label ?? ""].join("|");
 
-/** The sub-system view for `value`: which nodes are drawn, and how. Pure and order-independent. */
-export const subsystemView = (graph: Graph, tagKeys: SubsystemTagKeys, value: string): SubsystemView => {
-  const entries = followDependencies(graph, tagKeys, value);
-  addInboundCallers(graph, tagKeys, entries);
+/**
+ * Completes a view from its chosen nodes: their group nodes, then muted
+ * context (containers and routing path), then the visible subgraph. Shared by
+ * sub-system views and the Unassigned view.
+ */
+export const withContext = (graph: Graph, chosen: readonly ViewEntry[]): SubsystemView => {
+  const entries = new Map(chosen.map((entry) => [entry.id, entry]));
   addGroups(graph, entries);
   addContext(graph, entries);
   const nodes = graph.nodes.filter((node) => entries.has(node.id)).sort((left, right) => compareText(left.id, right.id));
@@ -215,4 +218,11 @@ export const subsystemView = (graph: Graph, tagKeys: SubsystemTagKeys, value: st
     entries: [...entries.values()].sort((left, right) => compareText(left.id, right.id)),
     graph: { nodes, edges },
   };
+};
+
+/** The sub-system view for `value`: which nodes are drawn, and how. Pure and order-independent. */
+export const subsystemView = (graph: Graph, tagKeys: SubsystemTagKeys, value: string): SubsystemView => {
+  const entries = followDependencies(graph, tagKeys, value);
+  addInboundCallers(graph, tagKeys, entries);
+  return withContext(graph, [...entries.values()]);
 };
