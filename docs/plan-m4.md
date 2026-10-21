@@ -254,6 +254,10 @@ How rules apply:
 - `rules[].key` / `allowed` apply when the key is present.
 - Context types (`isContextNode`) and `exempt.types` globs are skipped.
 - Unknown tags give the state `unknown`, not a violation (decision E3).
+- ConnectsTo references that resolve to nothing in the account are returned
+  as `review` notes, not violations. The spec draws them as external stubs
+  and says they are not compliance errors; the run brief asks for them to be
+  flagged for review.
 
 Files to create:
 
@@ -262,6 +266,7 @@ Files to create:
 
 Tests to add:
 
+- Unresolved ConnectsTo references become review notes, never violations.
 - Defaults.
 - Type globs.
 - Prefix expansion.
@@ -432,13 +437,36 @@ order through the same `toCsv` and stamp.
 
 ### 5. End-to-end golden
 
+#### [ ] Task 5.0 — Unassigned and compliance golden on a dedicated fixture scan (50 min)
+
+Add a hand-built scan, `fixtures/scans/unassigned-scan.json` (validated with
+`scanSchema`). It contains at least one resource of each kind:
+
+- orphaned;
+- untagged (reached by a homed resource through `lb-target` and through
+  `connects-to`);
+- exempt type;
+- tags unknown;
+- context infrastructure;
+- compliant;
+- non-compliant (missing key, and value not allowed).
+
+Tests assert the exact Orphaned, Untagged, and tags-unreadable ID sets, plus
+the compliance results. Goldens:
+
+- `fixtures/golden/unassigned.egis.json`
+- `fixtures/golden/compliance.egis.json`
+
+Never update these to make a test pass unless a task changes that behavior.
+
 #### [ ] Task 5.1 — Second rules file with a different prefix (55 min)
 
 Add `fixtures/config/tag-rules.acme.yaml`, with prefix `Acme` and different
 required keys and allowed values. Give the ArcGIS fixture a few `Acme.*`
 tags (generator, README, and the M2 golden as an intended change).
 
-The backend end-to-end test evaluates sub-systems, compliance, Unassigned,
+The same scans (the dedicated scan from Task 5.0 also carries `Acme.*` tags)
+are re-evaluated under the Acme rules. The backend end-to-end test evaluates sub-systems, compliance, Unassigned,
 and the inventory CSV under both rules files from one mocked scan, with
 goldens:
 
