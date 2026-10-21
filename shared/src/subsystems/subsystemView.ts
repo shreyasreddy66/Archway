@@ -1,5 +1,5 @@
 import type { Edge } from "../schema/edge.js";
-import type { Node } from "../schema/node.js";
+import { groupNodeTypes, type Node } from "../schema/node.js";
 import type { Graph } from "../schema/scan.js";
 import { isContextNode, subsystemOf, type SubsystemTagKeys } from "./subsystemIndex.js";
 
@@ -19,7 +19,12 @@ export type ViewEntry = Readonly<{
 export type SubsystemView = Readonly<{
   /** Visible nodes with their roles, sorted by ID. */
   entries: readonly ViewEntry[];
+  /** The visible subgraph: nodes sorted by ID, and edges whose ends are both visible. */
+  graph: Graph;
 }>;
+
+/** Edge kinds that make up the routing path from a visible subnet or VPC. */
+const routingEdgeKinds: readonly Edge["kind"][] = ["route", "endpoint", "tgw-attachment", "peering"];
 
 /** Edge kinds followed as dependencies; the rest are routing context (decision D9). */
 export const dependencyEdgeKinds: readonly Edge["kind"][] = ["lb-target", "connects-to"];
@@ -115,9 +120,80 @@ const addInboundCallers = (graph: Graph, tagKeys: SubsystemTagKeys, entries: Map
   }
 };
 
+/** A group node takes the strongest role among its visible members. */
+const addGroups = (graph: Graph, entries: Map<string, ViewEntry>): void => {
+  const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+  for (const entry of [...entries.values()].sort((left, right) => compareText(left.id, right.id))) {
+    const groupId = byId.get(entry.id)?.groupId;
+    if (groupId === undefined || !groupNodeTypes.includes(byId.get(groupId)?.type ?? "")) {
+      continue;
+    }
+    const existing = entries.get(groupId);
+    if (existing === undefined || (existing.role !== "member" && entry.role === "member")) {
+      entries.set(groupId, { id: groupId, role: entry.role === "member" ? "member" : "shared" });
+    }
+  }
+};
+
+/**
+ * Muted context: the containers of every visible node, the subnets a
+ * multi-AZ resource attaches to, the routing path of visible subnets and
+ * VPCs (route, endpoint, transit gateway, and peering targets, repeated for
+ * the subnets those targets sit in), and the route tables of visible VPCs
+ * (decision D11). Security groups are never added.
+ */
+const addContext = (graph: Graph, entries: Map<string, ViewEntry>): void => {
+  const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+  const routing = new Map<string, string[]>();
+  for (const edge of graph.edges.filter((entry) => routingEdgeKinds.includes(entry.kind))) {
+    routing.set(edge.source, [...(routing.get(edge.source) ?? []), edge.target]);
+  }
+  const queue: string[] = [];
+  const addContextNode = (id: string): void => {
+    if (!entries.has(id) && byId.has(id)) {
+      entries.set(id, { id, role: "context" });
+      queue.push(id);
+    }
+  };
+  for (const entry of entries.values()) {
+    queue.push(entry.id);
+  }
+  for (const node of [...entries.keys()].map((id) => byId.get(id))) {
+    node?.attachments.forEach(addContextNode);
+  }
+  while (queue.length > 0) {
+    const node = byId.get(queue.shift() ?? "");
+    if (node === undefined) {
+      continue;
+    }
+    if (node.parentId !== undefined) {
+      addContextNode(node.parentId);
+    }
+    if (node.type === "ec2:subnet" || node.type === "ec2:vpc") {
+      (routing.get(node.id) ?? []).forEach(addContextNode);
+    }
+    if (node.type === "ec2:vpc") {
+      graph.nodes
+        .filter((candidate) => candidate.type === "ec2:route-table" && candidate.parentId === node.id)
+        .forEach((table) => addContextNode(table.id));
+    }
+  }
+};
+
+const edgeKey = (edge: Edge): string => [edge.source, edge.target, edge.kind, edge.origin, edge.label ?? ""].join("|");
+
 /** The sub-system view for `value`: which nodes are drawn, and how. Pure and order-independent. */
 export const subsystemView = (graph: Graph, tagKeys: SubsystemTagKeys, value: string): SubsystemView => {
   const entries = followDependencies(graph, tagKeys, value);
   addInboundCallers(graph, tagKeys, entries);
-  return { entries: [...entries.values()].sort((left, right) => compareText(left.id, right.id)) };
+  addGroups(graph, entries);
+  addContext(graph, entries);
+  const nodes = graph.nodes.filter((node) => entries.has(node.id)).sort((left, right) => compareText(left.id, right.id));
+  const edges = graph.edges
+    .filter((edge) => entries.has(edge.source) && entries.has(edge.target))
+    .sort((left, right) => compareText(edgeKey(left), edgeKey(right)));
+  return {
+    entries: [...entries.values()].sort((left, right) => compareText(left.id, right.id)),
+    graph: { nodes, edges },
+  };
 };

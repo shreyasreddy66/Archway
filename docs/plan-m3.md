@@ -371,7 +371,7 @@ Tests to add:
 - Callers of callers do not.
 - A caller that is already a member keeps its `member` role.
 
-#### [ ] Task 3.4 — Muted routing context (50 min)
+#### [x] Task 3.4 — Muted routing context (50 min)
 
 Extend `subsystemView` to add `context` nodes:
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "@jest/globals";
 
 import type { Graph } from "../schema/scan.js";
-import { ec2Arn, edge, elbArn, node, rdsArn, shuffledGraph } from "../test/graphFixture.js";
+import { bucketArn, ec2Arn, edge, elbArn, node, rdsArn, shuffledGraph } from "../test/graphFixture.js";
 import { subsystemView, type ViewEntry } from "./subsystemView.js";
 
 const keys = { subsystem: "Fixture.Subsystem" };
@@ -133,5 +133,93 @@ describe("subsystemView inbound callers", () => {
 
   test("is deterministic under shuffled input", () => {
     expect(subsystemView(shuffledGraph(inbound), keys, "Maritime")).toEqual(subsystemView(inbound, keys, "Maritime"));
+  });
+});
+
+describe("subsystemView routing context", () => {
+  const region = "region:aws-us-gov:us-gov-west-1";
+  const band = "band:aws-us-gov:us-gov-west-1";
+  const vpc = ec2Arn("vpc/vpc-a");
+  const otherVpc = ec2Arn("vpc/vpc-other");
+  const az = "az:aws-us-gov:us-gov-west-1a:vpc-a";
+  const appSubnet = ec2Arn("subnet/subnet-app");
+  const pubSubnet = ec2Arn("subnet/subnet-pub");
+  const dataSubnet = ec2Arn("subnet/subnet-data");
+  const unusedSubnet = ec2Arn("subnet/subnet-unused");
+  const otherSubnet = ec2Arn("subnet/subnet-other");
+  const nat = ec2Arn("natgateway/nat-a");
+  const igw = ec2Arn("internet-gateway/igw-a");
+  const endpoint = ec2Arn("vpc-endpoint/vpce-s3");
+  const table = ec2Arn("route-table/rtb-a");
+  const otherTable = ec2Arn("route-table/rtb-other");
+  const db = rdsArn("maritime-db");
+  const bucket = bucketArn("maritime-content");
+  const otherBucket = bucketArn("other-content");
+  const asg = "arn:aws-us-gov:autoscaling:us-gov-west-1:111122223333:autoScalingGroup:x:autoScalingGroupName/web";
+  const hidden = ec2Arn("instance/i-hidden");
+
+  const network: Graph = {
+    nodes: [
+      node({ id: region, type: "container:region" }),
+      node({ id: band, type: "container:regional-services", parentId: region }),
+      node({ id: vpc, type: "ec2:vpc", parentId: region }),
+      node({ id: otherVpc, type: "ec2:vpc", parentId: region }),
+      node({ id: az, type: "container:availability-zone", parentId: vpc }),
+      node({ id: appSubnet, type: "ec2:subnet", parentId: az }),
+      node({ id: pubSubnet, type: "ec2:subnet", parentId: az }),
+      node({ id: dataSubnet, type: "ec2:subnet", parentId: az }),
+      node({ id: unusedSubnet, type: "ec2:subnet", parentId: az }),
+      node({ id: otherSubnet, type: "ec2:subnet", parentId: otherVpc }),
+      node({ id: nat, type: "ec2:nat-gateway", parentId: pubSubnet }),
+      node({ id: igw, type: "ec2:internet-gateway", parentId: vpc }),
+      node({ id: endpoint, type: "ec2:vpc-endpoint", parentId: vpc }),
+      node({ id: table, type: "ec2:route-table", parentId: vpc }),
+      node({ id: otherTable, type: "ec2:route-table", parentId: otherVpc }),
+      node({ id: asg, type: "autoscaling:group", parentId: vpc }),
+      node({ id: web, type: "ec2:instance", parentId: appSubnet, groupId: asg, tags: tags("Maritime") }),
+      node({ id: hidden, type: "ec2:instance", parentId: appSubnet, groupId: asg, tags: tags("Imagery") }),
+      node({ id: db, type: "rds:db-instance", parentId: vpc, attachments: [dataSubnet], tags: tags("Maritime") }),
+      node({ id: bucket, type: "s3:bucket", parentId: band, tags: tags("Maritime") }),
+      node({ id: otherBucket, type: "s3:bucket", parentId: band, tags: tags("Imagery") }),
+    ],
+    edges: [
+      edge(appSubnet, nat, "route"),
+      edge(appSubnet, endpoint, "endpoint"),
+      edge(pubSubnet, igw, "route"),
+      edge(dataSubnet, nat, "route"),
+      edge(unusedSubnet, nat, "route"),
+      edge(endpoint, bucket, "endpoint"),
+      edge(endpoint, otherBucket, "endpoint"),
+      edge(db, dataSubnet, "subnet-attachment"),
+    ],
+  };
+  const view = subsystemView(network, keys, "Maritime");
+  const visible = roles(view.entries);
+
+  test("adds containers, attached subnets, and the routing path as context", () => {
+    for (const id of [region, band, vpc, az, appSubnet, dataSubnet, pubSubnet, nat, igw, endpoint, table]) {
+      expect(visible[id]).toBe("context");
+    }
+    expect(visible[asg]).toBe("member");
+  });
+
+  test("hides unrelated subnets, VPCs, route tables, and other sub-systems' resources", () => {
+    for (const id of [unusedSubnet, otherVpc, otherSubnet, otherTable, otherBucket, hidden]) {
+      expect(visible[id]).toBeUndefined();
+    }
+  });
+
+  test("keeps only edges whose ends are both visible, and every visible parent is visible", () => {
+    const ids = new Set(view.graph.nodes.map((entry) => entry.id));
+    expect(view.graph.edges.every((entry) => ids.has(entry.source) && ids.has(entry.target))).toBe(true);
+    expect(view.graph.edges.some((entry) => entry.target === otherBucket)).toBe(false);
+    expect(view.graph.edges).toContainEqual(edge(db, dataSubnet, "subnet-attachment"));
+    expect(view.graph.nodes.every((entry) => entry.parentId === undefined || ids.has(entry.parentId))).toBe(true);
+    expect(view.graph.nodes.map((entry) => entry.id)).toEqual(view.entries.map((entry) => entry.id));
+  });
+
+  test("never adds security groups and is deterministic under shuffled input", () => {
+    expect(view.graph.nodes.some((entry) => entry.type.includes("security-group"))).toBe(false);
+    expect(subsystemView(shuffledGraph(network), keys, "Maritime")).toEqual(view);
   });
 });

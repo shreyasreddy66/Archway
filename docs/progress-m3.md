@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: 3.4 Muted routing context
+NEXT: 3.5 Render the view
 
 ## Run summary
 
@@ -263,5 +263,37 @@ NEXT: 3.4 Muted routing context
 
   The Task 3.2 "Imagery" expectation now also contains the untagged caller
   `app`, shared, as this task intends. 760 tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 3.4 — Muted routing context
+
+- Summary: `subsystemView` now also returns the visible subgraph
+  (`graph`: nodes sorted by ID, and edges whose ends are both visible). It
+  adds `context` entries for:
+  - the parent chain of every visible node;
+  - the subnets a multi-AZ resource attaches to;
+  - the routing path: route, endpoint, transit gateway, and peering targets
+    of visible subnets and VPCs, repeated for the subnets those targets sit
+    in (so NAT, then the NAT's public subnet, then the IGW);
+  - the route tables of visible VPCs (new provisional decision **D11**: the
+    graph has no subnet-to-route-table link).
+
+  Group nodes take their strongest visible member's role. Security groups are
+  never added, and everything else is hidden.
+- Files: `shared/src/subsystems/subsystemView.ts` (+ test),
+  `docs/DECISIONS.md` (D11).
+- Tests:
+  - context for a private-subnet member: Region, band, VPC, AZ, app subnet,
+    NAT, the NAT's public subnet, IGW, S3 endpoint, and route table;
+  - the attached data subnet for multi-AZ RDS;
+  - the Auto Scaling group as member;
+  - unrelated subnets, VPCs, route tables, other buckets, and a hidden
+    group member stay hidden;
+  - edges have visible ends, and parents are visible;
+  - no security groups;
+  - deterministic under shuffling.
+
+  764 tests pass.
 - New dependencies: none.
 - Golden files: none.

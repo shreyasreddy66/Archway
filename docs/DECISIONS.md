@@ -691,3 +691,23 @@ question entirely.
 **Reason:** Without these rules, instance IDs would not resolve, ELB names
 could not be referenced, and every Auto Scaling group whose members share its
 name would be flagged as ambiguous.
+
+### D11 — Route tables in a view's context (PROVISIONAL – review)
+
+**Decision:** A sub-system view's routing context includes every route table
+of each visible VPC. The cached graph records no subnet-to-route-table
+association: route edges run from the subnet straight to the gateway, and
+neither the subnet nor the route table carries the link. A table therefore
+cannot be matched to the subnets in view.
+
+Also part of the context rule:
+- the subnets a multi-AZ resource attaches to;
+- the routing path is followed from visible subnets and VPCs only, so a
+  gateway endpoint's edges to unrelated buckets are not followed;
+- a group node takes the strongest role among its visible members.
+
+**Reason:** The spec lists route tables as context. Recording associations
+needs a collector and graph-model change (a `routeTableId` attribute on
+subnets, which would change every network golden). That is better done
+deliberately in a later task, and it would let this rule narrow to the
+associated tables.
