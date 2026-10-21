@@ -82,6 +82,8 @@ export type RouteInventory = Readonly<{
   instanceNodeIds?: ReadonlyMap<string, string>;
   /** ENIs owned by collected instances (ENI ID → instance node). */
   eniOwners?: ReadonlyMap<string, string>;
+  /** Other collected route targets (transit gateways, peering connections). */
+  extraTargets?: ReadonlyMap<string, string>;
 }>;
 
 const resourceNode = (
@@ -178,6 +180,7 @@ export const normalizeRouteNetwork = (inventory: RouteInventory): CollectorResul
   const knownTargets = new Map<string, string>([
     ...(inventory.instanceNodeIds ?? new Map<string, string>()),
     ...(inventory.eniOwners ?? new Map<string, string>()),
+    ...(inventory.extraTargets ?? new Map<string, string>()),
   ]);
 
   for (const gateway of inventory.internetGateways ?? []) {

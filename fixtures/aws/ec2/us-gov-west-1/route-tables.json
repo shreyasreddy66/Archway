@@ -40,6 +40,18 @@
               "GatewayId": "vgw-fixture-a",
               "Origin": "EnableVgwRoutePropagation",
               "State": "active"
+            },
+            {
+              "DestinationCidrBlock": "198.51.100.0/24",
+              "VpcPeeringConnectionId": "pcx-fixture-ab",
+              "Origin": "CreateRoute",
+              "State": "active"
+            },
+            {
+              "DestinationCidrBlock": "203.0.113.64/26",
+              "TransitGatewayId": "tgw-fixture-hub",
+              "Origin": "CreateRoute",
+              "State": "active"
             }
           ],
           "PropagatingVgws": [

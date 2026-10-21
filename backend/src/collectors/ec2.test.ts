@@ -128,7 +128,7 @@ describe("EC2 collector: VPCs and subnets", () => {
 
     expect(result.nodes.filter((node) => node.type === "ec2:vpc")).toHaveLength(2);
     expect(result.nodes.filter((node) => node.type === "ec2:subnet")).toEqual([]);
-    expect(result.edges).toEqual([]);
+    expect(result.edges.filter((edge) => edge.kind === "route" || edge.kind === "endpoint")).toEqual([]);
     expect(result.warnings).toContainEqual(
       expect.objectContaining({ code: "access-denied", message: expect.stringContaining("DescribeSubnets") }),
     );

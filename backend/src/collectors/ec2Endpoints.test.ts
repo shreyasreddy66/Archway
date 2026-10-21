@@ -128,8 +128,10 @@ describe("VPC endpoints", () => {
       "ec2:nat-gateway",
       "ec2:route-table",
       "ec2:subnet",
+      "ec2:transit-gateway",
       "ec2:vpc",
       "ec2:vpc-endpoint",
+      "ec2:vpc-peering-connection",
     ]);
     expect(ec2Collector.iamActions).toContain("ec2:DescribeVpcEndpoints");
   });

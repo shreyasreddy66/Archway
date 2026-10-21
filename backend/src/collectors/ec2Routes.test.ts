@@ -167,7 +167,9 @@ describe("route targets", () => {
       ],
     });
     const result = await collect();
-    const stubs = result.nodes.filter((node) => node.type.startsWith("external:"));
+    // Transit and peering stubs come from other EC2 sources; this test covers route targets only.
+    const routeStubIds = new Set([stub("eni-fixture-x"), stub("i-fixture-x"), stub("vgw-fixture-x")]);
+    const stubs = result.nodes.filter((node) => node.type.startsWith("external:") && routeStubIds.has(node.id));
 
     expect(stubs.map((node) => [node.id, node.type, node.attrs.external])).toEqual([
       [stub("eni-fixture-x"), "external:network-interface", true],
@@ -212,8 +214,8 @@ describe("gateway nodes and partial failures", () => {
     mock.on(DescribeRouteTablesCommand).rejects(Object.assign(new Error("x"), { name: "AccessDenied" }));
     const result = await collect();
 
-    // Only route-table-independent endpoint attachments remain.
-    expect(result.edges.filter((edge) => edge.kind !== "subnet-attachment")).toEqual([]);
+    // Route-table-independent edges (endpoint attachments, transit, peering) remain.
+    expect(result.edges.filter((edge) => edge.kind === "route" || edge.kind === "endpoint")).toEqual([]);
     expect(result.nodes.some((node) => node.id === igw)).toBe(true);
     expect(result.warnings).toContainEqual(
       expect.objectContaining({ code: "access-denied", message: expect.stringContaining("DescribeRouteTables") }),

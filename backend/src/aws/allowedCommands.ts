@@ -14,6 +14,21 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "ec2:DescribeTransitGatewayAttachments",
+    command: "DescribeTransitGatewayAttachmentsCommand",
+    module: "@aws-sdk/client-ec2",
+  },
+  {
+    action: "ec2:DescribeTransitGateways",
+    command: "DescribeTransitGatewaysCommand",
+    module: "@aws-sdk/client-ec2",
+  },
+  {
+    action: "ec2:DescribeVpcPeeringConnections",
+    command: "DescribeVpcPeeringConnectionsCommand",
+    module: "@aws-sdk/client-ec2",
+  },
+  {
     action: "es:DescribeDomains",
     command: "DescribeDomainsCommand",
     module: "@aws-sdk/client-opensearch",

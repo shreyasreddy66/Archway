@@ -47,5 +47,26 @@
         "Reservations": []
       }
     ]
+  },
+  "DescribeTransitGateways": {
+    "pages": [
+      {
+        "TransitGateways": []
+      }
+    ]
+  },
+  "DescribeTransitGatewayAttachments": {
+    "pages": [
+      {
+        "TransitGatewayAttachments": []
+      }
+    ]
+  },
+  "DescribeVpcPeeringConnections": {
+    "pages": [
+      {
+        "VpcPeeringConnections": []
+      }
+    ]
   }
 }

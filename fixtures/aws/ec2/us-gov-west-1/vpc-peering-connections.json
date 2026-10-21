@@ -1,0 +1,60 @@
+{
+  "pages": [
+    {
+      "VpcPeeringConnections": [
+        {
+          "VpcPeeringConnectionId": "pcx-fixture-ab",
+          "RequesterVpcInfo": {
+            "VpcId": "vpc-fixture-a",
+            "OwnerId": "111122223333",
+            "Region": "us-gov-west-1"
+          },
+          "AccepterVpcInfo": {
+            "VpcId": "vpc-fixture-b",
+            "OwnerId": "111122223333",
+            "Region": "us-gov-west-1"
+          },
+          "Status": {
+            "Code": "active"
+          },
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-a-to-b"
+            }
+          ]
+        },
+        {
+          "VpcPeeringConnectionId": "pcx-fixture-xacct",
+          "RequesterVpcInfo": {
+            "VpcId": "vpc-fixture-b",
+            "OwnerId": "111122223333",
+            "Region": "us-gov-west-1"
+          },
+          "AccepterVpcInfo": {
+            "VpcId": "vpc-fixture-remote",
+            "OwnerId": "123456789012",
+            "Region": "us-gov-east-1"
+          },
+          "Status": {
+            "Code": "active"
+          }
+        },
+        {
+          "VpcPeeringConnectionId": "pcx-fixture-rejected",
+          "RequesterVpcInfo": {
+            "VpcId": "vpc-fixture-a",
+            "OwnerId": "111122223333"
+          },
+          "AccepterVpcInfo": {
+            "VpcId": "vpc-fixture-b",
+            "OwnerId": "111122223333"
+          },
+          "Status": {
+            "Code": "rejected"
+          }
+        }
+      ]
+    }
+  ]
+}

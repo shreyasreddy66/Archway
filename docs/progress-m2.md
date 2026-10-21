@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 3.3 S3 and DynamoDB to gateway endpoints
+NEXT: 4.1 Multi-AZ placement pass
 
 ## Run summary
 
@@ -396,5 +396,42 @@ NEXT: 3.3 S3 and DynamoDB to gateway endpoints
   labelled stubs; valid graph with no dangling references; identical output
   from shuffled input. 621 tests pass.
 - Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 3.2 — Transit gateway attachments and VPC peering
+
+- Summary: The EC2 collector now also pages `DescribeTransitGateways`,
+  `DescribeTransitGatewayAttachments`, and `DescribeVpcPeeringConnections`
+  (pure `ec2Transit.ts`):
+  - **Nodes:** transit gateways become `ec2:transit-gateway` (Region-level)
+    and active peerings become `ec2:vpc-peering-connection`. Deleted,
+    rejected, failed, and expired ones are skipped.
+  - **Edges:** VPC attachments become `tgw-attachment` edges (VPC → transit
+    gateway, labelled with the attachment ID). Peerings become `peering`
+    edges (requester VPC → accepter VPC, labelled with the peering ID).
+  - **Stubs:** gateways and VPCs in other accounts or regions are stubs that
+    record the owner account, a cross-account flag, and the remote region.
+  - **Routes:** routes to collected transit gateways and peerings now target
+    those nodes instead of stubs (generic `extraTargets` route input).
+- Files: `backend/src/collectors/ec2Transit.ts` (+ test), `ec2.ts`,
+  `ec2Routes.ts`, `test/ec2Mock.ts` (+ test), fixtures
+  `transit-gateways.json`, `transit-gateway-attachments.json`,
+  `vpc-peering-connections.json`, `route-tables.json` (two routes added to
+  the main table: to the peering and to the hub gateway), `us-gov-east-1/empty.json`,
+  `allowedCommands.ts` (+ test expectation), `least-privilege.json`.
+  Four existing tests were narrowed to what they check, without loosening
+  them:
+  - `ec2Endpoints.test.ts`: the expected type list gains the two new types.
+  - `ec2Routes.test.ts`: the stub test now selects its three route stubs.
+  - `ec2Routes.test.ts` and `ec2.test.ts`: the "no edges after a partial
+    failure" checks now look at route and endpoint edges only, because
+    transit and peering edges do not depend on the failed calls.
+- Tests: node normalization and skipped states; attachment edges (non-VPC
+  skipped); cross-account stubs and peering edges; routes target real nodes;
+  denied reads warn and fall back to stubs; valid graph; declared actions.
+  627 tests pass.
+- Commands added to the allowlist: `ec2:DescribeTransitGateways`,
+  `ec2:DescribeTransitGatewayAttachments`, `ec2:DescribeVpcPeeringConnections`.
 - New dependencies: none.
 - Golden files: none.

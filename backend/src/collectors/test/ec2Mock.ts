@@ -8,6 +8,9 @@ import {
   DescribeNatGatewaysCommand,
   DescribeRouteTablesCommand,
   DescribeSubnetsCommand,
+  DescribeTransitGatewayAttachmentsCommand,
+  DescribeTransitGatewaysCommand,
+  DescribeVpcPeeringConnectionsCommand,
   DescribeVpcEndpointsCommand,
   DescribeVpcsCommand,
   EC2Client,
@@ -25,6 +28,9 @@ export const ec2FixtureOperations = [
   "DescribeNatGateways",
   "DescribeVpcEndpoints",
   "DescribeInstances",
+  "DescribeTransitGateways",
+  "DescribeTransitGatewayAttachments",
+  "DescribeVpcPeeringConnections",
 ] as const;
 
 export type Ec2FixtureOperation = (typeof ec2FixtureOperations)[number];
@@ -50,6 +56,9 @@ const emptyRegionSchema = z
     DescribeNatGateways: fixtureFileSchema,
     DescribeVpcEndpoints: fixtureFileSchema,
     DescribeInstances: fixtureFileSchema,
+    DescribeTransitGateways: fixtureFileSchema,
+    DescribeTransitGatewayAttachments: fixtureFileSchema,
+    DescribeVpcPeeringConnections: fixtureFileSchema,
   })
   .strict();
 
@@ -63,6 +72,9 @@ const fixtureFileNames: Readonly<Record<Ec2FixtureOperation, string>> = {
   DescribeNatGateways: "nat-gateways.json",
   DescribeVpcEndpoints: "vpc-endpoints.json",
   DescribeInstances: "instances.json",
+  DescribeTransitGateways: "transit-gateways.json",
+  DescribeTransitGatewayAttachments: "transit-gateway-attachments.json",
+  DescribeVpcPeeringConnections: "vpc-peering-connections.json",
 };
 
 export const ec2FixtureRoot = resolve(
@@ -99,6 +111,9 @@ export const loadEc2RegionFixture = async (
       DescribeNatGateways: empty.DescribeNatGateways.pages,
       DescribeVpcEndpoints: empty.DescribeVpcEndpoints.pages,
       DescribeInstances: empty.DescribeInstances.pages,
+      DescribeTransitGateways: empty.DescribeTransitGateways.pages,
+      DescribeTransitGatewayAttachments: empty.DescribeTransitGatewayAttachments.pages,
+      DescribeVpcPeeringConnections: empty.DescribeVpcPeeringConnections.pages,
     };
   }
   const entries = await Promise.all(
@@ -131,6 +146,9 @@ const commands = {
   DescribeNatGateways: DescribeNatGatewaysCommand,
   DescribeVpcEndpoints: DescribeVpcEndpointsCommand,
   DescribeInstances: DescribeInstancesCommand,
+  DescribeTransitGateways: DescribeTransitGatewaysCommand,
+  DescribeTransitGatewayAttachments: DescribeTransitGatewayAttachmentsCommand,
+  DescribeVpcPeeringConnections: DescribeVpcPeeringConnectionsCommand,
 } as const;
 
 /**

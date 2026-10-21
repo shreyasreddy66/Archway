@@ -4,6 +4,9 @@ import {
   paginateDescribeNatGateways,
   paginateDescribeRouteTables,
   paginateDescribeSubnets,
+  paginateDescribeTransitGatewayAttachments,
+  paginateDescribeTransitGateways,
+  paginateDescribeVpcPeeringConnections,
   paginateDescribeVpcEndpoints,
   paginateDescribeVpcs,
   type EC2Client,
@@ -27,6 +30,12 @@ import {
 import { normalizeEndpoints, vpcEndpointSchema } from "./ec2Endpoints.js";
 import { normalizeInstances, reservationPageSchema } from "./ec2Instances.js";
 import {
+  normalizeTransit,
+  peeringConnectionSchema,
+  transitGatewayAttachmentSchema,
+  transitGatewaySchema,
+} from "./ec2Transit.js";
+import {
   internetGatewaySchema,
   natGatewaySchema,
   normalizeRouteNetwork,
@@ -45,7 +54,10 @@ export const ec2Collector = {
     "ec2:DescribeNatGateways",
     "ec2:DescribeRouteTables",
     "ec2:DescribeSubnets",
+    "ec2:DescribeTransitGatewayAttachments",
+    "ec2:DescribeTransitGateways",
     "ec2:DescribeVpcEndpoints",
+    "ec2:DescribeVpcPeeringConnections",
     "ec2:DescribeVpcs",
   ],
 } as const;
@@ -159,7 +171,8 @@ export const collectEc2Region = async (
   const vpcNodeIds = new Map(vpcs.items.map((vpc, index) => [vpc.VpcId, vpcNodes[index]?.id ?? ""]));
   const warnings: ScanWarning[] = [];
 
-  const [subnets, routeTables, internetGateways, natGateways, endpoints, instances] = await Promise.all([
+  const [subnets, routeTables, internetGateways, natGateways, endpoints, instances, gateways, attachments, peerings] =
+    await Promise.all([
     collectPages("DescribeSubnets", context.region, paginateDescribeSubnets({ client }, {}), (page) =>
       subnetPageSchema.parse(page).Subnets ?? [],
     ),
@@ -183,8 +196,37 @@ export const collectEc2Region = async (
         (reservation.Instances ?? []).map((instance) => ({ ...instance, OwnerId: reservation.OwnerId })),
       ),
     ),
+    collectPages("DescribeTransitGateways", context.region, paginateDescribeTransitGateways({ client }, {}), (page) =>
+      z.object({ TransitGateways: z.array(transitGatewaySchema).optional() }).parse(page).TransitGateways ?? [],
+    ),
+    collectPages(
+      "DescribeTransitGatewayAttachments",
+      context.region,
+      paginateDescribeTransitGatewayAttachments({ client }, {}),
+      (page) =>
+        z.object({ TransitGatewayAttachments: z.array(transitGatewayAttachmentSchema).optional() }).parse(page)
+          .TransitGatewayAttachments ?? [],
+    ),
+    collectPages(
+      "DescribeVpcPeeringConnections",
+      context.region,
+      paginateDescribeVpcPeeringConnections({ client }, {}),
+      (page) =>
+        z.object({ VpcPeeringConnections: z.array(peeringConnectionSchema).optional() }).parse(page)
+          .VpcPeeringConnections ?? [],
+    ),
   ]);
-  for (const outcome of [subnets, routeTables, internetGateways, natGateways, endpoints, instances]) {
+  for (const outcome of [
+    subnets,
+    routeTables,
+    internetGateways,
+    natGateways,
+    endpoints,
+    instances,
+    gateways,
+    attachments,
+    peerings,
+  ]) {
     if (!outcome.ok) {
       warnings.push(outcome.warning);
     }
@@ -218,6 +260,13 @@ export const collectEc2Region = async (
     subnetNodeIds: new Map(collectedSubnets.map((subnet) => [subnet.subnetId, subnet.nodeId])),
     instances: instances.ok ? instances.items : [],
   });
+  const transit = normalizeTransit({
+    context,
+    vpcNodeIds,
+    transitGateways: gateways.ok ? gateways.items : [],
+    attachments: attachments.ok ? attachments.items : [],
+    peerings: peerings.ok ? peerings.items : [],
+  });
   const routeTableItems = routeTables.ok ? routeTables.items : [];
   const routing = normalizeRouteNetwork({
     context,
@@ -228,6 +277,7 @@ export const collectEc2Region = async (
     natGateways: natGateways.ok ? natGateways.items : undefined,
     instanceNodeIds: instanceResult.instanceNodeIds,
     eniOwners: instanceResult.eniOwners,
+    extraTargets: transit.routeTargets,
   });
   const endpointResult = normalizeEndpoints({
     context,
@@ -238,8 +288,15 @@ export const collectEc2Region = async (
   });
 
   return {
-    nodes: [...vpcNodes, ...subnetNodes, ...instanceResult.nodes, ...routing.nodes, ...endpointResult.nodes],
-    edges: [...routing.edges, ...endpointResult.edges],
+    nodes: [
+      ...vpcNodes,
+      ...subnetNodes,
+      ...instanceResult.nodes,
+      ...transit.nodes.filter((node) => !routing.nodes.some((other) => other.id === node.id)),
+      ...routing.nodes,
+      ...endpointResult.nodes,
+    ],
+    edges: [...routing.edges, ...endpointResult.edges, ...transit.edges],
     warnings: [...warnings, ...instanceResult.warnings, ...routing.warnings, ...endpointResult.warnings],
   };
 };

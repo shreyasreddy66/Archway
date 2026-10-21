@@ -1,0 +1,38 @@
+{
+  "pages": [
+    {
+      "TransitGatewayAttachments": [
+        {
+          "TransitGatewayAttachmentId": "tgw-attach-fixture-a",
+          "TransitGatewayId": "tgw-fixture-hub",
+          "TransitGatewayOwnerId": "111122223333",
+          "ResourceType": "vpc",
+          "ResourceId": "vpc-fixture-a",
+          "ResourceOwnerId": "111122223333",
+          "State": "available"
+        }
+      ],
+      "NextToken": "attachments-2"
+    },
+    {
+      "TransitGatewayAttachments": [
+        {
+          "TransitGatewayAttachmentId": "tgw-attach-fixture-b",
+          "TransitGatewayId": "tgw-fixture-shared",
+          "TransitGatewayOwnerId": "123456789012",
+          "ResourceType": "vpc",
+          "ResourceId": "vpc-fixture-b",
+          "ResourceOwnerId": "111122223333",
+          "State": "available"
+        },
+        {
+          "TransitGatewayAttachmentId": "tgw-attach-fixture-vpn",
+          "TransitGatewayId": "tgw-fixture-hub",
+          "ResourceType": "vpn",
+          "ResourceId": "vpn-fixture",
+          "State": "available"
+        }
+      ]
+    }
+  ]
+}

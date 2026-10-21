@@ -510,7 +510,7 @@ Tests to add:
 - Unregistered and draining targets are labelled by state, not dropped.
 - No edge points to a missing node; shuffled input gives identical output.
 
-#### Task 3.2 — Transit gateway attachments and VPC peering (50 min)
+#### [x] Task 3.2 — Transit gateway attachments and VPC peering (50 min)
 
 Extend the EC2 collector with `DescribeTransitGateways`,
 `DescribeTransitGatewayAttachments`, and `DescribeVpcPeeringConnections`.

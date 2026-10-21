@@ -1,0 +1,26 @@
+{
+  "pages": [
+    {
+      "TransitGateways": [
+        {
+          "TransitGatewayId": "tgw-fixture-hub",
+          "TransitGatewayArn": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:transit-gateway/tgw-fixture-hub",
+          "OwnerId": "111122223333",
+          "State": "available",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-hub"
+            }
+          ]
+        },
+        {
+          "TransitGatewayId": "tgw-fixture-old",
+          "TransitGatewayArn": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:transit-gateway/tgw-fixture-old",
+          "OwnerId": "111122223333",
+          "State": "deleted"
+        }
+      ]
+    }
+  ]
+}
