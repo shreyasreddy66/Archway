@@ -1,5 +1,7 @@
 import type { Edge, Graph, Node } from "@aws-diagrammer/shared";
-import ELK, { type ElkExtendedEdge, type ElkNode } from "elkjs";
+// The bundled build runs in the browser without a worker package; "elkjs" itself
+// optionally requires `web-worker`, which Vite leaves as an unresolvable bare import.
+import ELK, { type ElkExtendedEdge, type ElkNode } from "elkjs/lib/elk.bundled.js";
 
 export type LayoutNode = Readonly<{
   height: number;
@@ -107,14 +109,8 @@ const flattenLayout = (
     return [position, ...flattenLayout(child, child.id)];
   });
 
-const defaultLayout: ElkLayout = async (graph) => {
-  const elk = new ELK();
-  try {
-    return await elk.layout(graph);
-  } finally {
-    elk.terminateWorker();
-  }
-};
+// The bundled build runs in-thread, so there is no worker to terminate.
+const defaultLayout: ElkLayout = (graph) => new ELK().layout(graph);
 
 export const layoutNetworkGraph = async (
   graph: Graph,

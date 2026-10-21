@@ -2,7 +2,7 @@ import { describe, expect, test } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import type { ApiClient } from "./api/client.js";
 import App from "./App.js";
@@ -44,6 +44,15 @@ describe("offline Calcite application shell", () => {
     expect(paths).toEqual([calciteAssetPath]);
     expect(calciteAssetPath).toMatch(/^\/assets\/calcite\//u);
     expect(calciteAssetPath).not.toMatch(/^https?:/iu);
+  });
+
+  test("copies Calcite assets where the configured asset path resolves them", async () => {
+    const script = (await import(
+      pathToFileURL(resolve(frontendRoot, "scripts/copy-calcite-assets.mjs")).href
+    )) as { destination: string };
+
+    // Calcite requests `${assetPath}assets/<component>/...` (e.g. t9n messages and icons).
+    expect(script.destination).toBe(resolve(frontendRoot, "public", `.${calciteAssetPath}`, "assets"));
   });
 
   test("contains no remote references in runtime HTML or application styles", async () => {

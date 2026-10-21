@@ -100,4 +100,19 @@ describe("deterministic ELK layout adapter", () => {
       ),
     ).toBe(true);
   });
+
+  test("runs the real bundled ELK engine without a worker package", async () => {
+    const layout = await layoutNetworkGraph(await loadGraph());
+
+    expect(layout.map((node) => node.id)).toContain("region:aws-us-gov:us-gov-west-1");
+    expect(layout.every((node) => [node.x, node.y, node.width, node.height].every(Number.isFinite))).toBe(true);
+  });
+
+  test("imports ELK only through its self-contained browser build", async () => {
+    const source = await readFile(resolve(currentDirectory, "layout.ts"), "utf8");
+
+    // The package root optionally requires `web-worker`, which breaks the browser bundle.
+    expect(source).toMatch(/from "elkjs\/lib\/elk\.bundled\.js"/u);
+    expect(source).not.toMatch(/^import ELK[^;]*from "elkjs";/mu);
+  });
 });

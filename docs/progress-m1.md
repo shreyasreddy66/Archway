@@ -764,3 +764,27 @@ NEXT: Milestone 2 — review docs/plan-m2.md before starting Task 1.1
   `reactflow.dev` from a React Flow error message; `eclipse.org` from ELK).
   None is fetched at runtime by app code, but a repository URL scan should
   allow-list them.
+
+### Post-run fix — app failed to start in the browser (2026-10-21)
+
+- Summary: The first real browser run showed a blank page. Four causes, all
+  invisible to the Jest mocks: (1) the `elkjs` package root optionally requires
+  `web-worker`, which Vite left as an unresolvable bare import, so the bundle
+  failed to load; the layout now imports `elkjs/lib/elk.bundled.js`. (2) The
+  default ELK runner called `terminateWorker()`, which throws with the bundled
+  build; it is removed. (3) Calcite 5 registers only components whose modules
+  are imported, so `calcite-navigation` was undefined; `calciteComponents.ts`
+  now imports every component used. (4) Calcite requests
+  `<assetPath>assets/...`, but assets were copied one level too high, so
+  translations and icons returned 404; the copy script now writes to
+  `public/assets/calcite/assets`. The header content is now in the
+  navigation's `content-start` slot, so it is visible.
+- Files: `frontend/src/diagram/layout.ts` (+ test), `frontend/src/calciteComponents.ts`
+  (+ test), `frontend/src/main.tsx`, `frontend/src/App.tsx` (+ test),
+  `frontend/scripts/copy-calcite-assets.mjs`.
+- Tests: real bundled ELK layout run; ELK import path guard; every rendered
+  Calcite component registered and loaded before render; copy destination
+  matches the asset path. Verified in a browser against the built server with
+  an isolated home directory: no console errors, all assets served locally,
+  account form and header render. Identity check and canvas were not exercised
+  in the browser (no live AWS from the agent).

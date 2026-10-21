@@ -34,7 +34,7 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
     <div className="app-root" role="application" aria-label="AWS Architecture Diagrammer">
       <CalciteShell>
         <CalciteNavigation slot="header" aria-label="Application header">
-          <header className="app-header">
+          <header className="app-header" slot="content-start">
             <h1>AWS Architecture Diagrammer</h1>
             <p>
               {account === undefined
