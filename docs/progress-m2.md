@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 10.1 ArcGIS Enterprise fixture account golden
+NEXT: Milestone 2 completion gate (all tasks done)
 
 ## Run summary
 
@@ -699,6 +699,29 @@ NEXT: 10.1 ArcGIS Enterprise fixture account golden
   the 07312026 manifest that exists on disk (no generic fallback for Milestone 2
   types); ALB/NLB and ElastiCache engine variants; the band has no icon;
   bundled SVGs carry only XML namespace URIs. 679 tests pass.
+- Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 9.1 — Coverage banner
+
+- Summary: Added shared `coverage.ts` (decision C14) with `coverageCodes`,
+  `coverageGaps` (grouped by service, then region, with deduplicated fixed
+  reasons), `coverageLines`, and `coverageNote`. The note is the one string
+  Milestone 5 exports will stamp. Only coverage codes count (access denied,
+  throttled, failed, unexpected response); findings such as
+  `route-blackhole`, `outside-regions`, and `missing-member` do not. Raw
+  warning messages are never used. Added `CoverageBanner`, a Calcite warning
+  notice, announced politely and hidden when there are no gaps, above the
+  canvas.
+- Files: `shared/src/coverage.ts` (+ test), `shared/src/index.ts`,
+  `frontend/src/features/coverage/CoverageBanner.tsx` (+ test),
+  `frontend/src/App.tsx`, `frontend/src/styles.css`.
+- Tests: grouping, sorting, and reason dedup; findings ignored; shared note
+  text; no raw messages; banner content, polite live region, and hidden
+  state. Built-app check (stub server, no AWS): the banner showed "rds:
+  us-gov-west-1 (access denied)" above the canvas, and the Auto Scaling group
+  icon rendered; no console errors. 685 tests pass.
 - Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none.

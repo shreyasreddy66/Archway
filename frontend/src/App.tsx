@@ -17,6 +17,7 @@ import AccountForm, { type ConfirmedAccount } from "./features/account/AccountFo
 import ScanAge from "./features/scan/ScanAge.js";
 import ScanControls from "./features/scan/ScanControls.js";
 import ArchitectureCanvas from "./diagram/ArchitectureCanvas.js";
+import CoverageBanner from "./features/coverage/CoverageBanner.js";
 import SidePanel from "./features/details/SidePanel.js";
 
 export type AppProps = Readonly<{
@@ -85,6 +86,7 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
             {client !== undefined && account !== undefined ? (
               <ScanControls client={client} account={account} onScanLoaded={(loaded) => setScan(loaded)} />
             ) : null}
+            {scan === undefined ? null : <CoverageBanner warnings={scan.warnings} />}
             {!loading && error === undefined && scan !== undefined ? <ArchitectureCanvas graph={scan.graph} onSelectNode={setSelectedId} /> : null}
             {!loading && error === undefined && scan === undefined ? (
               <section aria-label="Diagram workspace" className="canvas-placeholder">

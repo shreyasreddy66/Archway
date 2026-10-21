@@ -302,3 +302,12 @@ calcite-shell {
   outline: 3px solid var(--calcite-color-brand);
   outline-offset: 3px;
 }
+
+.coverage-banner {
+  padding: 0 var(--calcite-spacing-md);
+}
+
+.coverage-banner ul {
+  margin: 0;
+  padding-inline-start: var(--calcite-spacing-lg);
+}

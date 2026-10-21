@@ -738,7 +738,7 @@ Tests to add:
 
 ### 9. Coverage
 
-#### Task 9.1 — Coverage banner (40 min)
+#### [x] Task 9.1 — Coverage banner (40 min)
 
 Add a shared pure function that turns scan warnings into coverage text,
 grouped by service then region with fixed wording. Only coverage codes count

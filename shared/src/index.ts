@@ -1,5 +1,8 @@
 export const graphSchemaVersion = 1;
 
+export { coverageCodes, coverageGaps, coverageLines, coverageNote } from "./coverage.js";
+export type { CoverageGap, CoverageRegion } from "./coverage.js";
+
 export {
   groupNodeTypes,
   jsonValueSchema,
