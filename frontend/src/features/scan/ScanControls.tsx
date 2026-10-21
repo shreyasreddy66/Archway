@@ -1,5 +1,11 @@
 import type { Scan, ScanWarning } from "@aws-diagrammer/shared";
-import { CalciteButton, CalciteCheckbox, CalciteLabel, CalciteNotice } from "@esri/calcite-components-react";
+import {
+  CalciteBlock,
+  CalciteButton,
+  CalciteCheckbox,
+  CalciteLabel,
+  CalciteNotice,
+} from "@esri/calcite-components-react";
 import { useEffect, useState } from "react";
 
 import { ApiError, type ApiClient, type ScanJob } from "../../api/client.js";
@@ -26,6 +32,14 @@ const defaultWait = (milliseconds: number): Promise<void> =>
 
 const isFinished = (job: ScanJob): boolean => job.status === "completed" || job.status === "failed";
 
+/** One-line description of the selection for the collapsed region picker. */
+export const regionSummary = (selected: readonly string[]): string =>
+  selected.length === 0
+    ? "No regions selected"
+    : selected.length <= 3
+      ? selected.join(", ")
+      : `${selected.length} regions: ${selected.slice(0, 2).join(", ")}, …`;
+
 const errorText = (error: unknown): string =>
   error instanceof ApiError ? error.message : "Something went wrong";
 
@@ -39,6 +53,8 @@ const ScanControls = ({
 }: ScanControlsProps) => {
   const [available, setAvailable] = useState<string[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
+  // Undefined until the user toggles: collapsed when a selection exists.
+  const [regionsExpanded, setRegionsExpanded] = useState<boolean | undefined>();
   const [job, setJob] = useState<ScanJob | undefined>();
   const [error, setError] = useState<string | undefined>();
   const [warnings, setWarnings] = useState<readonly ScanWarning[]>([]);
@@ -141,22 +157,30 @@ const ScanControls = ({
 
   return (
     <section className="scan-controls" aria-label="Scan">
-      <fieldset disabled={account === undefined}>
-        <legend>Regions</legend>
-        {available.map((region) => (
-          <CalciteLabel key={region} layout="inline">
-            <CalciteCheckbox
-              label={region}
-              checked={selected.includes(region)}
-              onCalciteCheckboxChange={(event: Event) => {
-                const target = event.target;
-                toggle(region, target !== null && "checked" in target && target.checked === true);
-              }}
-            />
-            {region}
-          </CalciteLabel>
-        ))}
-      </fieldset>
+      <CalciteBlock
+        heading="Regions"
+        description={regionSummary(selected)}
+        collapsible
+        expanded={regionsExpanded ?? selected.length === 0}
+        onCalciteBlockExpand={() => setRegionsExpanded(true)}
+        onCalciteBlockCollapse={() => setRegionsExpanded(false)}
+      >
+        <fieldset disabled={account === undefined} aria-label="Regions">
+          {available.map((region) => (
+            <CalciteLabel key={region} layout="inline">
+              <CalciteCheckbox
+                label={region}
+                checked={selected.includes(region)}
+                onCalciteCheckboxChange={(event: Event) => {
+                  const target = event.target;
+                  toggle(region, target !== null && "checked" in target && target.checked === true);
+                }}
+              />
+              {region}
+            </CalciteLabel>
+          ))}
+        </fieldset>
+      </CalciteBlock>
 
       <CalciteButton disabled={scanDisabled} onClick={() => void scan()}>
         {scanning ? "Scanning…" : "Scan"}

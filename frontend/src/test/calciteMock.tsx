@@ -150,3 +150,32 @@ export const CalciteCheckbox = ({
     onChange={(event) => onCalciteCheckboxChange?.({ target: { checked: event.target.checked } })}
   />
 );
+
+export const CalciteBlock = ({
+  heading,
+  description,
+  expanded,
+  children,
+  onCalciteBlockExpand,
+  onCalciteBlockCollapse,
+}: Readonly<{
+  heading?: string;
+  description?: string;
+  collapsible?: boolean;
+  expanded?: boolean;
+  children?: ComponentProps<"div">["children"];
+  onCalciteBlockExpand?: () => void;
+  onCalciteBlockCollapse?: () => void;
+}>) => (
+  <section aria-label={heading}>
+    <button
+      type="button"
+      aria-expanded={expanded === true}
+      onClick={() => (expanded === true ? onCalciteBlockCollapse?.() : onCalciteBlockExpand?.())}
+    >
+      {heading}
+    </button>
+    <p>{description}</p>
+    {expanded === true ? children : null}
+  </section>
+);

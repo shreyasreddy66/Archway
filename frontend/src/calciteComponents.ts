@@ -3,6 +3,7 @@
 // renders; `calciteComponents.test.ts` fails when one is used but not listed here.
 import "@esri/calcite-components/components/calcite-action";
 import "@esri/calcite-components/components/calcite-action-bar";
+import "@esri/calcite-components/components/calcite-block";
 import "@esri/calcite-components/components/calcite-button";
 import "@esri/calcite-components/components/calcite-checkbox";
 import "@esri/calcite-components/components/calcite-dialog";

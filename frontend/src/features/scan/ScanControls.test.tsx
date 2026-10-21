@@ -1,11 +1,11 @@
-import { describe, expect, test } from "@jest/globals";
+import { beforeEach, describe, expect, test } from "@jest/globals";
 import type { Scan, ScanWarning } from "@aws-diagrammer/shared";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import type { ScanJob, ScanStartRequest } from "../../api/client.js";
 import type { ConfirmedAccount } from "../account/AccountForm.js";
 import type { PreferenceStorage } from "./regionPreferences.js";
-import ScanControls, { type ScanApi } from "./ScanControls.js";
+import ScanControls, { regionSummary, type ScanApi } from "./ScanControls.js";
 
 const accountId = "111122223333";
 const jobId = "00000000-0000-4000-8000-000000000042";
@@ -97,12 +97,28 @@ const fakeClient = (overrides: Partial<ScanApi> = {}, jobs: ScanJob[] = [job("ru
 
 const noWait = (): Promise<void> => Promise.resolve();
 
+/** Waits for the region list to load, then expands the collapsible Regions block. */
+const openRegions = async (): Promise<void> => {
+  const block = await screen.findByRole("region", { name: "Regions" });
+  await waitFor(() => expect(block.querySelector("p")?.textContent).toMatch(/us-gov-/u));
+  const toggle = screen.getByRole("button", { name: "Regions" });
+  if (toggle.getAttribute("aria-expanded") !== "true") {
+    fireEvent.click(toggle);
+  }
+};
+
 describe("ScanControls", () => {
+  // Components without an injected store persist to jsdom's localStorage.
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
   test("defaults to the resolved profile region and allows multiple regions", async () => {
     const storage = memoryStorage();
     render(
       <ScanControls client={fakeClient()} account={account} onScanLoaded={() => undefined} storage={storage} wait={noWait} />,
     );
+    await openRegions();
     const west = await screen.findByLabelText<HTMLInputElement>("us-gov-west-1");
     const east = screen.getByLabelText<HTMLInputElement>("us-gov-east-1");
 
@@ -117,6 +133,7 @@ describe("ScanControls", () => {
     const client = fakeClient();
     render(<ScanControls client={client} account={account} onScanLoaded={() => undefined} wait={noWait} />);
 
+    await openRegions();
     expect(await screen.findByLabelText("us-gov-override-1")).not.toBeNull();
     expect(client.regionCalls).toEqual(["aws-us-gov"]);
   });
@@ -126,6 +143,7 @@ describe("ScanControls", () => {
     const { unmount } = render(
       <ScanControls client={fakeClient()} account={account} onScanLoaded={() => undefined} storage={storage} wait={noWait} />,
     );
+    await openRegions();
     fireEvent.click(await screen.findByLabelText("us-gov-east-1"));
 
     expect([...storage.entries.entries()]).toEqual([
@@ -137,6 +155,7 @@ describe("ScanControls", () => {
     render(
       <ScanControls client={fakeClient()} account={account} onScanLoaded={() => undefined} storage={storage} wait={noWait} />,
     );
+    await openRegions();
     await waitFor(() => expect(screen.getByLabelText<HTMLInputElement>("us-gov-east-1").checked).toBe(true));
   });
 
@@ -147,6 +166,7 @@ describe("ScanControls", () => {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Scan" }).disabled).toBe(true);
 
     rerender(<ScanControls client={fakeClient()} account={account} onScanLoaded={() => undefined} wait={noWait} />);
+    await openRegions();
     const west = await screen.findByLabelText("us-gov-west-1");
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Scan" }).disabled).toBe(false);
     fireEvent.click(west);
@@ -159,6 +179,7 @@ describe("ScanControls", () => {
     render(
       <ScanControls client={client} account={account} onScanLoaded={(value) => loaded.push(value)} wait={noWait} />,
     );
+    await openRegions();
     fireEvent.click(await screen.findByLabelText("us-gov-east-1"));
     fireEvent.click(screen.getByRole("button", { name: "Scan" }));
 
@@ -185,6 +206,7 @@ describe("ScanControls", () => {
       [job("completed", { jobId: otherJob })],
     );
     render(<ScanControls client={client} account={account} onScanLoaded={() => undefined} wait={noWait} />);
+    await openRegions();
     await screen.findByLabelText("us-gov-west-1");
     fireEvent.click(screen.getByRole("button", { name: "Scan" }));
 
@@ -200,6 +222,7 @@ describe("ScanControls", () => {
     render(
       <ScanControls client={client} account={account} onScanLoaded={(value) => loaded.push(value)} wait={noWait} />,
     );
+    await openRegions();
     await screen.findByLabelText("us-gov-west-1");
     fireEvent.click(screen.getByRole("button", { name: "Scan" }));
 
@@ -210,10 +233,54 @@ describe("ScanControls", () => {
   test("reports a failed job's sanitized error", async () => {
     const client = fakeClient({}, [job("failed", { error: "Unable to confirm the AWS identity" })]);
     render(<ScanControls client={client} account={account} onScanLoaded={() => undefined} wait={noWait} />);
+    await openRegions();
     await screen.findByLabelText("us-gov-west-1");
     fireEvent.click(screen.getByRole("button", { name: "Scan" }));
 
     expect((await screen.findByRole("alert")).textContent).toContain("Unable to confirm the AWS identity");
     expect(document.body.textContent).not.toContain("fixture-external-id");
+  });
+
+  test("collapses the region picker when a region is selected and summarizes the selection", async () => {
+    render(<ScanControls client={fakeClient()} account={account} onScanLoaded={() => undefined} wait={noWait} />);
+    const block = await screen.findByRole("region", { name: "Regions" });
+    const toggle = screen.getByRole("button", { name: "Regions" });
+
+    await waitFor(() => expect(block.querySelector("p")?.textContent).toBe("us-gov-west-1"));
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByLabelText("us-gov-east-1")).toBeNull();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Scan" }).disabled).toBe(false);
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(screen.getByLabelText("us-gov-east-1"));
+    expect(block.querySelector("p")?.textContent).toBe("us-gov-east-1, us-gov-west-1");
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByLabelText("us-gov-east-1")).toBeNull();
+  });
+
+  test("keeps the region picker open while nothing is selected", async () => {
+    const client = fakeClient({ getRegions: () => Promise.resolve(["us-gov-east-1"]) });
+    render(<ScanControls client={client} account={account} onScanLoaded={() => undefined} wait={noWait} />);
+
+    expect(await screen.findByLabelText("us-gov-east-1")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Regions" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("region", { name: "Regions" }).querySelector("p")?.textContent).toBe(
+      "No regions selected",
+    );
+  });
+});
+
+describe("regionSummary", () => {
+  test.each([
+    [[], "No regions selected"],
+    [["us-gov-west-1"], "us-gov-west-1"],
+    [["us-gov-east-1", "us-gov-west-1", "us-east-1"], "us-gov-east-1, us-gov-west-1, us-east-1"],
+    [["a-1", "b-1", "c-1", "d-1"], "4 regions: a-1, b-1, …"],
+  ])("summarizes %j", (regions, text) => {
+    expect(regionSummary(regions)).toBe(text);
   });
 });
