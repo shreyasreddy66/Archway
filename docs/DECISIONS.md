@@ -653,3 +653,20 @@ both appear in the picker.
 
 **Reason:** Showing both makes inconsistent tagging visible, which is what
 the Milestone 4 compliance work then flags.
+
+## 2026-10-21 — Milestone 3 autonomous run
+
+### D3a — ARNs in a colon-delimited ConnectsTo value (PROVISIONAL – review)
+
+**Decision:** When the delimiter is `:`, a part equal to `arn` starts an ARN
+that takes in the following fields: partition, service, region, account, and
+the resource. The resource is one field, except that RDS, Lambda, and
+ElastiCache resources take two (`db:name`) and Auto Scaling resources take
+three. S3's empty region and account fields are kept. An ARN cut short is
+reported as malformed. Lambda qualifiers (`function:name:alias`) are not
+supported in this form.
+
+**Reason:** The spec allows ARNs in a colon-delimited value, and ARNs
+themselves contain colons. Counting fields per service is the only
+deterministic way to rejoin them. A delimiter other than `:` avoids the
+question entirely.

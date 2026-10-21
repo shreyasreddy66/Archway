@@ -42,3 +42,6 @@ export type {
   Scan,
   ScanWarning,
 } from "./schema/scan.js";
+
+export { parseConnectsTo, referenceTypes } from "./dependencies/parseConnectsTo.js";
+export type { ConnectsToReference, ParsedConnectsTo, ReferenceType } from "./dependencies/parseConnectsTo.js";

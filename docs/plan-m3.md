@@ -164,7 +164,7 @@ announced politely; tag keys are derived from the response.
 
 ### 2. Declared dependencies (`ConnectsTo`)
 
-#### [ ] Task 2.1 — Parse ConnectsTo references (45 min)
+#### [x] Task 2.1 — Parse ConnectsTo references (45 min)
 
 Add a pure `parseConnectsTo(tags, tagKeys, delimiter)` that:
 

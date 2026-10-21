@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: 2.1 Parse ConnectsTo references
+NEXT: 2.2 Resolve references into declared edges
 
 ## Run summary
 
@@ -55,5 +55,28 @@ NEXT: 2.1 Parse ConnectsTo references
   malformed rules. 714 tests pass.
 - Built-app check: deferred to Task 2.4, the first task with visible canvas
   output, to cover both tasks in one build.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 2.1 — Parse ConnectsTo references
+
+- Summary: Added the pure `parseConnectsTo(tags, rulesConfig)`.
+  - It reads `<prefix>.ConnectsTo` and `<prefix>.ConnectsTo.<n>` in numeric
+    order (via `isConnectsToTagKey`), splits on the configured delimiter,
+    trims, drops empty parts, and de-duplicates while keeping first-seen
+    order.
+  - Type prefixes (`ec2`, `rds`, `s3`, `efs`, `elb`) bind to the following
+    part under a `:` delimiter (D3), or are read as `type:value` under other
+    delimiters.
+  - A lone trailing prefix is reported as malformed.
+  - New provisional decision **D3a**: colon-split ARNs are rejoined by
+    per-service field counts, keeping S3's empty fields.
+- Files: `shared/src/dependencies/parseConnectsTo.ts` (+ test),
+  `shared/src/test/rulesFixture.ts`, `shared/src/index.ts`,
+  `docs/DECISIONS.md` (D3a).
+- Tests: delimiter splitting; numeric key order (`.10` after `.3`); the spec's
+  `rds:` example and `rds:rds`; a comma delimiter; malformed prefixes; S3,
+  RDS, and EC2 ARNs in one value; a truncated ARN; de-duplication; other
+  prefixes ignored; no length cap. 723 tests pass.
 - New dependencies: none.
 - Golden files: none.
