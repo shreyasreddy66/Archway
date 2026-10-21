@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 1.3 Collector registry and scan wiring
+NEXT: 2.1 EC2 instances
 
 ## Run summary
 
@@ -40,4 +40,24 @@ NEXT: 1.3 Collector registry and scan wiring
 - Commands added to the allowlist: `tag:GetResources` (`GetResourcesCommand`).
 - New dependencies: `@aws-sdk/client-resource-groups-tagging-api@3.1153.0`
   supplies the Tagging API the spec names as the primary tag source.
+- Golden files: none.
+
+### Task 1.2 — Shared collector helpers
+
+- Summary: Added `backend/src/collectors/common/collect.ts` with the shared
+  `RegionContext`, `resourceArn` (partition from identity), `tagsSchema` and
+  `readTags`, `nameFrom`, `definedAttrs`, `compareText`, `warningFor(service,
+  …)`, `collectPages`, and a single-call `collectCall`. The EC2 collector
+  (`ec2.ts`, `ec2Common.ts`) and the tagging collector now delegate to these;
+  behavior is unchanged.
+- Files: `backend/src/collectors/common/collect.ts` (+ test), `ec2.ts`,
+  `ec2Common.ts`, `tagging.ts`.
+- Tests: warning mapping for every error family and service with no raw
+  message; non-Error rejections; paging order, stop at the first failing page,
+  malformed page; single-call wrapper; ARN building for an isolated partition
+  and S3's empty-region form; inline tag reading; name fallback and attribute
+  filtering. All Milestone 1 collector tests and goldens pass unchanged.
+  466 tests pass.
+- Commands added to the allowlist: none.
+- New dependencies: none.
 - Golden files: none.

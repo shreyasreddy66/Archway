@@ -150,7 +150,7 @@ Dependency justification to report:
 `@aws-sdk/client-resource-groups-tagging-api` supplies the Tagging API that
 the spec names as the primary tag source.
 
-#### Task 1.2 — Shared collector helpers (40 min)
+#### [x] Task 1.2 — Shared collector helpers (40 min)
 
 Move `collectPages`, `warningFor` (now taking the service name), the ARN
 builder, `nameFrom`, and `definedAttrs` from the EC2 modules into

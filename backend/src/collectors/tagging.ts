@@ -6,7 +6,7 @@ import type { ScanWarning } from "@aws-diagrammer/shared";
 import { z } from "zod";
 
 import type { RegionTags } from "./common/tags.js";
-import { warningFor } from "./ec2.js";
+import { warningFor } from "./common/collect.js";
 
 /** Collector declaration: regional `tag:GetResources` reads (decisions C2, C3). */
 export const taggingCollector = {
@@ -50,10 +50,9 @@ export const collectTaggingRegion = async (
     }
     return { regionTags: { region, available: true, tagsByArn }, warnings: [] };
   } catch (error: unknown) {
-    const warning = warningFor("GetResources", region, error);
     return {
       regionTags: { region, available: false, tagsByArn: new Map() },
-      warnings: [{ ...warning, service: "tagging" }],
+      warnings: [warningFor("tagging", "GetResources", region, error)],
     };
   }
 };

@@ -11,6 +11,10 @@ import type { AwsPartition, CollectorResult, Node, ScanWarning } from "@aws-diag
 import { z } from "zod";
 
 import {
+  collectPages as commonCollectPages,
+  warningFor as commonWarningFor,
+} from "./common/collect.js";
+import {
   definedAttrs,
   ec2Arn,
   nameFrom,
@@ -123,62 +127,16 @@ export const normalizeSubnet = (subnet: Subnet, vpcNodeId: string, context: Ec2R
   };
 };
 
-const errorName = (error: unknown): string =>
-  typeof error === "object" && error !== null && "name" in error && typeof error.name === "string"
-    ? error.name
-    : "";
+/** Maps an SDK failure to a sanitized EC2 warning; the raw message is never kept. */
+export const warningFor = (operation: string, region: string, error: unknown): ScanWarning =>
+  commonWarningFor("ec2", operation, region, error);
 
-const accessDeniedNames = new Set(["AccessDenied", "AccessDeniedException", "UnauthorizedOperation"]);
-const throttlingNames = new Set([
-  "Throttling",
-  "ThrottlingException",
-  "RequestLimitExceeded",
-  "TooManyRequestsException",
-]);
-
-/** Maps an SDK failure to a sanitized warning; the raw message is never kept. */
-export const warningFor = (operation: string, region: string, error: unknown): ScanWarning => {
-  const name = errorName(error);
-  if (accessDeniedNames.has(name)) {
-    return { service: "ec2", region, code: "access-denied", message: `${operation} was denied` };
-  }
-  if (throttlingNames.has(name)) {
-    return {
-      service: "ec2",
-      region,
-      code: "throttled",
-      message: `${operation} was throttled after retries`,
-    };
-  }
-  if (name === "ZodError") {
-    return {
-      service: "ec2",
-      region,
-      code: "invalid-response",
-      message: `${operation} returned an unexpected response`,
-    };
-  }
-  return { service: "ec2", region, code: "region-failed", message: `${operation} failed in ${region}` };
-};
-
-type Outcome<T> = Readonly<{ ok: true; items: T[] } | { ok: false; warning: ScanWarning }>;
-
-const collectPages = async <T>(
+const collectPages = <T>(
   operation: string,
   region: string,
   pages: AsyncIterable<unknown>,
   itemsOf: (page: unknown) => T[],
-): Promise<Outcome<T>> => {
-  try {
-    const items: T[] = [];
-    for await (const page of pages) {
-      items.push(...itemsOf(page));
-    }
-    return { ok: true, items };
-  } catch (error: unknown) {
-    return { ok: false, warning: warningFor(operation, region, error) };
-  }
-};
+) => commonCollectPages("ec2", operation, region, pages, itemsOf);
 
 /**
  * Collects one region. A VPC failure ends the region (nothing can be placed);
