@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 3.4 Unassigned list
+NEXT: 4.1 Shared export stamp and CSV writer
 
 ## Run summary
 
@@ -363,3 +363,28 @@ NEXT: 3.4 Unassigned list
   (intended): 10 `createdAt` lines added (7 instances, RDS, EFS, ALB);
   nothing else changed. The Maritime view golden is unchanged.
 - New dependencies: none.
+
+### Task 3.4 — Unassigned list
+
+- Summary: Added shared `unassignedRows(graph, result, filter)`, with rows
+  `{ id, type, name, region, createdAt?, category }`, and
+  `sortUnassignedRows(rows, key?, direction)`. The default order is
+  category, type, name; one column can be chosen either way; unknown dates
+  sort last in both directions; ties break by ID (decision E10). The same
+  rows will feed the Unassigned CSV in Task 4.3.
+
+  `UnassignedList` renders below the canvas when Unassigned is selected.
+  - Columns are type label, name, region, created date (`YYYY-MM-DD` or
+    "unknown"), and category.
+  - Headers are buttons that toggle the sort, with `aria-sort`.
+  - Each name is a button that centers its resource.
+- Files: `shared/src/subsystems/unassignedRows.ts` (+ test),
+  `shared/src/index.ts`,
+  `frontend/src/features/unassigned/UnassignedList.tsx` (+ test),
+  `frontend/src/App.tsx`, `frontend/src/styles.css`.
+- Tests: rows per filter, with and without dates; default order; sorting
+  both directions with unknown dates last; ID tie-break independent of input
+  order; cell text; sort buttons and `aria-sort`; name centers. 852 tests
+  pass.
+- New dependencies: none.
+- Golden files: none.

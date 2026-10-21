@@ -68,3 +68,5 @@ export type { ComplianceResult, ComplianceState, Violation } from "./compliance/
 export { unassigned, unassignedIds } from "./subsystems/unassigned.js";
 export type { Unassigned, UnassignedCategory } from "./subsystems/unassigned.js";
 export { withContext } from "./subsystems/subsystemView.js";
+export { sortUnassignedRows, unassignedRows } from "./subsystems/unassignedRows.js";
+export type { SortDirection, UnassignedRow, UnassignedSortKey } from "./subsystems/unassignedRows.js";

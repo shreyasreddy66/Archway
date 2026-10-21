@@ -16,6 +16,7 @@ import {
   subsystemView,
   unassigned,
   unassignedIds,
+  unassignedRows,
   withContext,
   withDeclaredDependencies,
   type Scan,
@@ -28,6 +29,7 @@ import ScanControls from "./features/scan/ScanControls.js";
 import ArchitectureCanvas from "./diagram/ArchitectureCanvas.js";
 import CoverageBanner from "./features/coverage/CoverageBanner.js";
 import SidePanel from "./features/details/SidePanel.js";
+import UnassignedList from "./features/unassigned/UnassignedList.js";
 import RulesNotice from "./features/rules/RulesNotice.js";
 import RulesPicker from "./features/rules/RulesPicker.js";
 import { readyRules, useRules } from "./features/rules/useRules.js";
@@ -96,6 +98,13 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
   const roles = useMemo(
     () => (selection === undefined ? undefined : new Map(selection.entries.map((entry) => [entry.id, entry]))),
     [selection],
+  );
+  const unassignedList = useMemo(
+    () =>
+      subsystem !== unassignedValue || view === undefined || homeless === undefined
+        ? undefined
+        : unassignedRows(view.graph, homeless, unassignedFilter),
+    [subsystem, view, homeless, unassignedFilter],
   );
   // A rules switch can remove the selected sub-system value; fall back to the whole account.
   useEffect(() => {
@@ -196,6 +205,9 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
                 {...(roles === undefined ? {} : { roles })}
                 {...(compliance === undefined ? {} : { compliance })}
               /> : null}
+            {unassignedList === undefined ? null : (
+              <UnassignedList rows={unassignedList} onShowNode={(nodeId) => setCenterRequest({ nodeId })} />
+            )}
             {!loading && error === undefined && scan === undefined ? (
               <section aria-label="Diagram workspace" className="canvas-placeholder">
                 <p>Choose an account and regions to begin.</p>

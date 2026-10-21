@@ -381,3 +381,18 @@ calcite-shell {
   outline: 3px solid var(--calcite-color-status-warning);
   outline-offset: 2px;
 }
+
+.unassigned-list__sort,
+.unassigned-list__link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--calcite-color-text-1);
+  font: inherit;
+  cursor: pointer;
+}
+
+.unassigned-list__link {
+  color: var(--calcite-color-brand);
+  text-decoration: underline;
+}

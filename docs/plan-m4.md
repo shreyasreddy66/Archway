@@ -383,7 +383,7 @@ Files to update:
 - the ArcGIS fixture generator output
 - `fixtures/golden/arcgis-enterprise-graph.json`
 
-#### [ ] Task 3.4 — Unassigned list (50 min)
+#### [x] Task 3.4 — Unassigned list (50 min)
 
 A sortable table below the canvas when Unassigned is selected, with columns
 type, name, region, created date (or "unknown"), and category. It can be
