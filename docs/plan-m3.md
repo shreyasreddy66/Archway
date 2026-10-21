@@ -190,7 +190,7 @@ Tests to add:
 - Other prefixes' keys are ignored.
 - The 256-character tag cap is not enforced by the parser.
 
-#### [ ] Task 2.2 — Resolve references into declared edges (55 min)
+#### [x] Task 2.2 — Resolve references into declared edges (55 min)
 
 Add a pure `resolveConnectsTo(graph, tagKeys, delimiter)`. It builds an
 index:

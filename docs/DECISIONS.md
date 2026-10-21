@@ -670,3 +670,24 @@ supported in this form.
 themselves contain colons. Counting fields per service is the only
 deterministic way to rejoin them. A delimiter other than `:` avoids the
 question entirely.
+
+### D4a — Resolution details beyond the spec's tiers (PROVISIONAL – review)
+
+**Decision:**
+- The first tier, exact ID or ARN, also matches a resource ID (the ARN's
+  last segment, such as `i-…` or `fs-…`), except for RDS and S3, whose last
+  segment is matched by their own tiers.
+- After the spec's tiers (Name tag, RDS identifier, bucket name), a fifth
+  tier matches the node's display name, so load balancers, target groups,
+  and file systems can be named.
+- A reference is ambiguous when its matches across all tiers span more than
+  one node type, as the owner chose for D4. Otherwise the first tier with
+  matches wins.
+- Containers, external stubs, and group nodes (Auto Scaling groups, node
+  groups) are never targets, so an Auto Scaling group sharing its members'
+  Name fans out to the members instead of being ambiguous.
+- A reference that matches only the caller is ignored.
+
+**Reason:** Without these rules, instance IDs would not resolve, ELB names
+could not be referenced, and every Auto Scaling group whose members share its
+name would be flagged as ambiguous.

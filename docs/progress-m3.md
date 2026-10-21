@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: 2.2 Resolve references into declared edges
+NEXT: 2.3 External stubs for unresolved references
 
 ## Run summary
 
@@ -78,5 +78,33 @@ NEXT: 2.2 Resolve references into declared edges
   `rds:` example and `rds:rds`; a comma delimiter; malformed prefixes; S3,
   RDS, and EC2 ARNs in one value; a truncated ARN; de-duplication; other
   prefixes ignored; no length cap. 723 tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 2.2 — Resolve references into declared edges
+
+- Summary: Added the pure `resolveConnectsTo(graph, rulesConfig)`. It parses
+  every known-tag resource's references and resolves them in tiers:
+  1. exact ID, ARN, or resource ID;
+  2. Name tag;
+  3. RDS identifier;
+  4. bucket name;
+  5. display name.
+
+  Typed references search only their service. It returns sorted
+  `connects-to`/`declared` edges from caller to target, plus a per-reference
+  resolution list (resolved, ambiguous, unresolved, or malformed, with
+  targets and matched types) for the side panel. Ambiguous references draw
+  nothing (D4). A Name shared by several nodes of one type fans out. New
+  provisional decision **D4a** covers the extra tiers, the cross-tier
+  ambiguity rule, the exclusion of group and container nodes, and
+  self-references.
+- Files: `shared/src/dependencies/resolveConnectsTo.ts` (+ test),
+  `shared/src/test/graphFixture.ts`, `shared/src/index.ts`,
+  `docs/DECISIONS.md` (D4a).
+- Tests: every tier; typed isolation; ambiguity across types; ASG fan-out
+  (the group itself excluded); self-references, de-duplication, unresolved,
+  and malformed references; unknown tags and containers; only the configured
+  prefix is read; deterministic under shuffling. 731 tests pass.
 - New dependencies: none.
 - Golden files: none.

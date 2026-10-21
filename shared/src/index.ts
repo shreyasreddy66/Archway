@@ -45,3 +45,5 @@ export type {
 
 export { parseConnectsTo, referenceTypes } from "./dependencies/parseConnectsTo.js";
 export type { ConnectsToReference, ParsedConnectsTo, ReferenceType } from "./dependencies/parseConnectsTo.js";
+export { resolveConnectsTo } from "./dependencies/resolveConnectsTo.js";
+export type { ReferenceResolution, ReferenceStatus, ResolvedConnectsTo } from "./dependencies/resolveConnectsTo.js";
