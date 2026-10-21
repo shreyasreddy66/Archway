@@ -44,6 +44,11 @@ export const allowedAwsCommands = [
     module: "@aws-sdk/client-ec2",
   },
   {
+    action: "tag:GetResources",
+    command: "GetResourcesCommand",
+    module: "@aws-sdk/client-resource-groups-tagging-api",
+  },
+  {
     action: "iam:ListAccountAliases",
     command: "ListAccountAliasesCommand",
     module: "@aws-sdk/client-iam",

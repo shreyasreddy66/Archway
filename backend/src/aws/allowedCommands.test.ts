@@ -164,6 +164,7 @@ describe("AWS SDK command allowlist", () => {
       "iam:ListAccountAliases",
       "sts:AssumeRole",
       "sts:GetCallerIdentity",
+      "tag:GetResources",
     ]);
     expect(
       allowedAwsCommands.every(({ command }) => !isMutatingCommandName(command)),

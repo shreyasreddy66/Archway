@@ -102,7 +102,7 @@ Standard collector tests (every collector task ships these plus its own):
 
 ### 1. Tags and collector framework
 
-#### Task 1.1 — Tagging API collector and shared tag helper (55 min)
+#### [x] Task 1.1 — Tagging API collector and shared tag helper (55 min)
 
 Add the regional tagging collector that pages `tag:GetResources`, and a
 shared pure helper `applyTags` that every collector and the scan pipeline use:

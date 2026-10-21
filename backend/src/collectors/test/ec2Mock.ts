@@ -14,6 +14,8 @@ import {
 import { mockClient } from "aws-sdk-client-mock";
 import { z } from "zod";
 
+import { isolatedClientConfig, nextTokenFields, replayPages } from "./fixtureHarness.js";
+
 export const ec2FixtureOperations = [
   "DescribeVpcs",
   "DescribeSubnets",
@@ -107,36 +109,23 @@ export const loadEc2RegionFixture = async (
   return Object.fromEntries(entries) as Record<Ec2FixtureOperation, FixturePage[]>;
 };
 
-/** Returns the page requested by `NextToken`, following the fixture's token chain. */
-export const pageForToken = (
-  pages: readonly FixturePage[],
-  nextToken: string | undefined,
-): FixturePage => {
-  const index =
-    nextToken === undefined ? 0 : pages.findIndex((page) => page.NextToken === nextToken) + 1;
-  const page = index === 0 && nextToken !== undefined ? undefined : pages[index];
-  if (page === undefined) {
-    throw new Error(`fixture has no page for NextToken ${String(nextToken)}`);
-  }
-  return page;
-};
-
-const networkDisabled = (): Promise<never> =>
-  Promise.reject(new Error("network access is disabled in collector tests"));
+export { pageForToken } from "./fixtureHarness.js";
 
 /**
  * Builds an EC2 client that cannot reach the network or the default credential
  * chain, even if the SDK mock is not installed.
  */
 export const createIsolatedEc2Client = (region: string): EC2Client =>
-  new EC2Client({
-    credentials: { accessKeyId: "fixture-key-id", secretAccessKey: "fixture-secret" },
-    maxAttempts: 1,
-    region,
-    requestHandler: { handle: networkDisabled },
-  });
+  new EC2Client(isolatedClientConfig(region));
 
-type PagedInput = Readonly<{ NextToken?: string | undefined }>;
+const commands = {
+  DescribeVpcs: DescribeVpcsCommand,
+  DescribeSubnets: DescribeSubnetsCommand,
+  DescribeRouteTables: DescribeRouteTablesCommand,
+  DescribeInternetGateways: DescribeInternetGatewaysCommand,
+  DescribeNatGateways: DescribeNatGatewaysCommand,
+  DescribeVpcEndpoints: DescribeVpcEndpointsCommand,
+} as const;
 
 /**
  * Installs an `aws-sdk-client-mock` stub on every EC2 client that replays the
@@ -145,88 +134,13 @@ type PagedInput = Readonly<{ NextToken?: string | undefined }>;
 export const mockEc2Fixtures = (fixtures: Readonly<Record<string, Ec2RegionFixture>>) => {
   const mock = mockClient(EC2Client);
   mock.onAnyCommand().rejects(new Error("unmocked EC2 command"));
-
-  const replay =
-    (operation: Ec2FixtureOperation) =>
-    async (input: PagedInput, getClient: () => EC2Client): Promise<FixturePage> => {
-      const region = await getClient().config.region();
-      const fixture = fixtures[region];
-      if (fixture === undefined) {
-        throw new Error(`no EC2 fixture for region ${region}`);
-      }
-      return structuredClone(pageForToken(fixture[operation], input.NextToken));
-    };
-
-  mock.on(DescribeVpcsCommand).callsFake(replay("DescribeVpcs"));
-  mock.on(DescribeSubnetsCommand).callsFake(replay("DescribeSubnets"));
-  mock.on(DescribeRouteTablesCommand).callsFake(replay("DescribeRouteTables"));
-  mock.on(DescribeInternetGatewaysCommand).callsFake(replay("DescribeInternetGateways"));
-  mock.on(DescribeNatGatewaysCommand).callsFake(replay("DescribeNatGateways"));
-  mock.on(DescribeVpcEndpointsCommand).callsFake(replay("DescribeVpcEndpoints"));
+  for (const operation of ec2FixtureOperations) {
+    const pagesByRegion = Object.fromEntries(
+      Object.entries(fixtures).map(([region, fixture]) => [region, fixture[operation]]),
+    );
+    replayPages(mock, commands[operation], pagesByRegion, nextTokenFields, "EC2 fixture");
+  }
   return mock;
 };
 
-export type FixtureViolation = Readonly<{ path: string; reason: string }>;
-
-const credentialKeyPattern =
-  /^(?:accesskeyid|secretaccesskey|sessiontoken|aws_access_key_id|aws_secret_access_key|aws_session_token|credentials|password|secretstring|externalid)$/i;
-const accessKeyPattern = /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/;
-// Real EC2 resource IDs: a known prefix and 8 or 17 lowercase hex characters.
-const realResourceIdPattern =
-  /\b(?:vpc|subnet|rtb|rtbassoc|igw|nat|vpce|eni|eipalloc|vgw|tgw|pl|i|sg|acl)-(?:[0-9a-f]{17}|[0-9a-f]{8})\b/;
-const accountIdPattern = /(?<!\d)\d{12}(?!\d)/g;
-const ipv4Pattern = /(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\d.])/g;
-
-export const syntheticAccountIds: readonly string[] = ["111122223333", "123456789012"];
-
-// RFC 5737 documentation ranges, plus the default route.
-const isDocumentationAddress = (octets: readonly number[]): boolean => {
-  const [a, b, c, d] = octets;
-  return (
-    (a === 192 && b === 0 && c === 2) ||
-    (a === 198 && b === 51 && c === 100) ||
-    (a === 203 && b === 0 && c === 113) ||
-    (a === 0 && b === 0 && c === 0 && d === 0)
-  );
-};
-
-const auditString = (value: string, path: string): FixtureViolation[] => {
-  const violations: FixtureViolation[] = [];
-  if (accessKeyPattern.test(value)) {
-    violations.push({ path, reason: "access-key-shaped value" });
-  }
-  if (realResourceIdPattern.test(value)) {
-    violations.push({ path, reason: "real AWS resource ID shape" });
-  }
-  for (const [accountId] of value.matchAll(accountIdPattern)) {
-    if (!syntheticAccountIds.includes(accountId)) {
-      violations.push({ path, reason: `non-synthetic account ID ${accountId}` });
-    }
-  }
-  for (const match of value.matchAll(ipv4Pattern)) {
-    if (!isDocumentationAddress(match.slice(1, 5).map(Number))) {
-      violations.push({ path, reason: `non-documentation IPv4 address ${match[0]}` });
-    }
-  }
-  return violations;
-};
-
-/** Recursively finds credential-shaped keys and non-synthetic identifiers. */
-export const findFixtureViolations = (value: unknown, path = "$"): FixtureViolation[] => {
-  if (typeof value === "string") {
-    return auditString(value, path);
-  }
-  if (Array.isArray(value)) {
-    return value.flatMap((item, index) => findFixtureViolations(item, `${path}[${index}]`));
-  }
-  if (typeof value === "object" && value !== null) {
-    return Object.entries(value).flatMap(([key, item]) => [
-      ...(credentialKeyPattern.test(key)
-        ? [{ path: `${path}.${key}`, reason: "credential-shaped key" }]
-        : []),
-      ...auditString(key, `${path}.${key}`),
-      ...findFixtureViolations(item, `${path}.${key}`),
-    ]);
-  }
-  return [];
-};
+export { findFixtureViolations, syntheticAccountIds, type FixtureViolation } from "./fixtureAudit.js";

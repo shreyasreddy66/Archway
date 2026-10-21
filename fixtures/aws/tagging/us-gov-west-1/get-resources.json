@@ -1,0 +1,58 @@
+{
+  "pages": [
+    {
+      "ResourceTagMappingList": [
+        {
+          "ResourceARN": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-a",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-vpc-a"
+            },
+            {
+              "Key": "Fixture.Subsystem",
+              "Value": "portal"
+            },
+            {
+              "Key": "Owner",
+              "Value": "fixture-team"
+            }
+          ]
+        },
+        {
+          "ResourceARN": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:natgateway/nat-fixture-a",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-nat-a"
+            }
+          ]
+        }
+      ],
+      "PaginationToken": "tags-page-2"
+    },
+    {
+      "ResourceTagMappingList": [
+        {
+          "ResourceARN": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-a3",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-private-b"
+            }
+          ]
+        },
+        {
+          "ResourceARN": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:security-group/sg-fixture-not-inventoried",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "ignored"
+            }
+          ]
+        }
+      ],
+      "PaginationToken": ""
+    }
+  ]
+}

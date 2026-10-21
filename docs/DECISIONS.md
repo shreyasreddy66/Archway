@@ -494,3 +494,16 @@ in v1.
 
 **Reason:** They are not in the Milestone 2 definition and add little before
 sub-system views.
+
+### C2a — Tagging API omissions (PROVISIONAL – review)
+
+**Decision:** `GetResources` returns only resources that have tags. For node
+types the Tagging API covers (EC2 network and instance types, ELB, EKS, ECS,
+Lambda, RDS, DynamoDB, S3, EFS, ElastiCache, OpenSearch; the list is
+`taggingApiCoveredTypes`), a resource missing from a successful response is
+recorded as known with no tags. Other types (for example Auto Scaling groups,
+which the Tagging API does not cover) keep their per-service fallback state.
+Containers and external stubs are never changed.
+
+**Reason:** Without this, every untagged EC2 resource would stay "unknown"
+and later be excluded from Orphaned and compliance results.

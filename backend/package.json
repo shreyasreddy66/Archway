@@ -18,6 +18,7 @@
     "@aws-diagrammer/shared": "0.1.0",
     "@aws-sdk/client-ec2": "^3.1153.0",
     "@aws-sdk/client-iam": "^3.1153.0",
+    "@aws-sdk/client-resource-groups-tagging-api": "^3.1153.0",
     "@aws-sdk/client-sts": "^3.922.0",
     "@aws-sdk/credential-provider-node": "^3.922.0",
     "@aws-sdk/credential-providers": "^3.922.0",
