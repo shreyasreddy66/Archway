@@ -73,3 +73,4 @@ export type { SortDirection, UnassignedRow, UnassignedSortKey } from "./subsyste
 export { exportStamp } from "./export/exportStamp.js";
 export type { ExportStamp } from "./export/exportStamp.js";
 export { csvCell, toCsv } from "./export/csv.js";
+export { complianceText, inventoryCsv, inventoryHeader, inventoryRows, tagsText } from "./export/inventory.js";

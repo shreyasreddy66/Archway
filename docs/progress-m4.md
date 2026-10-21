@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 4.2 CSV inventory
+NEXT: 4.3 Unassigned list CSV
 
 ## Run summary
 
@@ -411,3 +411,41 @@ NEXT: 4.2 CSV inventory
   tests pass.
 - New dependencies: none.
 - Golden files: none.
+
+### Task 4.2 — CSV inventory
+
+- Summary: Added shared `inventoryRows(graph, rules)` and
+  `inventoryCsv(graph, rules, warnings)`: one row per claimable resource in
+  the given view (decision E8), sorted by ID. The columns are the spec's:
+  - type, ID, name, region, AZ;
+  - VPC: the resource ID of the nearest VPC ancestor;
+  - subnet: the parent subnet, or the sorted attached subnets for multi-AZ
+    resources;
+  - tags: sorted `key=value; …` with `\`-escaped separators, or `unknown`
+    (E9);
+  - compliance: `compliant`, `unknown`, or the violations joined by `; `.
+
+  It is stamped through `exportStamp`/`toCsv`. `ExportCsvButton` builds the
+  CSV at click time and saves it through a local Blob URL (no network). The
+  app shows "Export CSV" for the current view.
+- `.gitattributes` gained `fixtures/golden/*.csv -text`. CSV goldens carry
+  CRLF (E7), and the existing `fixtures/** eol=lf` rule would otherwise
+  rewrite them on checkout and break the byte comparison.
+- Files: `shared/src/export/inventory.ts` (+ test), `shared/src/index.ts`,
+  `frontend/src/features/export/ExportCsvButton.tsx` (+ test),
+  `frontend/src/App.tsx`, `backend/src/scan/arcgisEnterprise.test.ts`,
+  `.gitattributes`, `fixtures/golden/arcgis-enterprise-inventory.csv`.
+- Tests:
+  - exact rows, including unknown tags, a multi-AZ subnet list, escaping,
+    and compliance text;
+  - tags text;
+  - the stamped CSV is stable under shuffling;
+  - the button builds at click time and downloads through a revoked blob
+    URL with the CSV MIME type and exact content;
+  - the ArcGIS whole-account inventory matches its golden, with the marking
+    first, the coverage note second, and the header third.
+
+  860 tests pass.
+- Golden files: **new** `fixtures/golden/arcgis-enterprise-inventory.csv`
+  (13 resources, example rules, marking enabled, partial-scan note).
+- New dependencies: none.

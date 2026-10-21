@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import {
   evaluateCompliance,
+  inventoryCsv,
   subsystemIndex,
   subsystemView,
   unassigned,
@@ -30,6 +31,7 @@ import ArchitectureCanvas from "./diagram/ArchitectureCanvas.js";
 import CoverageBanner from "./features/coverage/CoverageBanner.js";
 import SidePanel from "./features/details/SidePanel.js";
 import UnassignedList from "./features/unassigned/UnassignedList.js";
+import ExportCsvButton from "./features/export/ExportCsvButton.js";
 import RulesNotice from "./features/rules/RulesNotice.js";
 import RulesPicker from "./features/rules/RulesPicker.js";
 import { readyRules, useRules } from "./features/rules/useRules.js";
@@ -205,6 +207,13 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
                 {...(roles === undefined ? {} : { roles })}
                 {...(compliance === undefined ? {} : { compliance })}
               /> : null}
+            {scan === undefined || view === undefined || activeRules === undefined ? null : (
+              <ExportCsvButton
+                label="Export CSV"
+                fileName={`inventory-${scan.identity.accountId}.csv`}
+                getCsv={() => inventoryCsv(selection?.graph ?? view.graph, activeRules, scan.warnings)}
+              />
+            )}
             {unassignedList === undefined ? null : (
               <UnassignedList rows={unassignedList} onShowNode={(nodeId) => setCenterRequest({ nodeId })} />
             )}

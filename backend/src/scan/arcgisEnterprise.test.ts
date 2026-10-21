@@ -30,6 +30,7 @@ import { GetBucketTaggingCommand, ListBucketsCommand, S3Client } from "@aws-sdk/
 import {
   coverageNote,
   deriveTagKeys,
+  inventoryCsv,
   scanSchema,
   subsystemView,
   withDeclaredDependencies,
@@ -52,6 +53,7 @@ import { createScanJobs } from "./runScan.js";
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const goldenPath = resolve(repositoryRoot, "fixtures/golden/arcgis-enterprise-graph.json");
 const viewGoldenPath = resolve(repositoryRoot, "fixtures/golden/arcgis-enterprise-maritime-view.json");
+const inventoryGoldenPath = resolve(repositoryRoot, "fixtures/golden/arcgis-enterprise-inventory.csv");
 const account = "accounts/arcgis-enterprise";
 const west = "us-gov-west-1";
 const identity: AwsIdentity = {
@@ -291,10 +293,15 @@ describe("ArcGIS Enterprise Maritime view (end to end, mocked)", () => {
   let rules: RulesConfig;
   let declared: ReturnType<typeof withDeclaredDependencies>;
   let view: ReturnType<typeof subsystemView>;
+  let warnings: Scan["warnings"];
   const maritime = async (shape: Parameters<typeof runFixtureScan>[0]) => {
     const scan = await runFixtureScan(shape);
     const withDeclared = withDeclaredDependencies(scan.graph, rules);
-    return { withDeclared, view: subsystemView(withDeclared.graph, deriveTagKeys(rules), "Maritime") };
+    return {
+      withDeclared,
+      view: subsystemView(withDeclared.graph, deriveTagKeys(rules), "Maritime"),
+      warnings: scan.warnings,
+    };
   };
   const serializeView = (selected: ReturnType<typeof subsystemView>): string =>
     `${JSON.stringify({ entries: selected.entries, edges: selected.graph.edges }, null, 2)}
@@ -316,7 +323,7 @@ describe("ArcGIS Enterprise Maritime view (end to end, mocked)", () => {
       throw new Error("the bundled example rules are invalid");
     }
     rules = response.rules;
-    ({ withDeclared: declared, view } = await maritime((pages) => [...pages]));
+    ({ withDeclared: declared, view, warnings } = await maritime((pages) => [...pages]));
   });
 
   test("matches the Maritime view golden byte for byte", async () => {
@@ -375,6 +382,18 @@ describe("ArcGIS Enterprise Maritime view (end to end, mocked)", () => {
     ]) {
       expect(roleOf(id)).toBe("context");
     }
+  });
+
+  test("matches the whole-account inventory CSV golden byte for byte, stamped with markings and the coverage note", async () => {
+    const csv = inventoryCsv(declared.graph, rules, warnings);
+    if (process.env.WRITE_GOLDEN === "1") {
+      await writeFile(inventoryGoldenPath, csv);
+    }
+    expect(csv).toBe(await readFile(inventoryGoldenPath, "utf8"));
+    const lines = csv.split("\r\n");
+    expect(lines[0]).toBe(rules.markings.text);
+    expect(lines[1]).toContain("es: us-gov-west-1 (access denied)");
+    expect(lines[2]).toBe("type,id,name,region,az,vpc,subnet,tags,compliance");
   });
 
   test("produces the identical view from shuffled pages and arrays", async () => {

@@ -413,7 +413,7 @@ Files to create:
 - `shared/src/export/exportStamp.ts` (+ test)
 - `shared/src/export/csv.ts` (+ test)
 
-#### [ ] Task 4.2 — CSV inventory (55 min)
+#### [x] Task 4.2 — CSV inventory (55 min)
 
 Add a pure `inventoryRows(graph, rules)`. It produces one row per claimable
 resource, sorted by ID, with columns type, ID, name, region, AZ, VPC,
