@@ -24,6 +24,8 @@ const dimensionsFor = (node: Node): Readonly<{ height: number; width: number }> 
       return { height: 360, width: 520 };
     case "ec2:subnet":
       return { height: 180, width: 280 };
+    case "container:regional-services":
+      return { height: 240, width: 260 };
     default:
       return { height: 72, width: 168 };
   }
@@ -41,17 +43,36 @@ const fixedLayoutOptions = {
   "elk.spacing.nodeNode": "40",
 } as const;
 
+/**
+ * Region containers partition their children so the regional-services band
+ * is always laid out last: along the Region's right edge in this left-to-right
+ * layered layout (decision C5a).
+ */
+const layoutOptionsFor = (node: Node, parentType: string | undefined): Pick<ElkNode, "layoutOptions"> => {
+  if (node.type === "container:region") {
+    return { layoutOptions: { "elk.partitioning.activate": "true" } };
+  }
+  if (parentType === "container:region") {
+    return {
+      layoutOptions: { "elk.partitioning.partition": node.type === "container:regional-services" ? "1" : "0" },
+    };
+  }
+  return {};
+};
+
 export const toElkGraph = (graph: Graph): ElkNode => {
   const nodes = [...graph.nodes].sort((left, right) => left.id.localeCompare(right.id));
   const childIds = new Set(
     nodes.flatMap((node) => (node.parentId === undefined ? [] : [node.parentId])),
   );
+  const types = new Map(nodes.map((node) => [node.id, node.type]));
   const elkNodes = new Map<string, ElkNode>();
   for (const node of nodes) {
     elkNodes.set(node.id, {
       id: node.id,
       ...dimensionsFor(node),
       ...(childIds.has(node.id) ? { children: [] } : {}),
+      ...layoutOptionsFor(node, node.parentId === undefined ? undefined : types.get(node.parentId)),
     });
   }
   const roots: ElkNode[] = [];

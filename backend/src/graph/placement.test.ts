@@ -130,4 +130,49 @@ describe("placeResources", () => {
     expect(graphSchema.safeParse(graph).success).toBe(true);
     expect(graph.nodes.find((entry) => entry.id === "arn:alb")?.parentId).toBe(vpcA);
   });
+
+  test("puts unplaced regional services in the Region's band and leaves VPC resources alone", () => {
+    const { graph } = buildNetworkGraph({
+      partition,
+      regions: [region],
+      results: [
+        {
+          nodes: [
+            ...network(),
+            node("arn:bucket", "s3:bucket", {}),
+            node("arn:table", "dynamodb:table", {}),
+            node("arn:public-fn", "lambda:function", {}),
+            node("arn:vpc-fn", "lambda:function", { subnetIds: ["subnet-1", "subnet-2"] }),
+            node("arn:public-search", "opensearch:domain", {}),
+            node("arn:tgw", "ec2:transit-gateway", {}),
+          ],
+          edges: [],
+          warnings: [],
+        },
+      ],
+    });
+    const nodes = byId(graph.nodes);
+    const band = `band:${partition}:${region}`;
+
+    expect(nodes.get(band)).toMatchObject({
+      type: "container:regional-services",
+      name: "Regional services",
+      parentId: `region:${partition}:${region}`,
+    });
+    for (const id of ["arn:bucket", "arn:table", "arn:public-fn", "arn:public-search"]) {
+      expect(nodes.get(id)?.parentId).toBe(band);
+    }
+    expect(nodes.get("arn:vpc-fn")?.parentId).toBe(vpcA);
+    expect(nodes.get("arn:tgw")?.parentId).toBe(`region:${partition}:${region}`);
+    expect(graphSchema.safeParse(graph).success).toBe(true);
+  });
+
+  test("creates no band when every regional service is inside a VPC", () => {
+    const { graph } = buildNetworkGraph({
+      partition,
+      regions: [region],
+      results: [{ nodes: [...network(), node("arn:vpc-fn", "lambda:function", { subnetIds: ["subnet-1"] })], edges: [], warnings: [] }],
+    });
+    expect(graph.nodes.some((entry) => entry.type === "container:regional-services")).toBe(false);
+  });
 });

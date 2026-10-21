@@ -115,4 +115,57 @@ describe("deterministic ELK layout adapter", () => {
     expect(source).toMatch(/from "elkjs\/lib\/elk\.bundled\.js"/u);
     expect(source).not.toMatch(/^import ELK[^;]*from "elkjs";/mu);
   });
+
+  test("lays the regional-services band out after the Region's VPCs, never overlapping them", async () => {
+    const base = await loadGraph();
+    const regionId = "region:aws-us-gov:us-gov-west-1";
+    const band = {
+      id: "band:aws-us-gov:us-gov-west-1",
+      type: "container:regional-services",
+      name: "Regional services",
+      region: "us-gov-west-1",
+      parentId: regionId,
+      attachments: [],
+      tags: {},
+      tagReadState: "known" as const,
+      attrs: {},
+    };
+    const bucket = {
+      ...band,
+      id: "arn:aws-us-gov:s3:::fixture-bucket",
+      type: "s3:bucket",
+      name: "fixture-bucket",
+      parentId: band.id,
+      tagReadState: "unknown" as const,
+    };
+    const graph: Graph = { nodes: [...base.nodes, band, bucket], edges: base.edges };
+    const elk = toElkGraph(graph);
+    const region = elk.children?.find((child) => child.id === regionId);
+    const elkBand = region?.children?.find((child) => child.id === band.id);
+
+    expect(region?.layoutOptions).toEqual({ "elk.partitioning.activate": "true" });
+    expect(elkBand?.layoutOptions).toEqual({ "elk.partitioning.partition": "1" });
+    expect(region?.children?.filter((child) => child.id !== band.id).map((child) => child.layoutOptions)).toEqual([
+      { "elk.partitioning.partition": "0" },
+    ]);
+
+    const layout = await layoutNetworkGraph(graph);
+    const shuffled = await layoutNetworkGraph({ nodes: [...graph.nodes].reverse(), edges: graph.edges });
+    const byId = new Map(layout.map((node) => [node.id, node]));
+    const vpc = layout.find((node) => node.id.includes(":vpc/"));
+
+    expect(shuffled).toEqual(layout);
+    expect(byId.get(band.id)?.parentId).toBe(regionId);
+    expect(byId.get(bucket.id)?.parentId).toBe(band.id);
+    const box = byId.get(band.id);
+    const overlaps =
+      box !== undefined &&
+      vpc !== undefined &&
+      box.x < vpc.x + vpc.width &&
+      vpc.x < box.x + box.width &&
+      box.y < vpc.y + vpc.height &&
+      vpc.y < box.y + box.height;
+    expect(box).toBeDefined();
+    expect(overlaps).toBe(false);
+  });
 });

@@ -11,7 +11,7 @@ import {
 import { gatewayEndpointEdges } from "./gatewayEndpointEdges.js";
 import { assignGroupMembers } from "./groups.js";
 import { loadBalancerEdges } from "./loadBalancerEdges.js";
-import { placeResources } from "./placement.js";
+import { assignRegionalBand, placeResources, regionalBandType } from "./placement.js";
 
 export type NetworkGraphInput = Readonly<{
   partition: AwsPartition;
@@ -49,6 +49,9 @@ export const regionContainerId = (partition: AwsPartition, region: string): stri
 
 /** The resource ID at the end of an ARN (`.../vpc-abc` -> `vpc-abc`), or the ID itself. */
 const resourceIdOf = (id: string): string => id.slice(id.lastIndexOf("/") + 1);
+
+export const regionalBandId = (partition: AwsPartition, region: string): string =>
+  `band:${partition}:${region}`;
 
 export const azContainerId = (partition: AwsPartition, az: string, vpcNodeId: string): string =>
   `az:${partition}:${az}:${resourceIdOf(vpcNodeId)}`;
@@ -106,7 +109,8 @@ export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphI
     [...grouped.nodes, ...balanced.stubs],
     (az, vpcNodeId) => azContainerId(partition, az, vpcNodeId),
   );
-  const resources = located.nodes;
+  const banded = assignRegionalBand(located.nodes, (region) => regionalBandId(partition, region));
+  const resources = banded.nodes;
   const placed = resources.map((node) => placeNode(node, partition));
 
   const containers = new Map<string, Node>();
@@ -114,6 +118,19 @@ export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphI
   for (const region of regionNames) {
     const id = regionContainerId(partition, region);
     containers.set(id, container({ id, type: regionContainerType, name: region, region }));
+  }
+  for (const region of banded.bandRegions) {
+    const id = regionalBandId(partition, region);
+    containers.set(
+      id,
+      container({
+        id,
+        type: regionalBandType,
+        name: "Regional services",
+        region,
+        parentId: regionContainerId(partition, region),
+      }),
+    );
   }
   for (const { az } of placed) {
     if (az !== undefined) {

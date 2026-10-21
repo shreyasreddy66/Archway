@@ -132,6 +132,11 @@ calcite-shell {
   border-style: dashed;
 }
 
+.diagram-container--container-regional-services {
+  --diagram-group-color: #7d8998;
+  border-style: dotted;
+}
+
 .diagram-container--public-subnet {
   --diagram-group-color: #7aa116;
   background: rgb(122 161 22 / 8%);

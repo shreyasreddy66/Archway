@@ -91,3 +91,32 @@ export const placeResources = (
 
   return { nodes: placed, edges, warnings };
 };
+
+/** Types that sit in the Region's regional-services band when not in a VPC (decision C5). */
+export const regionalServiceTypes: ReadonlySet<string> = new Set([
+  "s3:bucket",
+  "dynamodb:table",
+  "lambda:function",
+  "opensearch:domain",
+]);
+
+export const regionalBandType = "container:regional-services";
+
+/**
+ * Moves unplaced regional services into a band container per region. Returns
+ * the updated nodes and the band containers to add (parented by the builder).
+ */
+export const assignRegionalBand = (
+  nodes: readonly Node[],
+  bandIdFor: (region: string) => string,
+): Readonly<{ nodes: Node[]; bandRegions: string[] }> => {
+  const regions = new Set<string>();
+  const updated = nodes.map((node): Node => {
+    if (node.parentId !== undefined || !regionalServiceTypes.has(node.type)) {
+      return node;
+    }
+    regions.add(node.region);
+    return { ...node, parentId: bandIdFor(node.region) };
+  });
+  return { nodes: updated, bandRegions: [...regions].sort(compareText) };
+};

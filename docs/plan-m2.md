@@ -575,7 +575,7 @@ Tests to add:
   warning and Region-level placement, not a crash.
 - Milestone 1 goldens are unchanged, or any change is called out.
 
-#### Task 4.2 — Regional-service band (45 min)
+#### [x] Task 4.2 — Regional-service band (45 min)
 
 Place resources outside any VPC (S3, DynamoDB, non-VPC Lambda, public
 OpenSearch) in a band inside their Region container (decision C5), and

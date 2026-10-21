@@ -36,13 +36,14 @@ export const milestoneOneNodeTypes: readonly string[] = [
 
 /**
  * The bundled icon for a node, or undefined for containers drawn without one
- * (Availability Zones). Subnets use the public or private group icon.
+ * (Availability Zones and the regional-services band). Subnets use the public
+ * or private group icon.
  */
 export const iconFileFor = (node: Pick<Node, "type" | "attrs">): string | undefined => {
   if (node.type === "ec2:subnet") {
     return node.attrs.mapPublicIpOnLaunch === true ? "public-subnet.svg" : "private-subnet.svg";
   }
-  if (node.type === "container:availability-zone") {
+  if (node.type === "container:availability-zone" || node.type === "container:regional-services") {
     return undefined;
   }
   return iconFileByType[node.type] ?? (node.type.startsWith("external:") ? "router.svg" : undefined);

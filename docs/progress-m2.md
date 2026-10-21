@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 5.1 Group nodes in the graph
+NEXT: 5.2 Collapsible group nodes on the canvas
 
 ## Run summary
 
@@ -477,6 +477,31 @@ NEXT: 5.1 Group nodes in the graph
   separate single-AZ instances; AZ-container and VPC fallbacks;
   two-VPC conflict; untouched nodes; equivalence with the EC2 endpoint
   placement; valid graph. Milestone 1 goldens unchanged. 641 tests pass.
+- Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none changed.
+
+### Task 4.2 — Regional-service band
+
+- Summary: After placement, unplaced S3 buckets, DynamoDB tables, non-VPC
+  Lambda functions, and public OpenSearch domains move into a per-region
+  `container:regional-services` band (`band:<partition>:<region>`, named
+  "Regional services") inside the Region container. Other unplaced resources
+  stay directly in the Region. The ELK adapter activates partitioning on
+  Region containers and puts the band in the last partition, so it never
+  overlaps a VPC. Without edges it lands below the VPCs; with edges it may sit
+  beside them (decision C5a, provisional; this differs from C5's
+  bottom-edge recommendation). The frontend treats the band as an
+  icon-less dotted container.
+- Files: `backend/src/graph/placement.ts` (+ test),
+  `backend/src/graph/buildNetworkGraph.ts`, `frontend/src/diagram/layout.ts`
+  (+ test), `frontend/src/diagram/flowModel.ts`, `awsIcons.ts`,
+  `frontend/src/styles.css`, `docs/DECISIONS.md`.
+- Tests: band assignment for the four types, VPC Lambda and transit gateway
+  untouched, no band when unneeded, valid graph; ELK partition options,
+  band and child parents, identical layout from shuffled input, no overlap
+  with the VPC using the real ELK engine. Minimal layout golden unchanged.
+  644 tests pass.
 - Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none changed.

@@ -518,3 +518,19 @@ The plan's "migrate interface endpoints onto the pass" step was not done.
 
 **Reason:** Migrating would rewrite passing Milestone 1 endpoint tests for no
 behavior change. Revisit if the two rules ever need to differ.
+
+### C5a — Regional band position (PROVISIONAL – review)
+
+**Decision:** The regional-services band is a `container:regional-services`
+node inside each Region (ID `band:<partition>:<region>`), holding unplaced S3
+buckets, DynamoDB tables, non-VPC Lambda functions, and public OpenSearch
+domains. ELK partitioning lays it out after the Region's other children, so
+it never overlaps a VPC. With no edges into the band, ELK stacks it below the
+VPCs (the bottom edge recommended in C5); with edges it may sit beside them.
+Other unplaced resources (for example transit gateways) stay directly in the
+Region.
+
+**Reason:** Partitioning is the deterministic ELK mechanism available
+without custom post-layout moves; the spec only requires "a band along the
+region's edge". Pinning it to one edge needs a post-layout step (Milestone 6
+layout work).

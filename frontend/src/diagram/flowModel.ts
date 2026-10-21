@@ -14,11 +14,18 @@ export type DiagramNodeData = {
 
 export type DiagramNode = FlowNode<DiagramNodeData, "container" | "resource">;
 
-const containerTypes = new Set(["container:region", "ec2:vpc", "container:availability-zone", "ec2:subnet"]);
+const containerTypes = new Set([
+  "container:region",
+  "container:regional-services",
+  "ec2:vpc",
+  "container:availability-zone",
+  "ec2:subnet",
+]);
 
 const typeLabels: Readonly<Record<string, string>> = {
   "container:region": "Region",
   "container:availability-zone": "Availability Zone",
+  "container:regional-services": "Regional services",
   "ec2:vpc": "VPC",
   "ec2:subnet": "Subnet",
   "ec2:route-table": "Route table",
