@@ -706,7 +706,7 @@ Files to update: `ArchitectureCanvas.tsx`, `calciteComponents.ts`.
 Tests to add: deterministic ranking (exact ID, then name, then tag); no match
 state; keyboard selection centers the node.
 
-#### Task 7.3 — Minimap (30 min)
+#### [x] Task 7.3 — Minimap (30 min)
 
 Show the React Flow minimap when the user zooms in past the threshold in
 decision C13; hide it otherwise.

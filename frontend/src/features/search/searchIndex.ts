@@ -2,7 +2,7 @@ import type { Graph, Node } from "@aws-diagrammer/shared";
 
 export type SearchMatch = Readonly<{
   node: Node;
-  /** 0 exact ID/ARN/resource ID, 1 exact name, 2 prefix, 3 tag value (decision C12). */
+  /** 0 exact ID/ARN/resource ID, 1 exact name, 2 prefix, 3 tag value, 4 name/ID substring (C12, C12a). */
   rank: number;
   reason: string;
 }>;
@@ -37,9 +37,10 @@ const rankNode = (node: Node, query: string): Omit<SearchMatch, "node"> | undefi
     );
     return hit ? { rank: 3, reason: "tag" } : undefined;
   }
-  return Object.values(node.tags).some((tagValue) => tagValue.toLowerCase().includes(lower))
-    ? { rank: 3, reason: "tag" }
-    : undefined;
+  if (Object.values(node.tags).some((tagValue) => tagValue.toLowerCase().includes(lower))) {
+    return { rank: 3, reason: "tag" };
+  }
+  return name.includes(lower) || ids.some((id) => id.includes(lower)) ? { rank: 4, reason: "contains" } : undefined;
 };
 
 /**

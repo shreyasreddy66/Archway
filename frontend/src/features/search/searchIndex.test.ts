@@ -52,4 +52,10 @@ describe("searchNodes", () => {
     expect(ids("no-such-resource")).toEqual([]);
     expect(searchNodes(graph, "egis", 2)).toHaveLength(2);
   });
+
+  test("falls back to name and ID substrings after every other tier", () => {
+    expect(ids("web-02")).toEqual(["arn:web-02"]);
+    expect(searchNodes(graph, "web-02")[0]?.reason).toBe("contains");
+    expect(ids("portal-01")).toEqual(["arn:portal"]);
+  });
 });

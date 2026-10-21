@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 8.1 Icon mapping for every new resource type
+NEXT: 9.1 Coverage banner
 
 ## Run summary
 
@@ -641,6 +641,33 @@ NEXT: 8.1 Icon mapping for every new resource type
   match hidden in a collapsed group is expanded, highlighted, selected, and
   centered. 675 tests pass. The browser check for this task is combined with
   Task 7.3.
+- Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 7.3 — Minimap
+
+- Summary: Added `ZoomMinimap`, which shows the React Flow minimap ("Diagram
+  overview", pannable and zoomable) only while the zoom exceeds 1.5× the
+  fit-to-screen zoom (decision C13), computed from node bounds and viewport
+  size. The show/hide rule is the pure `shouldShowMinimap`. The browser
+  check also found two issues in Task 7.2, fixed here:
+  - **Substring search:** "web-02" found nothing for "fixture-web-02", so
+    search gained a lowest-ranked "contains" tier for names and IDs
+    (decision C12a, provisional).
+  - **Centering:** expanding a group re-laid out by remounting the canvas,
+    whose initial fit-to-screen overrode the search centering. The canvas now
+    stays mounted across re-layouts of the same graph; a new graph still
+    resets layout, expansion, and highlight.
+- Files: `frontend/src/diagram/ZoomMinimap.tsx` (+ test),
+  `frontend/src/diagram/ArchitectureCanvas.tsx`,
+  `frontend/src/features/search/searchIndex.ts` (+ test), `docs/DECISIONS.md`.
+- Tests: threshold rule; hidden at fit, shown after zooming in, hidden after
+  fit-to-screen; substring tier after all other tiers. Built-app check with a
+  stubbed local server (no AWS): searching "web-02" expanded the group,
+  highlighted the node, opened its details, and centered it at zoom 1.2; the
+  minimap appeared at zoom 2 and hid after fit-to-screen; no console errors.
+  679 tests pass.
 - Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none.

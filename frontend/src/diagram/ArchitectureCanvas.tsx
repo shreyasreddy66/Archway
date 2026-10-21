@@ -17,6 +17,7 @@ import { layoutNetworkGraph, type ElkLayout, type LayoutNode } from "./layout.js
 import ContainerNode from "./nodes/ContainerNode.js";
 import GroupNode from "./nodes/GroupNode.js";
 import ResourceNode from "./nodes/ResourceNode.js";
+import ZoomMinimap from "./ZoomMinimap.js";
 
 // "group" is a built-in React Flow type with its own styling, so groups use "resourceGroup".
 const nodeTypes: NodeTypes = { container: ContainerNode, resource: ResourceNode, resourceGroup: GroupNode };
@@ -95,9 +96,16 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered }: Arch
     [graph],
   );
 
+  // A new graph starts from scratch; re-layouts of the same graph (expanding a
+  // group) keep the canvas mounted so its viewport and centering survive.
+  useEffect(() => {
+    setGeometry(undefined);
+    setExpanded(new Set());
+    setHighlighted(undefined);
+  }, [graph]);
+
   useEffect(() => {
     let active = true;
-    setGeometry(undefined);
     setFailed(false);
     layoutNetworkGraph(visible, layout)
       .then((result) => {
@@ -188,6 +196,7 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered }: Arch
         >
           <Controls showInteractive={false} aria-label="Zoom controls" />
           <Background gap={24} />
+          <ZoomMinimap minZoom={0.1} maxZoom={2} />
           <CenterOn
             nodeId={highlighted}
             ready={nodes.some((node) => node.id === highlighted)}

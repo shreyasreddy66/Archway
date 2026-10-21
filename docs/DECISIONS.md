@@ -534,3 +534,12 @@ Region.
 without custom post-layout moves; the spec only requires "a band along the
 region's edge". Pinning it to one edge needs a post-layout step (Milestone 6
 layout work).
+
+### C12a — Substring search tier (PROVISIONAL – review)
+
+**Decision:** After the C12 tiers (exact ID/ARN, exact name, prefix, tag
+value), search also matches names and IDs that merely contain the query,
+ranked last with the reason "contains".
+
+**Reason:** The Milestone 2 browser check showed that "web-02" found nothing
+for "fixture-web-02"; people expect substring matches for names.
