@@ -152,6 +152,9 @@ describe("subsystemView routing context", () => {
   const endpoint = ec2Arn("vpc-endpoint/vpce-s3");
   const table = ec2Arn("route-table/rtb-a");
   const otherTable = ec2Arn("route-table/rtb-other");
+  const unusedTable = ec2Arn("route-table/rtb-unused");
+  const mainTable = ec2Arn("route-table/rtb-main");
+  const subnetAttrs = (routeTableId?: string) => ({ vpcId: "vpc-a", ...(routeTableId === undefined ? {} : { routeTableId }) });
   const db = rdsArn("maritime-db");
   const bucket = bucketArn("maritime-content");
   const otherBucket = bucketArn("other-content");
@@ -165,16 +168,19 @@ describe("subsystemView routing context", () => {
       node({ id: vpc, type: "ec2:vpc", parentId: region }),
       node({ id: otherVpc, type: "ec2:vpc", parentId: region }),
       node({ id: az, type: "container:availability-zone", parentId: vpc }),
-      node({ id: appSubnet, type: "ec2:subnet", parentId: az }),
-      node({ id: pubSubnet, type: "ec2:subnet", parentId: az }),
-      node({ id: dataSubnet, type: "ec2:subnet", parentId: az }),
-      node({ id: unusedSubnet, type: "ec2:subnet", parentId: az }),
-      node({ id: otherSubnet, type: "ec2:subnet", parentId: otherVpc }),
+      node({ id: appSubnet, type: "ec2:subnet", parentId: az, attrs: subnetAttrs("rtb-a") }),
+      node({ id: pubSubnet, type: "ec2:subnet", parentId: az, attrs: subnetAttrs("rtb-a") }),
+      // Cached before `routeTableId` existed: falls back to the VPC's main table.
+      node({ id: dataSubnet, type: "ec2:subnet", parentId: az, attrs: subnetAttrs() }),
+      node({ id: unusedSubnet, type: "ec2:subnet", parentId: az, attrs: subnetAttrs("rtb-unused") }),
+      node({ id: otherSubnet, type: "ec2:subnet", parentId: otherVpc, attrs: { vpcId: "vpc-other", routeTableId: "rtb-other" } }),
       node({ id: nat, type: "ec2:nat-gateway", parentId: pubSubnet }),
       node({ id: igw, type: "ec2:internet-gateway", parentId: vpc }),
       node({ id: endpoint, type: "ec2:vpc-endpoint", parentId: vpc }),
-      node({ id: table, type: "ec2:route-table", parentId: vpc }),
-      node({ id: otherTable, type: "ec2:route-table", parentId: otherVpc }),
+      node({ id: table, type: "ec2:route-table", parentId: vpc, attrs: { resourceId: "rtb-a", vpcId: "vpc-a", main: false } }),
+      node({ id: mainTable, type: "ec2:route-table", parentId: vpc, attrs: { resourceId: "rtb-main", vpcId: "vpc-a", main: true } }),
+      node({ id: unusedTable, type: "ec2:route-table", parentId: vpc, attrs: { resourceId: "rtb-unused", vpcId: "vpc-a", main: false } }),
+      node({ id: otherTable, type: "ec2:route-table", parentId: otherVpc, attrs: { resourceId: "rtb-other", vpcId: "vpc-other", main: true } }),
       node({ id: asg, type: "autoscaling:group", parentId: vpc }),
       node({ id: web, type: "ec2:instance", parentId: appSubnet, groupId: asg, tags: tags("Maritime") }),
       node({ id: hidden, type: "ec2:instance", parentId: appSubnet, groupId: asg, tags: tags("Imagery") }),
@@ -197,14 +203,20 @@ describe("subsystemView routing context", () => {
   const visible = roles(view.entries);
 
   test("adds containers, attached subnets, and the routing path as context", () => {
-    for (const id of [region, band, vpc, az, appSubnet, dataSubnet, pubSubnet, nat, igw, endpoint, table]) {
+    for (const id of [region, band, vpc, az, appSubnet, dataSubnet, pubSubnet, nat, igw, endpoint, table, mainTable]) {
       expect(visible[id]).toBe("context");
     }
     expect(visible[asg]).toBe("member");
   });
 
+  test("adds only the route tables of visible subnets: explicit, else the VPC's main table (D11 amended)", () => {
+    expect(visible[table]).toBe("context");
+    expect(visible[mainTable]).toBe("context");
+    expect(visible[unusedTable]).toBeUndefined();
+  });
+
   test("hides unrelated subnets, VPCs, route tables, and other sub-systems' resources", () => {
-    for (const id of [unusedSubnet, otherVpc, otherSubnet, otherTable, otherBucket, hidden]) {
+    for (const id of [unusedSubnet, unusedTable, otherVpc, otherSubnet, otherTable, otherBucket, hidden]) {
       expect(visible[id]).toBeUndefined();
     }
   });

@@ -602,7 +602,8 @@
         "cidr": "192.0.2.64/27",
         "availabilityZoneId": "usgw1-az1",
         "mapPublicIpOnLaunch": false,
-        "state": "available"
+        "state": "available",
+        "routeTableId": "rtb-fixture-egis-private"
       }
     },
     {
@@ -623,7 +624,8 @@
         "cidr": "192.0.2.96/27",
         "availabilityZoneId": "usgw1-az2",
         "mapPublicIpOnLaunch": false,
-        "state": "available"
+        "state": "available",
+        "routeTableId": "rtb-fixture-egis-private"
       }
     },
     {
@@ -644,7 +646,8 @@
         "cidr": "192.0.2.128/27",
         "availabilityZoneId": "usgw1-az1",
         "mapPublicIpOnLaunch": false,
-        "state": "available"
+        "state": "available",
+        "routeTableId": "rtb-fixture-egis-private"
       }
     },
     {
@@ -665,7 +668,8 @@
         "cidr": "192.0.2.160/27",
         "availabilityZoneId": "usgw1-az2",
         "mapPublicIpOnLaunch": false,
-        "state": "available"
+        "state": "available",
+        "routeTableId": "rtb-fixture-egis-private"
       }
     },
     {
@@ -686,7 +690,8 @@
         "cidr": "192.0.2.0/27",
         "availabilityZoneId": "usgw1-az1",
         "mapPublicIpOnLaunch": true,
-        "state": "available"
+        "state": "available",
+        "routeTableId": "rtb-fixture-egis-public"
       }
     },
     {
@@ -707,7 +712,8 @@
         "cidr": "192.0.2.32/27",
         "availabilityZoneId": "usgw1-az2",
         "mapPublicIpOnLaunch": true,
-        "state": "available"
+        "state": "available",
+        "routeTableId": "rtb-fixture-egis-public"
       }
     },
     {

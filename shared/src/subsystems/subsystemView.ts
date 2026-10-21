@@ -135,12 +135,30 @@ const addGroups = (graph: Graph, entries: Map<string, ViewEntry>): void => {
   }
 };
 
+const attrText = (node: Node, key: string): string | undefined => {
+  const value = node.attrs[key];
+  return typeof value === "string" ? value : undefined;
+};
+
+/**
+ * A subnet's route table: the one named by its `routeTableId` attribute, or,
+ * for scans cached before that attribute existed, its VPC's main table.
+ */
+const routeTableOf = (subnet: Node, nodes: readonly Node[]): Node | undefined => {
+  const vpcId = attrText(subnet, "vpcId");
+  const tables = nodes.filter((node) => node.type === "ec2:route-table" && attrText(node, "vpcId") === vpcId);
+  const tableId = attrText(subnet, "routeTableId");
+  return tableId === undefined
+    ? tables.find((table) => table.attrs.main === true)
+    : tables.find((table) => attrText(table, "resourceId") === tableId);
+};
+
 /**
  * Muted context: the containers of every visible node, the subnets a
  * multi-AZ resource attaches to, the routing path of visible subnets and
  * VPCs (route, endpoint, transit gateway, and peering targets, repeated for
- * the subnets those targets sit in), and the route tables of visible VPCs
- * (decision D11). Security groups are never added.
+ * the subnets those targets sit in), and the route table of each visible
+ * subnet (decision D11 as amended). Security groups are never added.
  */
 const addContext = (graph: Graph, entries: Map<string, ViewEntry>): void => {
   const byId = new Map(graph.nodes.map((node) => [node.id, node]));
@@ -172,10 +190,11 @@ const addContext = (graph: Graph, entries: Map<string, ViewEntry>): void => {
     if (node.type === "ec2:subnet" || node.type === "ec2:vpc") {
       (routing.get(node.id) ?? []).forEach(addContextNode);
     }
-    if (node.type === "ec2:vpc") {
-      graph.nodes
-        .filter((candidate) => candidate.type === "ec2:route-table" && candidate.parentId === node.id)
-        .forEach((table) => addContextNode(table.id));
+    if (node.type === "ec2:subnet") {
+      const table = routeTableOf(node, graph.nodes);
+      if (table !== undefined) {
+        addContextNode(table.id);
+      }
     }
   }
 };

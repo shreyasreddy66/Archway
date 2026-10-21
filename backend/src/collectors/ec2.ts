@@ -41,6 +41,7 @@ import {
   internetGatewaySchema,
   natGatewaySchema,
   normalizeRouteNetwork,
+  withRouteTableIds,
   routeTableSchema,
 } from "./ec2Routes.js";
 
@@ -308,7 +309,7 @@ export const collectEc2Region = async (
   return {
     nodes: [
       ...vpcNodes,
-      ...subnetNodes,
+      ...withRouteTableIds(subnetNodes, collectedSubnets, routeTableItems),
       ...instanceResult.nodes,
       ...transit.nodes.filter((node) => !routing.nodes.some((other) => other.id === node.id)),
       ...routing.nodes,

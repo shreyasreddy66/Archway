@@ -1,7 +1,6 @@
 # Milestone 4 Progress
 
-IN PROGRESS: 0.2 Subnet route-table associations
-NEXT: 0.2 Subnet route-table associations
+NEXT: 1.1 Rules directory and listing
 
 ## Run summary
 
@@ -39,3 +38,41 @@ NEXT: 0.2 Subnet route-table associations
   audit. 780 tests pass.
 - New dependencies: none.
 - Golden files: none.
+- Correction: the first 0.1 commit went in with one lint error (the check script's exit code was masked by a pipe). Fixed in the follow-up commit "m4: task 0.1 fix lint in generator test"; commits are now gated on the check output.
+
+### Task 0.2 — Subnet route-table associations
+
+- Summary: The EC2 collector records each subnet's governing route table as
+  the attribute `routeTableId`, via the new `withRouteTableIds` and the
+  existing `routeTableForSubnet`. It uses the explicit association, else the
+  VPC's main table, ignoring disassociated entries; it is left unset when
+  there is neither. No new AWS commands. `subsystemView` context now adds
+  only the route table of each visible subnet (D11 as amended), instead of
+  every table of each visible VPC. Scans cached before this attribute existed
+  fall back to the VPC's main table (`attrs.main`).
+- Files: `backend/src/collectors/ec2Routes.ts` (+ test),
+  `backend/src/collectors/ec2.ts`, `shared/src/subsystems/subsystemView.ts`
+  (+ test).
+- Tests:
+  - an explicit association;
+  - the main-table fallback;
+  - a VPC without a main table leaves the subnet unchanged;
+  - a disassociated entry is ignored;
+  - input order does not matter;
+  - the view includes the associated table and the main table (for a subnet
+    without the attribute) and hides an unused table.
+
+  The Milestone 3 routing-context test fixture gained `vpcId`,
+  `routeTableId`, `resourceId`, and `main` attributes plus two more tables.
+  This is the behavior change the task intends, and the assertions got
+  stricter, not looser. 786 tests pass.
+- Golden files:
+  - **Changed** `fixtures/golden/arcgis-enterprise-graph.json` (intended):
+    `routeTableId` added to the 6 subnets (4 private, 2 public); nothing
+    else changed.
+  - `arcgis-enterprise-maritime-view.json` is unchanged, because both
+    tables serve visible subnets.
+  - `minimal-network-graph.json` and `minimal-network-scan.json` are
+    unchanged, contrary to the plan's estimate: that golden is built from
+    the scan fixture's nodes, not through the collector.
+- New dependencies: none.

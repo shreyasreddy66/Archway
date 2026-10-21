@@ -8,15 +8,7 @@ import { graphSchema, type CollectorResult } from "@aws-diagrammer/shared";
 
 import { buildNetworkGraph } from "../graph/buildNetworkGraph.js";
 import { collectEc2Region } from "./ec2.js";
-import {
-  externalStubId,
-  normalizeRouteNetwork,
-  routeTableForSubnet,
-  routeTarget,
-  type CollectedSubnet,
-  type RouteInventory,
-  type RouteTable,
-} from "./ec2Routes.js";
+import { type CollectedSubnet, externalStubId, normalizeRouteNetwork, type RouteInventory, type RouteTable, routeTableForSubnet, routeTarget, withRouteTableIds } from "./ec2Routes.js";
 import {
   createIsolatedEc2Client,
   loadEc2RegionFixture,
@@ -262,5 +254,59 @@ describe("deterministic ordering", () => {
     expect(sortById(shuffled)).toEqual(sortById(ordered));
     const routeNodes = (result: CollectorResult) => result.nodes.filter((node) => !node.type.match(/^ec2:(vpc|subnet)$/u));
     expect(routeNodes(shuffled)).toEqual(routeNodes(ordered));
+  });
+});
+
+describe("withRouteTableIds", () => {
+  const subnetNode = (subnetId: string) => ({
+    id: `arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/${subnetId}`,
+    type: "ec2:subnet",
+    name: subnetId,
+    region: "us-gov-west-1",
+    attachments: [],
+    tags: {},
+    tagReadState: "known" as const,
+    attrs: { resourceId: subnetId, vpcId: "vpc-fixture-a" },
+  });
+  const collected = (subnetId: string, vpcId = "vpc-fixture-a") => ({
+    subnetId,
+    vpcId,
+    nodeId: subnetNode(subnetId).id,
+    az: "us-gov-west-1a",
+  });
+  const explicit = {
+    RouteTableId: "rtb-fixture-explicit",
+    VpcId: "vpc-fixture-a",
+    Associations: [{ Main: false, SubnetId: "subnet-fixture-a1", AssociationState: { State: "associated" } }],
+  };
+  const main = {
+    RouteTableId: "rtb-fixture-main",
+    VpcId: "vpc-fixture-a",
+    Associations: [{ Main: true, AssociationState: { State: "associated" } }],
+  };
+
+  test("records the explicit association, else the VPC's main table", () => {
+    const nodes = withRouteTableIds(
+      [subnetNode("subnet-fixture-a1"), subnetNode("subnet-fixture-a2")],
+      [collected("subnet-fixture-a1"), collected("subnet-fixture-a2")],
+      [main, explicit],
+    );
+    expect(nodes.map((node) => node.attrs.routeTableId)).toEqual(["rtb-fixture-explicit", "rtb-fixture-main"]);
+  });
+
+  test("leaves a subnet unchanged when its VPC has no main table", () => {
+    const node = subnetNode("subnet-fixture-b1");
+    expect(withRouteTableIds([node], [collected("subnet-fixture-b1", "vpc-fixture-b")], [explicit, main])).toEqual([node]);
+  });
+
+  test("ignores disassociated associations and input order", () => {
+    const stale = {
+      ...explicit,
+      Associations: [{ Main: false, SubnetId: "subnet-fixture-a1", AssociationState: { State: "disassociated" } }],
+    };
+    const ordered = withRouteTableIds([subnetNode("subnet-fixture-a1")], [collected("subnet-fixture-a1")], [stale, main]);
+    const reversed = withRouteTableIds([subnetNode("subnet-fixture-a1")], [collected("subnet-fixture-a1")], [main, stale]);
+    expect(ordered[0]?.attrs.routeTableId).toBe("rtb-fixture-main");
+    expect(reversed).toEqual(ordered);
   });
 });

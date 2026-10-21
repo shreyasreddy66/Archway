@@ -118,7 +118,7 @@ Tests to add:
   file byte for byte.
 - The output passes the scrubbing audit.
 
-#### [ ] Task 0.2 — Subnet route-table associations (55 min)
+#### [x] Task 0.2 — Subnet route-table associations (55 min)
 
 The EC2 route normalizer records each subnet's route table as the subnet
 attribute `routeTableId`, using the explicit association or else the VPC's

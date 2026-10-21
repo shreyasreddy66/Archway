@@ -167,6 +167,25 @@ export const routeTableForSubnet = (
 };
 
 /**
+ * Records each subnet's governing route table as the attribute `routeTableId`
+ * (decision D11 as amended): its explicit association, else the VPC's main
+ * table. Subnets with neither, or whose table belongs to an uncollected VPC,
+ * are returned unchanged.
+ */
+export const withRouteTableIds = (
+  subnetNodes: readonly Node[],
+  subnets: readonly CollectedSubnet[],
+  routeTables: readonly RouteTable[],
+): Node[] => {
+  const byNodeId = new Map(subnets.map((subnet) => [subnet.nodeId, subnet]));
+  return subnetNodes.map((node) => {
+    const subnet = byNodeId.get(node.id);
+    const table = subnet === undefined ? undefined : routeTableForSubnet(subnet, routeTables);
+    return table === undefined ? node : { ...node, attrs: { ...node.attrs, routeTableId: table.RouteTableId } };
+  });
+};
+
+/**
  * Normalizes route tables, internet gateways, and NAT gateways, and derives
  * subnet-to-target route edges in traffic direction. Blackhole routes are
  * kept on the route table and reported, never drawn.
