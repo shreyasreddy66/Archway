@@ -1,10 +1,10 @@
 # Milestone 2 Progress
 
-NEXT: Milestone 2 completion gate (build + browser load of fixture graph), then plan-m3.md
+NEXT: Review C1–C18 and D1–D10, then start Milestone 3 Task 1.1 (docs/plan-m3.md)
 
 ## Run summary
 
-STOPPED: usage limit reached after task 10.1 (not a hard stop).
+Milestone 2 is complete: every task and the completion gate are done, and docs/plan-m3.md is written.
 
 - **Completed:** all plan tasks 1.1–10.1 (tagging; the 12 collectors; LB,
   transit, peering, and gateway-endpoint edges; multi-AZ placement and the
@@ -32,15 +32,30 @@ STOPPED: usage limit reached after task 10.1 (not a hard stop).
   - elasticache: DescribeCacheClusters, DescribeCacheSubnetGroups,
     DescribeReplicationGroups
   - es: ListDomainNames, DescribeDomains
+- **Completion gate (2026-10-21):**
+  - `npm run typecheck`, `npm run lint`, `npm test` (543 backend, 99
+    frontend, 50 shared), and `npm run build` pass.
+  - The built app loaded the ArcGIS fixture graph from cache (stub server, no
+    AWS):
+    - all 28 nodes rendered;
+    - the banner showed "es: us-gov-west-1 (access denied)";
+    - no console errors and no non-local requests.
+  - The least-privilege policy equals the declared actions plus the identity
+    actions: 45 actions, all Describe/List/Get except `sts:AssumeRole` for
+    identity. No write, object-read, or secret-read action.
+  - No security-group edges are drawn.
+  - Added `.gitattributes` (`fixtures/** text eol=lf`), because
+    `core.autocrlf` would otherwise break the byte-for-byte golden tests on a
+    fresh clone.
 - **Remaining:**
-  - the Milestone 2 completion gate: `npm run build`, loading the fixture
-    graph in the browser, and checking that the policy equals
-    `declaredActions` (typecheck, lint, and test already pass);
-  - writing `docs/plan-m3.md`.
+  - Decisions C1–C18 are still marked "PROVISIONAL – review" and need your
+    confirmation (the gate's last item).
+  - Milestone 3 is planned in `docs/plan-m3.md`, with D1–D10 in
+    DECISIONS.md.
 - **Review first:**
-  1. The new golden `fixtures/golden/arcgis-enterprise-graph.json`. It is
-     compared byte for byte, and git warns that it may get CRLF endings on
-     checkout. Consider adding `.gitattributes` with `eol=lf` for fixtures.
+  1. The new golden `fixtures/golden/arcgis-enterprise-graph.json` and the
+     ArcGIS fixture account. Its Server ConnectsTo value is written as
+     `…:rds:egis-pg-rds:…`, which only parses as intended under D3.
   2. The S3 implicit-global-region parse of the SDK partitions file.
   3. The C2a tagging-covered types.
   4. Endpoint placement duplication (C6a).

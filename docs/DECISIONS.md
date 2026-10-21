@@ -543,3 +543,110 @@ ranked last with the reason "contains".
 
 **Reason:** The Milestone 2 browser check showed that "web-02" found nothing
 for "fixture-web-02"; people expect substring matches for names.
+
+## 2026-10-21 — Milestone 3 open questions (recommended answers)
+
+All entries below are PROVISIONAL – review. Confirm or amend before Milestone 3
+Task 1.1.
+
+### D1 — One rules file in Milestone 3 (PROVISIONAL – review)
+
+**Decision:** Milestone 3 reads `~/.aws-diagrammer/tag-rules.yaml` when it
+exists, and otherwise the bundled `config/tag-rules.example.yaml`. The app
+shows a notice when the example is in use. Choosing a rules file per account
+and reloading it without a page refresh are Milestone 4.
+
+**Reason:** The spec's milestone order puts configurable rules files in
+Milestone 4, but sub-system views need the tag keys now, and tag keys must
+never be hard-coded. Loading only the `system` block is the smallest step
+that satisfies both.
+
+### D2 — Declared edges and views are computed at view time (PROVISIONAL – review)
+
+**Decision:** `ConnectsTo` resolution, external stubs, and sub-system views
+are pure functions in `shared`, applied to the cached scan plus the rules
+file. They are never stored in the cache. Exporters (Milestone 5) call the
+same functions.
+
+**Reason:** The spec requires that changing the prefix re-evaluates the
+cached scan without a rescan. Keeping one implementation in `shared` follows
+the graph-model rule.
+
+### D3 — Type prefixes with a `:` delimiter (PROVISIONAL – review)
+
+**Decision:** When the ConnectsTo delimiter is `:`, a part exactly equal to a
+known type prefix (`ec2`, `rds`, `s3`, `efs`, `elb`) binds to the following
+part. `egis-datastore-01:rds:egis-pg-rds` is therefore two references, the
+second typed `rds`. A lone trailing prefix is reported as malformed. A
+resource literally named `rds` must be written with its prefix (`rds:rds`).
+
+**Reason:** The spec's own examples use `rds:` inside a colon-delimited
+value, so a plain split would break them.
+
+### D4 — Ambiguous references draw no edge (PROVISIONAL – review)
+
+**Decision:** A bare reference that matches resources of more than one type
+is flagged as ambiguous in the side panel and draws no edge until a type
+prefix is added.
+
+**Reason:** The spec says such references are flagged. Drawing a guessed
+edge would make a wrong diagram look authoritative.
+
+### D5 — External stub placement and identity (PROVISIONAL – review)
+
+**Decision:** Each distinct unresolved reference becomes one stub node, with
+ID `external:declared:<reference>`, in a top-level container "Outside this
+account" placed beside the Region containers. All callers of that reference
+share the stub.
+
+**Reason:** The spec draws unresolved targets outside the account boundary.
+Sharing the stub keeps a typo visible as one node with several callers.
+
+### D6 — Unassigned waits for Milestone 4 (PROVISIONAL – review)
+
+**Decision:** The Milestone 3 picker lists "All resources" and the
+sub-system values with counts. The built-in Unassigned entry, with its
+Orphaned and Untagged filters, is added in Milestone 4.
+
+**Reason:** The spec's milestones put Unassigned with tag compliance in
+Milestone 4.
+
+### D7 — Untagged dependencies join the sub-system (PROVISIONAL – review)
+
+**Decision:** While following dependencies (`lb-target` and `connects-to`
+edges, outbound) from members, an untagged resource, or one with unknown
+tags, joins as a member, and traversal continues through it. Only a resource
+tagged with a different sub-system value stops traversal and is drawn as
+shared.
+
+**Reason:** The spec says to follow dependencies "freely within the
+sub-system" and to stop only at another sub-system. Untagged target groups
+and data stores would otherwise cut the chain.
+
+### D8 — A target group and its load balancers are one inbound caller (PROVISIONAL – review)
+
+**Decision:** The one-hop inbound rule treats a target group and the load
+balancers that forward to it as a single caller. Both are included, styled as
+shared.
+
+**Reason:** The spec's example includes "the ALB whose target group holds
+the sub-system's web servers", which is two edges away from the web servers.
+
+### D9 — Edge kinds that count as dependencies (PROVISIONAL – review)
+
+**Decision:** Only `lb-target` and `connects-to` edges are dependencies for
+traversal and inbound callers. `route`, `endpoint`, `subnet-attachment`,
+`tgw-attachment`, and `peering` edges are context only, and are shown when
+both of their ends are visible.
+
+**Reason:** Context infrastructure is the routing path only. Following
+routing edges would pull whole VPCs into every view.
+
+### D10 — Sub-system values are matched exactly (PROVISIONAL – review)
+
+**Decision:** Sub-system tag values are compared after trimming whitespace,
+and are case-sensitive. `Maritime` and `maritime` are different values, and
+both appear in the picker.
+
+**Reason:** Showing both makes inconsistent tagging visible, which is what
+the Milestone 4 compliance work then flags.
