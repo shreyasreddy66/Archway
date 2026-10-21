@@ -322,7 +322,7 @@ Tests to add:
 - The picker is labelled and keyboard operable.
 - Selection is reported to the parent.
 
-#### [ ] Task 3.2 — Members, dependencies, and the stop rule (55 min)
+#### [x] Task 3.2 — Members, dependencies, and the stop rule (55 min)
 
 Add a pure `subsystemView(graph, tagKeys, value)` that returns node roles:
 `member`, `shared`, or `context`, plus a flag on members that lack the

@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: 3.2 Members, dependencies, and the stop rule
+NEXT: 3.3 Inbound callers
 
 ## Run summary
 
@@ -216,5 +216,31 @@ NEXT: 3.2 Members, dependencies, and the stop rule
   is read; blank and unknown values; deterministic under shuffling; picker
   order and labels, the note, keyboard focus, and change reporting. 751 tests
   pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 3.2 — Members, dependencies, and the stop rule
+
+- Summary: Added shared `subsystemView(graph, tagKeys, value)`, which returns
+  view entries `{ id, role, flag?, subsystem? }` sorted by ID.
+  - Members start from claimable resources tagged with the value.
+  - Traversal follows `lb-target` and `connects-to` edges outbound
+    (`dependencyEdgeKinds`, D9).
+  - Untagged resources join as members flagged `needs-subsystem-tag`, or
+    `tags-unreadable` for unknown tags, and traversal continues through them
+    (D7 as amended).
+  - A resource of another sub-system becomes `shared` with its sub-system
+    label, and traversal stops there.
+  - External stubs become `shared`.
+  - Routing and container nodes are not traversed (context is Task 3.4).
+
+  Roles depend only on a node's own tags and reachability, so the result is
+  independent of order.
+- Files: `shared/src/subsystems/subsystemView.ts` (+ test),
+  `shared/src/index.ts`.
+- Tests: free traversal; untagged pass-through with flag; unknown-tag
+  pass-through; stop with label; stubs shared; route edges not followed;
+  cycles terminate; only tagged starts; deterministic under shuffling. 757
+  tests pass.
 - New dependencies: none.
 - Golden files: none.
