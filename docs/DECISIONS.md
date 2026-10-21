@@ -299,3 +299,198 @@ build is ESM without `"type": "module"`.
 
 **Reason:** Matches AWS reference-diagram conventions with the icons available
 in release 07312026 and keeps the canvas keyboard accessible.
+
+## 2026-10-21 — Milestone 2 open questions (recommended answers)
+
+All entries below are PROVISIONAL – review. Confirm or amend before Milestone 2
+Task 1.1.
+
+### C1 — Collector framework (PROVISIONAL – review)
+
+**Decision:** Shared collector helpers (`collectPages`, `warningFor(service,
+…)`, ARN builder, `applyTags`) live in `backend/src/collectors/common/`. A
+typed registry lists every collector declaration and drives scan orchestration.
+Each collector task still edits `allowedCommands.ts` and
+`least-privilege.json` by hand; a test asserts the policy equals the
+registry's declared actions plus the identity actions.
+
+**Reason:** The spec keeps one collector per service. Hand-editing the policy
+in the same task keeps each change reviewable, and the equality test stops
+drift without a generator.
+
+### C2 — Tag source precedence (PROVISIONAL – review)
+
+**Decision:** Tags from `tag:GetResources` win. A service's own tags (inline
+Describe tags or calls such as `rds:ListTagsForResource` and
+`s3:GetBucketTagging`) are used only when the Tagging API omits the resource or
+is denied. A resource with no source is `unknown`. Matching is by exact ARN.
+This replaces decision B6's interim rule that EC2 inline tags are
+authoritative.
+
+**Reason:** The spec names the Tagging API first with per-service fallback,
+and unreadable tags must be unknown, not empty.
+
+### C3 — Tagging API scope (PROVISIONAL – review)
+
+**Decision:** Call `GetResources` once per selected region with no
+resource-type filter, and page fully. Results whose ARN matches no collected
+node are ignored (they are resource types not inventoried in v1).
+
+**Reason:** One unfiltered pass is cheaper than per-type calls and stays
+correct as collectors are added.
+
+### C4 — S3 bucket region (PROVISIONAL – review)
+
+**Decision:** S3 is a global collector. `ListBuckets` is called once through
+the first selected region. Each bucket's region comes from `BucketRegion`,
+falling back to `GetBucketLocation`; an empty `LocationConstraint` maps to the
+partition's implicit global region read from SDK partition metadata (never
+hard-coded). Buckets in unselected regions are omitted and counted in an
+informational warning.
+
+**Reason:** It honors per-bucket region without assuming the commercial
+partition, and keeps a region-limited scan consistent.
+
+### C5 — Regional-service band (PROVISIONAL – review)
+
+**Decision:** Resources not attached to a VPC (S3 buckets, DynamoDB tables,
+non-VPC Lambda functions, public OpenSearch domains) are placed in a band
+inside their Region container, outside every VPC, laid out by ELK along the
+Region's bottom edge.
+
+**Reason:** The spec places regional services "in a band along the region's
+edge" without fixing the side; bottom keeps VPCs first in reading order.
+
+### C6 — Multi-AZ placement (PROVISIONAL – review)
+
+**Decision:** Collectors report a resource's subnets as `attachments`; one
+graph pass decides placement. Two or more subnets put the resource at VPC level
+with `subnet-attachment` edges from the resource to each subnet. One subnet
+puts it inside that subnet. Separate resources (EC2 instances, Aurora member
+instances) always stay in their own subnets. An RDS instance with no reported
+subnet resolves to the DB subnet group's subnet in its AZ; if that is
+ambiguous, it goes to the AZ container. Subnets from two VPCs produce a
+`placement-conflict` warning and Region-level placement. Interface endpoints
+(decision B8) move onto this pass.
+
+**Reason:** One rule for every service keeps the spec's multi-AZ placement
+consistent and testable.
+
+### C7 — Load balancer targets (PROVISIONAL – review)
+
+**Decision:** Target groups are nodes. `lb-target` edges run load balancer →
+target group (labelled with listener port/protocol) → registered target
+(labelled with target port). Instance and Lambda targets resolve to their
+nodes. IP targets resolve to the collected resource owning that ENI/IP,
+otherwise to an external stub. Unhealthy or draining targets keep their edge,
+with the state in the label.
+
+**Reason:** The spec draws "LB → target group → registered targets".
+
+### C8 — Group nodes (PROVISIONAL – review)
+
+**Decision:** Auto Scaling groups and EKS managed node groups are group nodes
+with member counts. Members carry `groupId`. A node group's backing Auto
+Scaling group is not drawn separately; it is an attribute of the node group.
+Groups render collapsed by default, and edges to members attach to the group
+while collapsed.
+
+**Reason:** It avoids double-drawing EKS capacity and matches "one
+collapsible node with an instance count".
+
+### C9 — EKS scope (PROVISIONAL – review)
+
+**Decision:** Collect clusters and managed node groups only. Do not call the
+Kubernetes API, and do not draw pods, services, or Fargate profiles.
+Self-managed nodes appear through their Auto Scaling groups.
+
+**Reason:** Milestone 2 limits EKS to clusters and node groups, and the
+Kubernetes API is not an AWS read-only endpoint.
+
+### C10 — ECS scope (PROVISIONAL – review)
+
+**Decision:** Draw clusters and services, with desired and running counts and
+awsvpc subnets as attachments. Tasks are not drawn; EC2-backed container
+instances appear as ordinary EC2 instances.
+
+**Reason:** Tasks churn between scans and would clutter the diagram;
+services are the stable unit.
+
+### C11 — Security-group reachability (PROVISIONAL – review)
+
+**Decision:** For each resource with security groups, list inbound sources
+and outbound destinations with protocol and port range. Sources are CIDR
+(IPv4/IPv6), prefix-list ID, referenced security group (expanded to the
+resources carrying it), and "self". Protocol `-1` shows as "all traffic".
+When the groups could not be read, the state is `unknown`. Network ACLs are
+not evaluated in v1. No canvas edges are created.
+
+**Reason:** The spec asks for allowed sources and destinations with ports in
+the side panel only.
+
+### C12 — Search matching (PROVISIONAL – review)
+
+**Decision:** Search is case-insensitive over name, resource ID, ARN, and tag
+values; `key=value` matches a specific tag. Ranking: exact ID or ARN, then
+exact name, then prefix, then tag-value matches, with ties broken by node ID.
+
+**Reason:** The spec says "by name, ID, or tag"; deterministic ranking keeps
+results testable.
+
+### C13 — Minimap visibility (PROVISIONAL – review)
+
+**Decision:** Show the minimap when the zoom exceeds 1.5× the fit-to-screen
+zoom; hide it at or below that.
+
+**Reason:** The spec says the minimap "appears when zoomed in" without a
+threshold.
+
+### C14 — Coverage banner scope (PROVISIONAL – review)
+
+**Decision:** The banner counts only coverage warnings (`access-denied`,
+`throttled`, `region-failed`, `invalid-response`), grouped by service then
+region. Findings such as `route-blackhole`, `missing-parent`,
+`missing-member`, and `placement-conflict` go to the side panel, not the
+banner.
+
+**Reason:** The banner tells you what was not scanned; findings about scanned
+resources are a different kind of message.
+
+### C15 — Scan concurrency across collectors (PROVISIONAL – review)
+
+**Decision:** The concurrency cap (default 8) applies to (collector, region)
+units across all collectors. Global collectors (S3) run once. The tagging
+collector runs per region alongside the others, and tags are merged after all
+units finish.
+
+**Reason:** One cap bounds API pressure regardless of how many collectors
+exist.
+
+### C16 — OpenSearch naming (PROVISIONAL – review)
+
+**Decision:** Use `@aws-sdk/client-opensearch`, IAM actions under the `es`
+prefix (as the spec lists), and node type `opensearch:domain`. Legacy
+Elasticsearch domains are returned by the same API and drawn the same way.
+
+**Reason:** The spec lists `es`; the OpenSearch API covers both engines.
+
+### C17 — Icon choice for Milestone 2 types (PROVISIONAL – review)
+
+**Decision:** Use the Group icon where AWS defines one (Auto Scaling group),
+the Resource icon where one exists (ALB, NLB, EC2 instance, RDS instance,
+EFS file system, and similar), and otherwise the Service icon (for example
+EKS, ECS, Lambda, DynamoDB, ElastiCache, OpenSearch), all from release
+07312026. Target groups use the Elastic Load Balancing Service icon unless the
+release has a target-group Resource icon.
+
+**Reason:** It follows the release's three icon families, as for Milestone 1.
+
+### C18 — Deferred from Milestone 2 (PROVISIONAL – review)
+
+**Decision:** Edge-kind legend toggles (spec, "Diagram rendering") move to
+Milestone 3, where `connects-to` edges make filtering necessary. Classic Load
+Balancers, Gateway Load Balancers, and Lambda function URLs are not collected
+in v1.
+
+**Reason:** They are not in the Milestone 2 definition and add little before
+sub-system views.
