@@ -1,0 +1,25 @@
+{
+  "pages": [
+    {
+      "Vpcs": [
+        {
+          "VpcId": "vpc-fixture-egis",
+          "OwnerId": "111122223333",
+          "CidrBlock": "192.0.2.0/24",
+          "IsDefault": false,
+          "State": "available",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "egis-vpc"
+            },
+            {
+              "Key": "EGIS.Subsystem",
+              "Value": "Maritime"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1178 @@
+{
+  "nodes": [
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-datastore-01",
+      "type": "ec2:instance",
+      "name": "egis-datastore-01",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1b",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-b",
+      "attachments": [],
+      "tags": {
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-datastore-01"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "i-fixture-egis-datastore-01",
+        "instanceType": "m5.2xlarge",
+        "state": "running",
+        "vpcId": "vpc-fixture-egis",
+        "subnetId": "subnet-fixture-egis-data-b",
+        "privateIp": "192.0.2.170",
+        "securityGroupIds": [
+          "sg-fixture-egis-db"
+        ],
+        "networkInterfaceIds": [
+          "eni-fixture-egis-datastore-01"
+        ],
+        "reachability": {
+          "state": "known",
+          "inbound": [
+            {
+              "protocol": "tcp",
+              "ports": "2443",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-notebook-01",
+              "peerName": "egis-notebook-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "5432",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-notebook-01",
+              "peerName": "egis-notebook-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "2443",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-portal-01",
+              "peerName": "egis-portal-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "5432",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-portal-01",
+              "peerName": "egis-portal-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "2443",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-server-01",
+              "peerName": "egis-server-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "5432",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-server-01",
+              "peerName": "egis-server-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "2443",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-egis",
+              "peerName": "egis-shared-config"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "5432",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-egis",
+              "peerName": "egis-shared-config"
+            }
+          ],
+          "outbound": []
+        }
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-notebook-01",
+      "type": "ec2:instance",
+      "name": "egis-notebook-01",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1b",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-b",
+      "attachments": [],
+      "tags": {
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-notebook-01"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "i-fixture-egis-notebook-01",
+        "instanceType": "m5.2xlarge",
+        "state": "running",
+        "vpcId": "vpc-fixture-egis",
+        "subnetId": "subnet-fixture-egis-app-b",
+        "privateIp": "192.0.2.101",
+        "securityGroupIds": [
+          "sg-fixture-egis-app"
+        ],
+        "networkInterfaceIds": [
+          "eni-fixture-egis-notebook-01"
+        ],
+        "reachability": {
+          "state": "known",
+          "inbound": [
+            {
+              "protocol": "tcp",
+              "ports": "6443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+              "peerName": "egis-web-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "7443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+              "peerName": "egis-web-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "6443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+              "peerName": "egis-web-02"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "7443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+              "peerName": "egis-web-02"
+            }
+          ],
+          "outbound": [
+            {
+              "protocol": "all",
+              "ports": "all",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "cidr",
+              "peer": "0.0.0.0/0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-portal-01",
+      "type": "ec2:instance",
+      "name": "egis-portal-01",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1a",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-a",
+      "attachments": [],
+      "tags": {
+        "EGIS.ConnectsTo": "egis-portal-content",
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-portal-01"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "i-fixture-egis-portal-01",
+        "instanceType": "m5.2xlarge",
+        "state": "running",
+        "vpcId": "vpc-fixture-egis",
+        "subnetId": "subnet-fixture-egis-app-a",
+        "privateIp": "192.0.2.71",
+        "securityGroupIds": [
+          "sg-fixture-egis-app"
+        ],
+        "networkInterfaceIds": [
+          "eni-fixture-egis-portal-01"
+        ],
+        "reachability": {
+          "state": "known",
+          "inbound": [
+            {
+              "protocol": "tcp",
+              "ports": "6443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+              "peerName": "egis-web-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "7443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+              "peerName": "egis-web-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "6443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+              "peerName": "egis-web-02"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "7443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+              "peerName": "egis-web-02"
+            }
+          ],
+          "outbound": [
+            {
+              "protocol": "all",
+              "ports": "all",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "cidr",
+              "peer": "0.0.0.0/0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-server-01",
+      "type": "ec2:instance",
+      "name": "egis-server-01",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1a",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-a",
+      "attachments": [],
+      "tags": {
+        "EGIS.ConnectsTo": "egis-datastore-01:rds:egis-pg-rds:egis-server-objectstore",
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-server-01"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "i-fixture-egis-server-01",
+        "instanceType": "m5.2xlarge",
+        "state": "running",
+        "vpcId": "vpc-fixture-egis",
+        "subnetId": "subnet-fixture-egis-app-a",
+        "privateIp": "192.0.2.72",
+        "securityGroupIds": [
+          "sg-fixture-egis-app"
+        ],
+        "networkInterfaceIds": [
+          "eni-fixture-egis-server-01"
+        ],
+        "reachability": {
+          "state": "known",
+          "inbound": [
+            {
+              "protocol": "tcp",
+              "ports": "6443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+              "peerName": "egis-web-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "7443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+              "peerName": "egis-web-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "6443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+              "peerName": "egis-web-02"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "7443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+              "peerName": "egis-web-02"
+            }
+          ],
+          "outbound": [
+            {
+              "protocol": "all",
+              "ports": "all",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "cidr",
+              "peer": "0.0.0.0/0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+      "type": "ec2:instance",
+      "name": "egis-web-01",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1a",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-a",
+      "attachments": [],
+      "tags": {
+        "EGIS.ConnectsTo": "egis-portal-01:egis-server-01:egis-notebook-01",
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-web-01"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "i-fixture-egis-web-01",
+        "instanceType": "m5.2xlarge",
+        "state": "running",
+        "vpcId": "vpc-fixture-egis",
+        "subnetId": "subnet-fixture-egis-app-a",
+        "privateIp": "192.0.2.70",
+        "securityGroupIds": [
+          "sg-fixture-egis-web"
+        ],
+        "networkInterfaceIds": [
+          "eni-fixture-egis-web-01"
+        ],
+        "reachability": {
+          "state": "known",
+          "inbound": [
+            {
+              "protocol": "tcp",
+              "ports": "443",
+              "viaGroupId": "sg-fixture-egis-web",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/egis-alb/fixtureegisalb",
+              "peerName": "egis-alb"
+            }
+          ],
+          "outbound": [
+            {
+              "protocol": "all",
+              "ports": "all",
+              "viaGroupId": "sg-fixture-egis-web",
+              "kind": "cidr",
+              "peer": "0.0.0.0/0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+      "type": "ec2:instance",
+      "name": "egis-web-02",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1b",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-b",
+      "attachments": [],
+      "tags": {
+        "EGIS.ConnectsTo": "egis-portal-01:egis-server-01:egis-notebook-01",
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-web-02"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "i-fixture-egis-web-02",
+        "instanceType": "m5.2xlarge",
+        "state": "running",
+        "vpcId": "vpc-fixture-egis",
+        "subnetId": "subnet-fixture-egis-app-b",
+        "privateIp": "192.0.2.100",
+        "securityGroupIds": [
+          "sg-fixture-egis-web"
+        ],
+        "networkInterfaceIds": [
+          "eni-fixture-egis-web-02"
+        ],
+        "reachability": {
+          "state": "known",
+          "inbound": [
+            {
+              "protocol": "tcp",
+              "ports": "443",
+              "viaGroupId": "sg-fixture-egis-web",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/egis-alb/fixtureegisalb",
+              "peerName": "egis-alb"
+            }
+          ],
+          "outbound": [
+            {
+              "protocol": "all",
+              "ports": "all",
+              "viaGroupId": "sg-fixture-egis-web",
+              "kind": "cidr",
+              "peer": "0.0.0.0/0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:internet-gateway/igw-fixture-egis",
+      "type": "ec2:internet-gateway",
+      "name": "egis-igw",
+      "region": "us-gov-west-1",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-egis",
+      "attachments": [],
+      "tags": {
+        "Name": "egis-igw"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "igw-fixture-egis",
+        "vpcId": "vpc-fixture-egis"
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:natgateway/nat-fixture-egis",
+      "type": "ec2:nat-gateway",
+      "name": "egis-nat",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1a",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-pub-a",
+      "attachments": [],
+      "tags": {
+        "Name": "egis-nat"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "nat-fixture-egis",
+        "vpcId": "vpc-fixture-egis",
+        "subnetId": "subnet-fixture-egis-pub-a",
+        "state": "available",
+        "connectivityType": "public"
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:route-table/rtb-fixture-egis-private",
+      "type": "ec2:route-table",
+      "name": "rtb-fixture-egis-private",
+      "region": "us-gov-west-1",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-egis",
+      "attachments": [],
+      "tags": {},
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "rtb-fixture-egis-private",
+        "vpcId": "vpc-fixture-egis",
+        "main": true,
+        "propagatingVgws": []
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:route-table/rtb-fixture-egis-public",
+      "type": "ec2:route-table",
+      "name": "rtb-fixture-egis-public",
+      "region": "us-gov-west-1",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-egis",
+      "attachments": [],
+      "tags": {},
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "rtb-fixture-egis-public",
+        "vpcId": "vpc-fixture-egis",
+        "main": false,
+        "propagatingVgws": []
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-a",
+      "type": "ec2:subnet",
+      "name": "egis-app-a",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1a",
+      "parentId": "az:aws-us-gov:us-gov-west-1a:vpc-fixture-egis",
+      "attachments": [],
+      "tags": {
+        "Name": "egis-app-a"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "subnet-fixture-egis-app-a",
+        "vpcId": "vpc-fixture-egis",
+        "cidr": "192.0.2.64/27",
+        "availabilityZoneId": "usgw1-az1",
+        "mapPublicIpOnLaunch": false,
+        "state": "available"
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-b",
+      "type": "ec2:subnet",
+      "name": "egis-app-b",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1b",
+      "parentId": "az:aws-us-gov:us-gov-west-1b:vpc-fixture-egis",
+      "attachments": [],
+      "tags": {
+        "Name": "egis-app-b"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "subnet-fixture-egis-app-b",
+        "vpcId": "vpc-fixture-egis",
+        "cidr": "192.0.2.96/27",
+        "availabilityZoneId": "usgw1-az2",
+        "mapPublicIpOnLaunch": false,
+        "state": "available"
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-a",
+      "type": "ec2:subnet",
+      "name": "egis-data-a",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1a",
+      "parentId": "az:aws-us-gov:us-gov-west-1a:vpc-fixture-egis",
+      "attachments": [],
+      "tags": {
+        "Name": "egis-data-a"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "subnet-fixture-egis-data-a",
+        "vpcId": "vpc-fixture-egis",
+        "cidr": "192.0.2.128/27",
+        "availabilityZoneId": "usgw1-az1",
+        "mapPublicIpOnLaunch": false,
+        "state": "available"
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-b",
+      "type": "ec2:subnet",
+      "name": "egis-data-b",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1b",
+      "parentId": "az:aws-us-gov:us-gov-west-1b:vpc-fixture-egis",
+      "attachments": [],
+      "tags": {
+        "Name": "egis-data-b"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "subnet-fixture-egis-data-b",
+        "vpcId": "vpc-fixture-egis",
+        "cidr": "192.0.2.160/27",
+        "availabilityZoneId": "usgw1-az2",
+        "mapPublicIpOnLaunch": false,
+        "state": "available"
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-pub-a",
+      "type": "ec2:subnet",
+      "name": "egis-pub-a",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1a",
+      "parentId": "az:aws-us-gov:us-gov-west-1a:vpc-fixture-egis",
+      "attachments": [],
+      "tags": {
+        "Name": "egis-pub-a"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "subnet-fixture-egis-pub-a",
+        "vpcId": "vpc-fixture-egis",
+        "cidr": "192.0.2.0/27",
+        "availabilityZoneId": "usgw1-az1",
+        "mapPublicIpOnLaunch": true,
+        "state": "available"
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-pub-b",
+      "type": "ec2:subnet",
+      "name": "egis-pub-b",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1b",
+      "parentId": "az:aws-us-gov:us-gov-west-1b:vpc-fixture-egis",
+      "attachments": [],
+      "tags": {
+        "Name": "egis-pub-b"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "subnet-fixture-egis-pub-b",
+        "vpcId": "vpc-fixture-egis",
+        "cidr": "192.0.2.32/27",
+        "availabilityZoneId": "usgw1-az2",
+        "mapPublicIpOnLaunch": true,
+        "state": "available"
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc-endpoint/vpce-fixture-egis-s3",
+      "type": "ec2:vpc-endpoint",
+      "name": "vpce-fixture-egis-s3",
+      "region": "us-gov-west-1",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-egis",
+      "attachments": [],
+      "tags": {},
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "vpce-fixture-egis-s3",
+        "vpcId": "vpc-fixture-egis",
+        "endpointType": "Gateway",
+        "serviceName": "fixture.service.s3",
+        "state": "available",
+        "routeTableIds": [
+          "rtb-fixture-egis-private"
+        ],
+        "subnetIds": []
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-egis",
+      "type": "ec2:vpc",
+      "name": "egis-vpc",
+      "region": "us-gov-west-1",
+      "parentId": "region:aws-us-gov:us-gov-west-1",
+      "attachments": [],
+      "tags": {
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-vpc"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "vpc-fixture-egis",
+        "cidr": "192.0.2.0/24",
+        "isDefault": false,
+        "state": "available"
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-egis",
+      "type": "efs:file-system",
+      "name": "egis-shared-config",
+      "region": "us-gov-west-1",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-egis",
+      "attachments": [
+        "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-a",
+        "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-b"
+      ],
+      "tags": {
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-shared-config"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "fs-fixture-egis",
+        "state": "available",
+        "encrypted": true,
+        "mountTargetsKnown": true,
+        "vpcId": "vpc-fixture-egis",
+        "subnetIds": [
+          "subnet-fixture-egis-app-a",
+          "subnet-fixture-egis-app-b"
+        ],
+        "securityGroupIds": [
+          "sg-fixture-egis-app"
+        ],
+        "mountTargets": [
+          {
+            "mountTargetId": "fsmt-fixture-egis-a",
+            "subnetId": "subnet-fixture-egis-app-a",
+            "availabilityZone": "us-gov-west-1a",
+            "ipAddress": "192.0.2.90"
+          },
+          {
+            "mountTargetId": "fsmt-fixture-egis-b",
+            "subnetId": "subnet-fixture-egis-app-b",
+            "availabilityZone": "us-gov-west-1b",
+            "ipAddress": "192.0.2.120"
+          }
+        ],
+        "reachability": {
+          "state": "known",
+          "inbound": [
+            {
+              "protocol": "tcp",
+              "ports": "6443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+              "peerName": "egis-web-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "7443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+              "peerName": "egis-web-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "6443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+              "peerName": "egis-web-02"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "7443",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+              "peerName": "egis-web-02"
+            }
+          ],
+          "outbound": [
+            {
+              "protocol": "all",
+              "ports": "all",
+              "viaGroupId": "sg-fixture-egis-app",
+              "kind": "cidr",
+              "peer": "0.0.0.0/0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/egis-alb/fixtureegisalb",
+      "type": "elb:load-balancer",
+      "name": "egis-alb",
+      "region": "us-gov-west-1",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-egis",
+      "attachments": [
+        "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-pub-a",
+        "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-pub-b"
+      ],
+      "tags": {
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-alb"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "egis-alb",
+        "loadBalancerType": "application",
+        "scheme": "internet-facing",
+        "state": "active",
+        "vpcId": "vpc-fixture-egis",
+        "subnetIds": [
+          "subnet-fixture-egis-pub-a",
+          "subnet-fixture-egis-pub-b"
+        ],
+        "securityGroupIds": [
+          "sg-fixture-egis-alb"
+        ],
+        "listeners": [
+          {
+            "port": 443,
+            "protocol": "HTTPS"
+          }
+        ],
+        "listenerTargets": [
+          {
+            "port": 443,
+            "protocol": "HTTPS",
+            "targetGroupArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/egis-web-tg/fixtureegistg"
+          }
+        ],
+        "reachability": {
+          "state": "known",
+          "inbound": [
+            {
+              "protocol": "tcp",
+              "ports": "443",
+              "viaGroupId": "sg-fixture-egis-alb",
+              "kind": "cidr",
+              "peer": "0.0.0.0/0"
+            }
+          ],
+          "outbound": [
+            {
+              "protocol": "all",
+              "ports": "all",
+              "viaGroupId": "sg-fixture-egis-alb",
+              "kind": "cidr",
+              "peer": "0.0.0.0/0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/egis-web-tg/fixtureegistg",
+      "type": "elb:target-group",
+      "name": "egis-web-tg",
+      "region": "us-gov-west-1",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-egis",
+      "attachments": [],
+      "tags": {
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-web-tg"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "egis-web-tg",
+        "protocol": "HTTPS",
+        "port": 443,
+        "targetType": "instance",
+        "vpcId": "vpc-fixture-egis",
+        "loadBalancerArns": [
+          "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/egis-alb/fixtureegisalb"
+        ],
+        "targetsKnown": true,
+        "targets": [
+          {
+            "id": "i-fixture-egis-web-01",
+            "port": 443,
+            "state": "healthy"
+          },
+          {
+            "id": "i-fixture-egis-web-02",
+            "port": 443,
+            "state": "healthy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:egis-pg-rds",
+      "type": "rds:db-instance",
+      "name": "egis-pg-rds",
+      "region": "us-gov-west-1",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-egis",
+      "attachments": [
+        "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-a",
+        "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-b"
+      ],
+      "tags": {
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-pg-rds"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "egis-pg-rds",
+        "engine": "postgres",
+        "engineVersion": "16.4",
+        "instanceClass": "db.r6g.xlarge",
+        "status": "available",
+        "multiAz": true,
+        "availabilityZone": "us-gov-west-1a",
+        "secondaryAvailabilityZone": "us-gov-west-1b",
+        "vpcId": "vpc-fixture-egis",
+        "subnetGroupName": "egis-db-subnets",
+        "subnetIds": [
+          "subnet-fixture-egis-data-a",
+          "subnet-fixture-egis-data-b"
+        ],
+        "securityGroupIds": [
+          "sg-fixture-egis-db"
+        ],
+        "endpoint": "egis-pg-rds.fixture.invalid:5432",
+        "reachability": {
+          "state": "known",
+          "inbound": [
+            {
+              "protocol": "tcp",
+              "ports": "2443",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-notebook-01",
+              "peerName": "egis-notebook-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "5432",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-notebook-01",
+              "peerName": "egis-notebook-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "2443",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-portal-01",
+              "peerName": "egis-portal-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "5432",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-portal-01",
+              "peerName": "egis-portal-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "2443",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-server-01",
+              "peerName": "egis-server-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "5432",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-server-01",
+              "peerName": "egis-server-01"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "2443",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-egis",
+              "peerName": "egis-shared-config"
+            },
+            {
+              "protocol": "tcp",
+              "ports": "5432",
+              "viaGroupId": "sg-fixture-egis-db",
+              "kind": "resource",
+              "peer": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-egis",
+              "peerName": "egis-shared-config"
+            }
+          ],
+          "outbound": []
+        }
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:s3:::egis-portal-content",
+      "type": "s3:bucket",
+      "name": "egis-portal-content",
+      "region": "us-gov-west-1",
+      "parentId": "band:aws-us-gov:us-gov-west-1",
+      "attachments": [],
+      "tags": {
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-portal-content"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "egis-portal-content",
+        "createdAt": "2026-01-05T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "arn:aws-us-gov:s3:::egis-server-objectstore",
+      "type": "s3:bucket",
+      "name": "egis-server-objectstore",
+      "region": "us-gov-west-1",
+      "parentId": "band:aws-us-gov:us-gov-west-1",
+      "attachments": [],
+      "tags": {
+        "EGIS.Subsystem": "Maritime",
+        "Name": "egis-server-objectstore"
+      },
+      "tagReadState": "known",
+      "attrs": {
+        "resourceId": "egis-server-objectstore",
+        "createdAt": "2026-01-05T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "az:aws-us-gov:us-gov-west-1a:vpc-fixture-egis",
+      "type": "container:availability-zone",
+      "name": "us-gov-west-1a",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1a",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-egis",
+      "attachments": [],
+      "tags": {},
+      "tagReadState": "known",
+      "attrs": {}
+    },
+    {
+      "id": "az:aws-us-gov:us-gov-west-1b:vpc-fixture-egis",
+      "type": "container:availability-zone",
+      "name": "us-gov-west-1b",
+      "region": "us-gov-west-1",
+      "az": "us-gov-west-1b",
+      "parentId": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc/vpc-fixture-egis",
+      "attachments": [],
+      "tags": {},
+      "tagReadState": "known",
+      "attrs": {}
+    },
+    {
+      "id": "band:aws-us-gov:us-gov-west-1",
+      "type": "container:regional-services",
+      "name": "Regional services",
+      "region": "us-gov-west-1",
+      "parentId": "region:aws-us-gov:us-gov-west-1",
+      "attachments": [],
+      "tags": {},
+      "tagReadState": "known",
+      "attrs": {}
+    },
+    {
+      "id": "region:aws-us-gov:us-gov-west-1",
+      "type": "container:region",
+      "name": "us-gov-west-1",
+      "region": "us-gov-west-1",
+      "attachments": [],
+      "tags": {},
+      "tagReadState": "known",
+      "attrs": {}
+    }
+  ],
+  "edges": [
+    {
+      "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-a",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:natgateway/nat-fixture-egis",
+      "kind": "route",
+      "origin": "discovered",
+      "label": "0.0.0.0/0"
+    },
+    {
+      "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-a",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc-endpoint/vpce-fixture-egis-s3",
+      "kind": "endpoint",
+      "origin": "discovered",
+      "label": "pl-fixture-s3"
+    },
+    {
+      "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-b",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:natgateway/nat-fixture-egis",
+      "kind": "route",
+      "origin": "discovered",
+      "label": "0.0.0.0/0"
+    },
+    {
+      "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-b",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc-endpoint/vpce-fixture-egis-s3",
+      "kind": "endpoint",
+      "origin": "discovered",
+      "label": "pl-fixture-s3"
+    },
+    {
+      "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-a",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:natgateway/nat-fixture-egis",
+      "kind": "route",
+      "origin": "discovered",
+      "label": "0.0.0.0/0"
+    },
+    {
+      "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-a",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc-endpoint/vpce-fixture-egis-s3",
+      "kind": "endpoint",
+      "origin": "discovered",
+      "label": "pl-fixture-s3"
+    },
+    {
+      "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-b",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:natgateway/nat-fixture-egis",
+      "kind": "route",
+      "origin": "discovered",
+      "label": "0.0.0.0/0"
+    },
+    {
+      "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-b",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc-endpoint/vpce-fixture-egis-s3",
+      "kind": "endpoint",
+      "origin": "discovered",
+      "label": "pl-fixture-s3"
+    },
+    {
+      "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-pub-a",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:internet-gateway/igw-fixture-egis",
+      "kind": "route",
+      "origin": "discovered",
+      "label": "0.0.0.0/0"
+    },
+    {
+      "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-pub-b",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:internet-gateway/igw-fixture-egis",
+      "kind": "route",
+      "origin": "discovered",
+      "label": "0.0.0.0/0"
+    },
+    {
+      "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc-endpoint/vpce-fixture-egis-s3",
+      "target": "arn:aws-us-gov:s3:::egis-portal-content",
+      "kind": "endpoint",
+      "origin": "discovered"
+    },
+    {
+      "source": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:vpc-endpoint/vpce-fixture-egis-s3",
+      "target": "arn:aws-us-gov:s3:::egis-server-objectstore",
+      "kind": "endpoint",
+      "origin": "discovered"
+    },
+    {
+      "source": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-egis",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-a",
+      "kind": "subnet-attachment",
+      "origin": "discovered"
+    },
+    {
+      "source": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-egis",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-b",
+      "kind": "subnet-attachment",
+      "origin": "discovered"
+    },
+    {
+      "source": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/egis-alb/fixtureegisalb",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-pub-a",
+      "kind": "subnet-attachment",
+      "origin": "discovered"
+    },
+    {
+      "source": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/egis-alb/fixtureegisalb",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-pub-b",
+      "kind": "subnet-attachment",
+      "origin": "discovered"
+    },
+    {
+      "source": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/egis-alb/fixtureegisalb",
+      "target": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/egis-web-tg/fixtureegistg",
+      "kind": "lb-target",
+      "origin": "discovered",
+      "label": "HTTPS 443"
+    },
+    {
+      "source": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/egis-web-tg/fixtureegistg",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-01",
+      "kind": "lb-target",
+      "origin": "discovered",
+      "label": "443"
+    },
+    {
+      "source": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/egis-web-tg/fixtureegistg",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-egis-web-02",
+      "kind": "lb-target",
+      "origin": "discovered",
+      "label": "443"
+    },
+    {
+      "source": "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:egis-pg-rds",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-a",
+      "kind": "subnet-attachment",
+      "origin": "discovered"
+    },
+    {
+      "source": "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:egis-pg-rds",
+      "target": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-b",
+      "kind": "subnet-attachment",
+      "origin": "discovered"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "pages": [
+    {
+      "VpcEndpoints": [
+        {
+          "VpcEndpointId": "vpce-fixture-egis-s3",
+          "VpcEndpointType": "Gateway",
+          "VpcId": "vpc-fixture-egis",
+          "ServiceName": "fixture.service.s3",
+          "State": "available",
+          "RouteTableIds": [
+            "rtb-fixture-egis-private"
+          ],
+          "SubnetIds": [],
+          "OwnerId": "111122223333"
+        }
+      ]
+    }
+  ]
+}

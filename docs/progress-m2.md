@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: Milestone 2 completion gate (all tasks done)
+NEXT: Milestone 2 completion gate (browser load of fixture graph), then plan-m3.md
 
 ## Run summary
 
@@ -725,3 +725,39 @@ NEXT: Milestone 2 completion gate (all tasks done)
 - Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none.
+
+### Task 10.1 — ArcGIS Enterprise fixture account golden
+
+- Summary: Added a scrubbed, synthetic GovCloud fixture account (generated
+  with a script) under `fixtures/aws/accounts/arcgis-enterprise/`. It covers:
+  - an ALB, a target group, and two web hosts;
+  - Portal, Server, Notebook, and Data Store hosts across 2 AZs;
+  - a Multi-AZ RDS PostgreSQL instance;
+  - two S3 buckets, an EFS file system, and an S3 gateway endpoint;
+  - `EGIS.ConnectsTo` tags;
+  - OpenSearch (`es`) denied.
+
+  The end-to-end test runs `createScanJobs` with the full
+  `registryCollectorUnits` registry against strict `aws-sdk-client-mock`
+  stubs for all 13 clients, so there is no network access. A guard fails the
+  test if a collector without a mock is ever registered.
+- Files: `backend/src/scan/arcgisEnterprise.test.ts`,
+  `fixtures/aws/accounts/arcgis-enterprise/**` (with README),
+  `fixtures/golden/arcgis-enterprise-graph.json`.
+- Tests:
+  - the golden matches byte for byte;
+  - every node's parent exists;
+  - ALB, RDS, and EFS sit at VPC level with 2 subnet-attachment edges each,
+    and the web hosts stay in their subnets;
+  - edges run ALB → target group → both web hosts;
+  - ConnectsTo tags are recorded with no connects-to or security-group edges;
+  - the coverage note names `es` and hides raw messages;
+  - shuffled pages and arrays produce an identical graph.
+
+  All tests pass: 543 backend, 99 frontend, 50 shared.
+- Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: **new** `fixtures/golden/arcgis-enterprise-graph.json`
+  (34 nodes, 21 edges). Regenerate it only for an intended change with
+  `WRITE_GOLDEN=1 npm test -w backend -- arcgisEnterprise`.
+- Not done: the completion-gate browser load of this fixture graph.

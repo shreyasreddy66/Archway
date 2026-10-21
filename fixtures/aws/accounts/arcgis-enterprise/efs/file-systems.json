@@ -1,0 +1,25 @@
+{
+  "pages": [
+    {
+      "FileSystems": [
+        {
+          "FileSystemId": "fs-fixture-egis",
+          "FileSystemArn": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-egis",
+          "Name": "egis-shared-config",
+          "LifeCycleState": "available",
+          "Encrypted": true,
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "egis-shared-config"
+            },
+            {
+              "Key": "EGIS.Subsystem",
+              "Value": "Maritime"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

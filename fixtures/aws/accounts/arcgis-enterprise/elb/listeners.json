@@ -1,0 +1,19 @@
+{
+  "pages": [
+    {
+      "Listeners": [
+        {
+          "LoadBalancerArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/egis-alb/fixtureegisalb",
+          "Port": 443,
+          "Protocol": "HTTPS",
+          "DefaultActions": [
+            {
+              "Type": "forward",
+              "TargetGroupArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/egis-web-tg/fixtureegistg"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

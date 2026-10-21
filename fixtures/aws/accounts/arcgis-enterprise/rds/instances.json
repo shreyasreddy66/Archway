@@ -1,0 +1,41 @@
+{
+  "pages": [
+    {
+      "DBInstances": [
+        {
+          "DBInstanceIdentifier": "egis-pg-rds",
+          "DBInstanceArn": "arn:aws-us-gov:rds:us-gov-west-1:111122223333:db:egis-pg-rds",
+          "DBInstanceClass": "db.r6g.xlarge",
+          "Engine": "postgres",
+          "EngineVersion": "16.4",
+          "DBInstanceStatus": "available",
+          "MultiAZ": true,
+          "AvailabilityZone": "us-gov-west-1a",
+          "SecondaryAvailabilityZone": "us-gov-west-1b",
+          "DBSubnetGroup": {
+            "DBSubnetGroupName": "egis-db-subnets"
+          },
+          "Endpoint": {
+            "Address": "egis-pg-rds.fixture.invalid",
+            "Port": 5432
+          },
+          "VpcSecurityGroups": [
+            {
+              "VpcSecurityGroupId": "sg-fixture-egis-db"
+            }
+          ],
+          "TagList": [
+            {
+              "Key": "Name",
+              "Value": "egis-pg-rds"
+            },
+            {
+              "Key": "EGIS.Subsystem",
+              "Value": "Maritime"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

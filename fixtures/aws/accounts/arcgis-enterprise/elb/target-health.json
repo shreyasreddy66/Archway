@@ -1,0 +1,27 @@
+{
+  "pages": [
+    {
+      "TargetGroupArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/egis-web-tg/fixtureegistg",
+      "TargetHealthDescriptions": [
+        {
+          "Target": {
+            "Id": "i-fixture-egis-web-01",
+            "Port": 443
+          },
+          "TargetHealth": {
+            "State": "healthy"
+          }
+        },
+        {
+          "Target": {
+            "Id": "i-fixture-egis-web-02",
+            "Port": 443
+          },
+          "TargetHealth": {
+            "State": "healthy"
+          }
+        }
+      ]
+    }
+  ]
+}

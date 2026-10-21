@@ -1,0 +1,21 @@
+{
+  "pages": [
+    {
+      "NatGateways": [
+        {
+          "NatGatewayId": "nat-fixture-egis",
+          "SubnetId": "subnet-fixture-egis-pub-a",
+          "VpcId": "vpc-fixture-egis",
+          "State": "available",
+          "ConnectivityType": "public",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "egis-nat"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "pages": [
+    {
+      "DBSubnetGroups": [
+        {
+          "DBSubnetGroupName": "egis-db-subnets",
+          "VpcId": "vpc-fixture-egis",
+          "Subnets": [
+            {
+              "SubnetIdentifier": "subnet-fixture-egis-data-a",
+              "SubnetAvailabilityZone": {
+                "Name": "us-gov-west-1a"
+              }
+            },
+            {
+              "SubnetIdentifier": "subnet-fixture-egis-data-b",
+              "SubnetAvailabilityZone": {
+                "Name": "us-gov-west-1b"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

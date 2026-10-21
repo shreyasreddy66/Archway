@@ -757,7 +757,7 @@ announced politely; built-app check.
 
 ### 10. End-to-end golden
 
-#### Task 10.1 — ArcGIS Enterprise fixture account golden (55 min)
+#### [x] Task 10.1 — ArcGIS Enterprise fixture account golden (55 min)
 
 Assemble a scrubbed fixture account across all collectors: an ALB with a
 target group of web hosts, and EC2 hosts for Portal, Server, Notebook, and the

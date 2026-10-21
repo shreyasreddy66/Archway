@@ -1,0 +1,115 @@
+{
+  "pages": [
+    {
+      "Subnets": [
+        {
+          "SubnetId": "subnet-fixture-egis-pub-a",
+          "SubnetArn": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-pub-a",
+          "VpcId": "vpc-fixture-egis",
+          "OwnerId": "111122223333",
+          "AvailabilityZone": "us-gov-west-1a",
+          "AvailabilityZoneId": "usgw1-az1",
+          "CidrBlock": "192.0.2.0/27",
+          "MapPublicIpOnLaunch": true,
+          "State": "available",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "egis-pub-a"
+            }
+          ]
+        },
+        {
+          "SubnetId": "subnet-fixture-egis-pub-b",
+          "SubnetArn": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-pub-b",
+          "VpcId": "vpc-fixture-egis",
+          "OwnerId": "111122223333",
+          "AvailabilityZone": "us-gov-west-1b",
+          "AvailabilityZoneId": "usgw1-az2",
+          "CidrBlock": "192.0.2.32/27",
+          "MapPublicIpOnLaunch": true,
+          "State": "available",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "egis-pub-b"
+            }
+          ]
+        },
+        {
+          "SubnetId": "subnet-fixture-egis-app-a",
+          "SubnetArn": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-a",
+          "VpcId": "vpc-fixture-egis",
+          "OwnerId": "111122223333",
+          "AvailabilityZone": "us-gov-west-1a",
+          "AvailabilityZoneId": "usgw1-az1",
+          "CidrBlock": "192.0.2.64/27",
+          "MapPublicIpOnLaunch": false,
+          "State": "available",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "egis-app-a"
+            }
+          ]
+        }
+      ],
+      "NextToken": "egis-subnets-2"
+    },
+    {
+      "Subnets": [
+        {
+          "SubnetId": "subnet-fixture-egis-app-b",
+          "SubnetArn": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-app-b",
+          "VpcId": "vpc-fixture-egis",
+          "OwnerId": "111122223333",
+          "AvailabilityZone": "us-gov-west-1b",
+          "AvailabilityZoneId": "usgw1-az2",
+          "CidrBlock": "192.0.2.96/27",
+          "MapPublicIpOnLaunch": false,
+          "State": "available",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "egis-app-b"
+            }
+          ]
+        },
+        {
+          "SubnetId": "subnet-fixture-egis-data-a",
+          "SubnetArn": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-a",
+          "VpcId": "vpc-fixture-egis",
+          "OwnerId": "111122223333",
+          "AvailabilityZone": "us-gov-west-1a",
+          "AvailabilityZoneId": "usgw1-az1",
+          "CidrBlock": "192.0.2.128/27",
+          "MapPublicIpOnLaunch": false,
+          "State": "available",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "egis-data-a"
+            }
+          ]
+        },
+        {
+          "SubnetId": "subnet-fixture-egis-data-b",
+          "SubnetArn": "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:subnet/subnet-fixture-egis-data-b",
+          "VpcId": "vpc-fixture-egis",
+          "OwnerId": "111122223333",
+          "AvailabilityZone": "us-gov-west-1b",
+          "AvailabilityZoneId": "usgw1-az2",
+          "CidrBlock": "192.0.2.160/27",
+          "MapPublicIpOnLaunch": false,
+          "State": "available",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "egis-data-b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

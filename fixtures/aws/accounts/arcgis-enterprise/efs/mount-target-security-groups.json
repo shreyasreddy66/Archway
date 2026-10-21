@@ -1,0 +1,16 @@
+{
+  "pages": [
+    {
+      "MountTargetId": "fsmt-fixture-egis-a",
+      "SecurityGroups": [
+        "sg-fixture-egis-app"
+      ]
+    },
+    {
+      "MountTargetId": "fsmt-fixture-egis-b",
+      "SecurityGroups": [
+        "sg-fixture-egis-app"
+      ]
+    }
+  ]
+}

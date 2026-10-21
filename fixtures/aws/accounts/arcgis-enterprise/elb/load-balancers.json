@@ -1,0 +1,31 @@
+{
+  "pages": [
+    {
+      "LoadBalancers": [
+        {
+          "LoadBalancerArn": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/egis-alb/fixtureegisalb",
+          "LoadBalancerName": "egis-alb",
+          "Type": "application",
+          "Scheme": "internet-facing",
+          "VpcId": "vpc-fixture-egis",
+          "AvailabilityZones": [
+            {
+              "SubnetId": "subnet-fixture-egis-pub-a",
+              "ZoneName": "us-gov-west-1a"
+            },
+            {
+              "SubnetId": "subnet-fixture-egis-pub-b",
+              "ZoneName": "us-gov-west-1b"
+            }
+          ],
+          "SecurityGroups": [
+            "sg-fixture-egis-alb"
+          ],
+          "State": {
+            "Code": "active"
+          }
+        }
+      ]
+    }
+  ]
+}

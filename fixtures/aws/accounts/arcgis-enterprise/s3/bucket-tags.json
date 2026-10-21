@@ -1,0 +1,30 @@
+{
+  "pages": [
+    {
+      "Bucket": "egis-portal-content",
+      "TagSet": [
+        {
+          "Key": "Name",
+          "Value": "egis-portal-content"
+        },
+        {
+          "Key": "EGIS.Subsystem",
+          "Value": "Maritime"
+        }
+      ]
+    },
+    {
+      "Bucket": "egis-server-objectstore",
+      "TagSet": [
+        {
+          "Key": "Name",
+          "Value": "egis-server-objectstore"
+        },
+        {
+          "Key": "EGIS.Subsystem",
+          "Value": "Maritime"
+        }
+      ]
+    }
+  ]
+}

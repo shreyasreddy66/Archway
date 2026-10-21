@@ -1,0 +1,25 @@
+{
+  "pages": [
+    {
+      "FileSystemId": "fs-fixture-egis",
+      "MountTargets": [
+        {
+          "MountTargetId": "fsmt-fixture-egis-a",
+          "FileSystemId": "fs-fixture-egis",
+          "SubnetId": "subnet-fixture-egis-app-a",
+          "VpcId": "vpc-fixture-egis",
+          "AvailabilityZoneName": "us-gov-west-1a",
+          "IpAddress": "192.0.2.90"
+        },
+        {
+          "MountTargetId": "fsmt-fixture-egis-b",
+          "FileSystemId": "fs-fixture-egis",
+          "SubnetId": "subnet-fixture-egis-app-b",
+          "VpcId": "vpc-fixture-egis",
+          "AvailabilityZoneName": "us-gov-west-1b",
+          "IpAddress": "192.0.2.120"
+        }
+      ]
+    }
+  ]
+}

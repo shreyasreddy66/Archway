@@ -1,0 +1,18 @@
+{
+  "pages": [
+    {
+      "Buckets": [
+        {
+          "Name": "egis-portal-content",
+          "BucketRegion": "us-gov-west-1",
+          "CreationDate": "2026-01-05T00:00:00.000Z"
+        },
+        {
+          "Name": "egis-server-objectstore",
+          "BucketRegion": "us-gov-west-1",
+          "CreationDate": "2026-01-05T00:00:00.000Z"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "pages": [
+    {
+      "RouteTables": [
+        {
+          "RouteTableId": "rtb-fixture-egis-public",
+          "VpcId": "vpc-fixture-egis",
+          "OwnerId": "111122223333",
+          "PropagatingVgws": [],
+          "Associations": [
+            {
+              "Main": false,
+              "RouteTableAssociationId": "rtbassoc-fixture-pub-a",
+              "RouteTableId": "rtb-fixture-egis-public",
+              "SubnetId": "subnet-fixture-egis-pub-a",
+              "AssociationState": {
+                "State": "associated"
+              }
+            },
+            {
+              "Main": false,
+              "RouteTableAssociationId": "rtbassoc-fixture-pub-b",
+              "RouteTableId": "rtb-fixture-egis-public",
+              "SubnetId": "subnet-fixture-egis-pub-b",
+              "AssociationState": {
+                "State": "associated"
+              }
+            }
+          ],
+          "Routes": [
+            {
+              "DestinationCidrBlock": "192.0.2.0/24",
+              "GatewayId": "local",
+              "Origin": "CreateRouteTable",
+              "State": "active"
+            },
+            {
+              "DestinationCidrBlock": "0.0.0.0/0",
+              "GatewayId": "igw-fixture-egis",
+              "Origin": "CreateRoute",
+              "State": "active"
+            }
+          ]
+        },
+        {
+          "RouteTableId": "rtb-fixture-egis-private",
+          "VpcId": "vpc-fixture-egis",
+          "OwnerId": "111122223333",
+          "PropagatingVgws": [],
+          "Associations": [
+            {
+              "Main": true,
+              "RouteTableAssociationId": "rtbassoc-fixture-egis-main",
+              "RouteTableId": "rtb-fixture-egis-private",
+              "AssociationState": {
+                "State": "associated"
+              }
+            }
+          ],
+          "Routes": [
+            {
+              "DestinationCidrBlock": "192.0.2.0/24",
+              "GatewayId": "local",
+              "Origin": "CreateRouteTable",
+              "State": "active"
+            },
+            {
+              "DestinationCidrBlock": "0.0.0.0/0",
+              "NatGatewayId": "nat-fixture-egis",
+              "Origin": "CreateRoute",
+              "State": "active"
+            },
+            {
+              "DestinationPrefixListId": "pl-fixture-s3",
+              "GatewayId": "vpce-fixture-egis-s3",
+              "Origin": "CreateRoute",
+              "State": "active"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "pages": [
+    {
+      "ResourceTagMappingList": [
+        {
+          "ResourceARN": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:loadbalancer/app/egis-alb/fixtureegisalb",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "egis-alb"
+            },
+            {
+              "Key": "EGIS.Subsystem",
+              "Value": "Maritime"
+            }
+          ]
+        },
+        {
+          "ResourceARN": "arn:aws-us-gov:elasticloadbalancing:us-gov-west-1:111122223333:targetgroup/egis-web-tg/fixtureegistg",
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "egis-web-tg"
+            },
+            {
+              "Key": "EGIS.Subsystem",
+              "Value": "Maritime"
+            }
+          ]
+        }
+      ],
+      "PaginationToken": ""
+    }
+  ]
+}

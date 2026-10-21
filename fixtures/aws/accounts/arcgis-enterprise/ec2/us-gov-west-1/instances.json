@@ -1,0 +1,237 @@
+{
+  "pages": [
+    {
+      "Reservations": [
+        {
+          "OwnerId": "111122223333",
+          "Instances": [
+            {
+              "InstanceId": "i-fixture-egis-web-01",
+              "InstanceType": "m5.2xlarge",
+              "State": {
+                "Name": "running"
+              },
+              "SubnetId": "subnet-fixture-egis-app-a",
+              "VpcId": "vpc-fixture-egis",
+              "Placement": {
+                "AvailabilityZone": "us-gov-west-1a"
+              },
+              "PrivateIpAddress": "192.0.2.70",
+              "SecurityGroups": [
+                {
+                  "GroupId": "sg-fixture-egis-web"
+                }
+              ],
+              "NetworkInterfaces": [
+                {
+                  "NetworkInterfaceId": "eni-fixture-egis-web-01"
+                }
+              ],
+              "Tags": [
+                {
+                  "Key": "Name",
+                  "Value": "egis-web-01"
+                },
+                {
+                  "Key": "EGIS.Subsystem",
+                  "Value": "Maritime"
+                },
+                {
+                  "Key": "EGIS.ConnectsTo",
+                  "Value": "egis-portal-01:egis-server-01:egis-notebook-01"
+                }
+              ]
+            },
+            {
+              "InstanceId": "i-fixture-egis-web-02",
+              "InstanceType": "m5.2xlarge",
+              "State": {
+                "Name": "running"
+              },
+              "SubnetId": "subnet-fixture-egis-app-b",
+              "VpcId": "vpc-fixture-egis",
+              "Placement": {
+                "AvailabilityZone": "us-gov-west-1b"
+              },
+              "PrivateIpAddress": "192.0.2.100",
+              "SecurityGroups": [
+                {
+                  "GroupId": "sg-fixture-egis-web"
+                }
+              ],
+              "NetworkInterfaces": [
+                {
+                  "NetworkInterfaceId": "eni-fixture-egis-web-02"
+                }
+              ],
+              "Tags": [
+                {
+                  "Key": "Name",
+                  "Value": "egis-web-02"
+                },
+                {
+                  "Key": "EGIS.Subsystem",
+                  "Value": "Maritime"
+                },
+                {
+                  "Key": "EGIS.ConnectsTo",
+                  "Value": "egis-portal-01:egis-server-01:egis-notebook-01"
+                }
+              ]
+            },
+            {
+              "InstanceId": "i-fixture-egis-portal-01",
+              "InstanceType": "m5.2xlarge",
+              "State": {
+                "Name": "running"
+              },
+              "SubnetId": "subnet-fixture-egis-app-a",
+              "VpcId": "vpc-fixture-egis",
+              "Placement": {
+                "AvailabilityZone": "us-gov-west-1a"
+              },
+              "PrivateIpAddress": "192.0.2.71",
+              "SecurityGroups": [
+                {
+                  "GroupId": "sg-fixture-egis-app"
+                }
+              ],
+              "NetworkInterfaces": [
+                {
+                  "NetworkInterfaceId": "eni-fixture-egis-portal-01"
+                }
+              ],
+              "Tags": [
+                {
+                  "Key": "Name",
+                  "Value": "egis-portal-01"
+                },
+                {
+                  "Key": "EGIS.Subsystem",
+                  "Value": "Maritime"
+                },
+                {
+                  "Key": "EGIS.ConnectsTo",
+                  "Value": "egis-portal-content"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "NextToken": "egis-instances-2"
+    },
+    {
+      "Reservations": [
+        {
+          "OwnerId": "111122223333",
+          "Instances": [
+            {
+              "InstanceId": "i-fixture-egis-server-01",
+              "InstanceType": "m5.2xlarge",
+              "State": {
+                "Name": "running"
+              },
+              "SubnetId": "subnet-fixture-egis-app-a",
+              "VpcId": "vpc-fixture-egis",
+              "Placement": {
+                "AvailabilityZone": "us-gov-west-1a"
+              },
+              "PrivateIpAddress": "192.0.2.72",
+              "SecurityGroups": [
+                {
+                  "GroupId": "sg-fixture-egis-app"
+                }
+              ],
+              "NetworkInterfaces": [
+                {
+                  "NetworkInterfaceId": "eni-fixture-egis-server-01"
+                }
+              ],
+              "Tags": [
+                {
+                  "Key": "Name",
+                  "Value": "egis-server-01"
+                },
+                {
+                  "Key": "EGIS.Subsystem",
+                  "Value": "Maritime"
+                },
+                {
+                  "Key": "EGIS.ConnectsTo",
+                  "Value": "egis-datastore-01:rds:egis-pg-rds:egis-server-objectstore"
+                }
+              ]
+            },
+            {
+              "InstanceId": "i-fixture-egis-notebook-01",
+              "InstanceType": "m5.2xlarge",
+              "State": {
+                "Name": "running"
+              },
+              "SubnetId": "subnet-fixture-egis-app-b",
+              "VpcId": "vpc-fixture-egis",
+              "Placement": {
+                "AvailabilityZone": "us-gov-west-1b"
+              },
+              "PrivateIpAddress": "192.0.2.101",
+              "SecurityGroups": [
+                {
+                  "GroupId": "sg-fixture-egis-app"
+                }
+              ],
+              "NetworkInterfaces": [
+                {
+                  "NetworkInterfaceId": "eni-fixture-egis-notebook-01"
+                }
+              ],
+              "Tags": [
+                {
+                  "Key": "Name",
+                  "Value": "egis-notebook-01"
+                },
+                {
+                  "Key": "EGIS.Subsystem",
+                  "Value": "Maritime"
+                }
+              ]
+            },
+            {
+              "InstanceId": "i-fixture-egis-datastore-01",
+              "InstanceType": "m5.2xlarge",
+              "State": {
+                "Name": "running"
+              },
+              "SubnetId": "subnet-fixture-egis-data-b",
+              "VpcId": "vpc-fixture-egis",
+              "Placement": {
+                "AvailabilityZone": "us-gov-west-1b"
+              },
+              "PrivateIpAddress": "192.0.2.170",
+              "SecurityGroups": [
+                {
+                  "GroupId": "sg-fixture-egis-db"
+                }
+              ],
+              "NetworkInterfaces": [
+                {
+                  "NetworkInterfaceId": "eni-fixture-egis-datastore-01"
+                }
+              ],
+              "Tags": [
+                {
+                  "Key": "Name",
+                  "Value": "egis-datastore-01"
+                },
+                {
+                  "Key": "EGIS.Subsystem",
+                  "Value": "Maritime"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

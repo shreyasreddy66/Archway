@@ -1,0 +1,133 @@
+{
+  "pages": [
+    {
+      "SecurityGroups": [
+        {
+          "GroupId": "sg-fixture-egis-alb",
+          "GroupName": "egis-alb",
+          "VpcId": "vpc-fixture-egis",
+          "IpPermissions": [
+            {
+              "IpProtocol": "tcp",
+              "FromPort": 443,
+              "ToPort": 443,
+              "IpRanges": [
+                {
+                  "CidrIp": "0.0.0.0/0"
+                }
+              ],
+              "UserIdGroupPairs": []
+            }
+          ],
+          "IpPermissionsEgress": [
+            {
+              "IpProtocol": "-1",
+              "IpRanges": [
+                {
+                  "CidrIp": "0.0.0.0/0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "GroupId": "sg-fixture-egis-web",
+          "GroupName": "egis-web",
+          "VpcId": "vpc-fixture-egis",
+          "IpPermissions": [
+            {
+              "IpProtocol": "tcp",
+              "FromPort": 443,
+              "ToPort": 443,
+              "IpRanges": [],
+              "UserIdGroupPairs": [
+                {
+                  "GroupId": "sg-fixture-egis-alb"
+                }
+              ]
+            }
+          ],
+          "IpPermissionsEgress": [
+            {
+              "IpProtocol": "-1",
+              "IpRanges": [
+                {
+                  "CidrIp": "0.0.0.0/0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "GroupId": "sg-fixture-egis-app",
+          "GroupName": "egis-app",
+          "VpcId": "vpc-fixture-egis",
+          "IpPermissions": [
+            {
+              "IpProtocol": "tcp",
+              "FromPort": 7443,
+              "ToPort": 7443,
+              "IpRanges": [],
+              "UserIdGroupPairs": [
+                {
+                  "GroupId": "sg-fixture-egis-web"
+                }
+              ]
+            },
+            {
+              "IpProtocol": "tcp",
+              "FromPort": 6443,
+              "ToPort": 6443,
+              "IpRanges": [],
+              "UserIdGroupPairs": [
+                {
+                  "GroupId": "sg-fixture-egis-web"
+                }
+              ]
+            }
+          ],
+          "IpPermissionsEgress": [
+            {
+              "IpProtocol": "-1",
+              "IpRanges": [
+                {
+                  "CidrIp": "0.0.0.0/0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "GroupId": "sg-fixture-egis-db",
+          "GroupName": "egis-db",
+          "VpcId": "vpc-fixture-egis",
+          "IpPermissions": [
+            {
+              "IpProtocol": "tcp",
+              "FromPort": 5432,
+              "ToPort": 5432,
+              "IpRanges": [],
+              "UserIdGroupPairs": [
+                {
+                  "GroupId": "sg-fixture-egis-app"
+                }
+              ]
+            },
+            {
+              "IpProtocol": "tcp",
+              "FromPort": 2443,
+              "ToPort": 2443,
+              "IpRanges": [],
+              "UserIdGroupPairs": [
+                {
+                  "GroupId": "sg-fixture-egis-app"
+                }
+              ]
+            }
+          ],
+          "IpPermissionsEgress": []
+        }
+      ]
+    }
+  ]
+}
