@@ -100,6 +100,16 @@
         "dynamodb:ListTables"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "ReadS3Buckets",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketLocation",
+        "s3:GetBucketTagging",
+        "s3:ListAllMyBuckets"
+      ],
+      "Resource": "*"
     }
   ]
 }

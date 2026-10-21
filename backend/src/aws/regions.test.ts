@@ -1,6 +1,11 @@
 import { describe, expect, test } from "@jest/globals";
 
-import { buildRegionCatalog, loadSdkPartitionMetadata, type SdkPartitionMetadata } from "./regions.js";
+import {
+  buildRegionCatalog,
+  loadImplicitGlobalRegion,
+  loadSdkPartitionMetadata,
+  type SdkPartitionMetadata,
+} from "./regions.js";
 import type { SupportedAwsPartition } from "./partition.js";
 
 const sdkMetadata: SdkPartitionMetadata = {
@@ -66,5 +71,22 @@ describe("loadSdkPartitionMetadata", () => {
     await expect(
       loadSdkPartitionMetadata(() => Promise.resolve('export const partitionsInfo = {"partitions": 1};')),
     ).rejects.toThrow();
+  });
+});
+
+describe("loadImplicitGlobalRegion", () => {
+  test("reads each partition's implicit global region from SDK metadata", async () => {
+    await expect(loadImplicitGlobalRegion("aws")).resolves.toBe("us-east-1");
+    await expect(loadImplicitGlobalRegion("aws-us-gov")).resolves.toBe("us-gov-west-1");
+    await expect(loadImplicitGlobalRegion("aws-iso")).resolves.toBe("us-iso-east-1");
+    await expect(loadImplicitGlobalRegion("aws-iso-b")).resolves.toBe("us-isob-east-1");
+  });
+
+  test("fails when the metadata lacks the value", async () => {
+    await expect(
+      loadImplicitGlobalRegion("aws", () =>
+        Promise.resolve('export const partitionsInfo = {"partitions": [{"id": "aws", "regions": {}}]};'),
+      ),
+    ).rejects.toThrow("no implicit global region");
   });
 });

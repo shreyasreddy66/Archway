@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 2.10 EFS file systems and mount targets
+NEXT: 2.11 ElastiCache clusters and replication groups
 
 ## Run summary
 
@@ -271,4 +271,36 @@ NEXT: 2.10 EFS file systems and mount targets
   `dynamodb:DescribeTable`.
 - New dependencies: `@aws-sdk/client-dynamodb@3.1153.0` (read-only DynamoDB
   table metadata).
+- Golden files: none.
+
+### Task 2.9 — S3 buckets with per-bucket region
+
+- Summary: Added the global S3 collector (decision C4). `ListBuckets` runs
+  once through the first selected region (ContinuationToken paging). Each
+  bucket's region comes from `BucketRegion`, else `GetBucketLocation`, and an
+  empty constraint maps to the partition's implicit global region, read from
+  the SDK partition table by the new `loadImplicitGlobalRegion` (no
+  hard-coded region). Buckets in unselected regions are omitted and counted
+  in an `outside-regions` warning. Bucket tags come from `GetBucketTagging`
+  through a client in the bucket's own region:
+  - a tag set means known tags;
+  - `NoSuchTagSet` means known-empty;
+  - any other failure means unknown, with one `access-denied` warning.
+
+  Bucket ARNs carry the confirmed partition. The registry's `clientConfig`
+  now accepts an optional region. The standard test suite maps commands to
+  IAM actions through the allowlist (`ListBuckets` → `s3:ListAllMyBuckets`).
+- Files: `backend/src/collectors/s3.ts` (+ test), `backend/src/aws/regions.ts`
+  (+ test), `registry.ts` (+ test), `test/standardCollectorSuite.ts`,
+  `fixtures/aws/s3/**`, `allowedCommands.ts` (+ test expectation),
+  `least-privilege.json`, `backend/package.json`, lockfile.
+- Tests: standard collector suite; region resolution order including the
+  implicit region; out-of-scope omission and inclusion when selected; tag
+  states; per-bucket-region tagging clients; implicit regions for all four
+  partitions; no object-level command importable or allowlisted. The import
+  guard correctly rejected a test that imported `GetObjectCommand`; the test
+  now checks it by name. 584 tests pass.
+- Commands added to the allowlist: `s3:ListAllMyBuckets` (`ListBucketsCommand`),
+  `s3:GetBucketLocation`, `s3:GetBucketTagging`.
+- New dependencies: `@aws-sdk/client-s3@3.1153.0` (bucket-level calls only).
 - Golden files: none.

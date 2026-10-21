@@ -1,0 +1,29 @@
+{
+  "pages": [
+    {
+      "Bucket": "fixture-legacy-default",
+      "LocationConstraint": null
+    },
+    {
+      "Bucket": "fixture-server-objectstore",
+      "LocationConstraint": "us-gov-west-1"
+    },
+    {
+      "Bucket": "fixture-portal-content",
+      "TagSet": [
+        {
+          "Key": "Name",
+          "Value": "fixture-portal-content"
+        },
+        {
+          "Key": "Fixture.Subsystem",
+          "Value": "portal"
+        }
+      ]
+    },
+    {
+      "Bucket": "fixture-server-objectstore",
+      "TagSet": null
+    }
+  ]
+}

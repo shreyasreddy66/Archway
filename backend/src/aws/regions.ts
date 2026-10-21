@@ -32,21 +32,26 @@ const sdkPartitionsSchema = z.object({
   partitions: z.array(
     z.object({
       id: z.string(),
+      outputs: z.object({ implicitGlobalRegion: z.string().optional() }).optional(),
       regions: z.record(z.string(), z.unknown()),
     }),
   ),
 });
 
+type SdkPartitions = z.infer<typeof sdkPartitionsSchema>["partitions"];
+
 const partitionsModulePrefix = "export const partitionsInfo = ";
 
+type ReadTextFile = (path: string) => Promise<string>;
+
+const defaultReadText: ReadTextFile = (path) => readFile(path, "utf8");
+
 /**
- * Reads region names from the partition table bundled with the installed AWS
- * SDK. The SDK does not export the table, so its JSON-literal module is read
- * from `@aws-sdk/core` as text and validated; no network call is involved.
+ * Reads the partition table bundled with the installed AWS SDK. The SDK does
+ * not export it, so its JSON-literal module is read from `@aws-sdk/core` as
+ * text and validated; no network call is involved.
  */
-export const loadSdkPartitionMetadata = async (
-  readTextFile: (path: string) => Promise<string> = (path) => readFile(path, "utf8"),
-): Promise<SdkPartitionMetadata> => {
+const readSdkPartitions = async (readTextFile: ReadTextFile): Promise<SdkPartitions> => {
   const coreRoot = dirname(createRequire(import.meta.url).resolve("@aws-sdk/core/package.json"));
   const source = await readTextFile(
     join(coreRoot, "dist-es/submodules/client/util-endpoints/lib/aws/partitions.js"),
@@ -56,7 +61,14 @@ export const loadSdkPartitionMetadata = async (
     throw new Error("AWS SDK partition metadata has an unexpected format");
   }
   const literal = source.slice(start + partitionsModulePrefix.length).trim().replace(/;$/u, "");
-  const { partitions } = sdkPartitionsSchema.parse(JSON.parse(literal));
+  return sdkPartitionsSchema.parse(JSON.parse(literal)).partitions;
+};
+
+/** Region names per supported partition from SDK metadata. */
+export const loadSdkPartitionMetadata = async (
+  readTextFile: ReadTextFile = defaultReadText,
+): Promise<SdkPartitionMetadata> => {
+  const partitions = await readSdkPartitions(readTextFile);
   const regionsOf = (id: SupportedAwsPartition): string[] =>
     Object.keys(partitions.find((entry) => entry.id === id)?.regions ?? {});
   return {
@@ -65,4 +77,20 @@ export const loadSdkPartitionMetadata = async (
     "aws-iso": regionsOf("aws-iso"),
     "aws-iso-b": regionsOf("aws-iso-b"),
   };
+};
+
+/**
+ * The partition's implicit global region from SDK metadata: where S3 places a
+ * bucket whose location constraint is empty (decision C4).
+ */
+export const loadImplicitGlobalRegion = async (
+  partition: SupportedAwsPartition,
+  readTextFile: ReadTextFile = defaultReadText,
+): Promise<string> => {
+  const region = (await readSdkPartitions(readTextFile)).find((entry) => entry.id === partition)?.outputs
+    ?.implicitGlobalRegion;
+  if (region === undefined) {
+    throw new Error("AWS SDK partition metadata has no implicit global region");
+  }
+  return region;
 };

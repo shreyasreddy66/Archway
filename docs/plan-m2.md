@@ -398,7 +398,7 @@ Tests to add:
 
 Dependency justification to report: `@aws-sdk/client-dynamodb`.
 
-#### Task 2.9 — S3 buckets with per-bucket region (50 min)
+#### [x] Task 2.9 — S3 buckets with per-bucket region (50 min)
 
 Add the global `s3.ts`: `ListBuckets` once, the bucket region from
 `BucketRegion`, falling back to `GetBucketLocation`, and tags from

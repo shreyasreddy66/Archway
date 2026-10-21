@@ -1,0 +1,31 @@
+{
+  "pages": [
+    {
+      "Buckets": [
+        {
+          "Name": "fixture-portal-content",
+          "CreationDate": "2026-01-02T03:04:05.000Z",
+          "BucketRegion": "us-gov-west-1"
+        },
+        {
+          "Name": "fixture-east-logs",
+          "CreationDate": "2026-01-02T03:04:05.000Z",
+          "BucketRegion": "us-gov-east-1"
+        }
+      ],
+      "ContinuationToken": "buckets-2"
+    },
+    {
+      "Buckets": [
+        {
+          "Name": "fixture-legacy-default",
+          "CreationDate": "2025-06-01T00:00:00.000Z"
+        },
+        {
+          "Name": "fixture-server-objectstore",
+          "CreationDate": "2026-02-03T04:05:06.000Z"
+        }
+      ]
+    }
+  ]
+}

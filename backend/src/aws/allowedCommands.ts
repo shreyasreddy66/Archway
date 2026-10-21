@@ -14,6 +14,21 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "s3:ListAllMyBuckets",
+    command: "ListBucketsCommand",
+    module: "@aws-sdk/client-s3",
+  },
+  {
+    action: "s3:GetBucketLocation",
+    command: "GetBucketLocationCommand",
+    module: "@aws-sdk/client-s3",
+  },
+  {
+    action: "s3:GetBucketTagging",
+    command: "GetBucketTaggingCommand",
+    module: "@aws-sdk/client-s3",
+  },
+  {
     action: "dynamodb:DescribeTable",
     command: "DescribeTableCommand",
     module: "@aws-sdk/client-dynamodb",

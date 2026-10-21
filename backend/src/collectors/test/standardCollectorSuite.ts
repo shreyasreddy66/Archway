@@ -83,14 +83,20 @@ export const describeStandardCollector = (testCase: StandardCollectorCase): void
   });
 };
 
-/** `ec2:DescribeVpcs` style action names from recorded mock calls. */
+/**
+ * IAM actions of recorded mock calls. Commands are mapped through the
+ * allowlist (e.g. S3 `ListBuckets` is `s3:ListAllMyBuckets`); unknown
+ * commands fall back to `<prefix>:<Operation>`.
+ */
 export const actionsFromCalls = (
   prefix: string,
   calls: ReadonlyArray<Readonly<{ args: readonly unknown[] }>>,
 ): string[] =>
   calls.map((call) => {
     const command = call.args[0];
-    const name =
-      typeof command === "object" && command !== null ? command.constructor.name.replace(/Command$/u, "") : "";
-    return `${prefix}:${name}`;
+    const commandName = typeof command === "object" && command !== null ? command.constructor.name : "";
+    const listed = allowedAwsCommands.find(
+      (entry) => entry.command === commandName && entry.action.startsWith(`${prefix}:`),
+    );
+    return listed?.action ?? `${prefix}:${commandName.replace(/Command$/u, "")}`;
   });

@@ -7,11 +7,13 @@ import { LambdaClient } from "@aws-sdk/client-lambda";
 import { RDSClient } from "@aws-sdk/client-rds";
 import { ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-tagging-api";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { S3Client } from "@aws-sdk/client-s3";
 import type { AwsIdentity } from "@aws-diagrammer/shared";
 import type { AwsCredentialIdentityProvider } from "@smithy/types";
 
 import { buildAwsClientConfig, type AwsClientRuntimeConfig } from "../aws/clientConfig.js";
 import { resolveCredentialProvider } from "../aws/credentials.js";
+import { loadImplicitGlobalRegion } from "../aws/regions.js";
 import type { EndpointOverrides } from "../aws/endpoints.js";
 import type { CollectorUnit, CollectorUnitResult, ScanRequest } from "../scan/runScan.js";
 import { autoscalingCollector, collectAutoScalingRegion } from "./autoscaling.js";
@@ -23,6 +25,7 @@ import { collectElbRegion, elbCollector } from "./elb.js";
 import { collectLambdaRegion, lambdaCollector } from "./lambda.js";
 import { collectRdsRegion, rdsCollector } from "./rds.js";
 import { collectDynamoDbRegion, dynamodbCollector } from "./dynamodb.js";
+import { collectS3, s3Collector } from "./s3.js";
 import { collectTaggingRegion, taggingCollector } from "./tagging.js";
 
 export type SdkClientConfig = AwsClientRuntimeConfig & Readonly<{ credentials: AwsCredentialIdentityProvider }>;
@@ -32,8 +35,8 @@ export type CollectorEnvironment = Readonly<{
   context: RegionContext;
   /** Selected regions; global collectors use them to filter what they report. */
   regions: readonly string[];
-  /** Partition-aware, adaptive-retry config for an endpoint service in `context.region`. */
-  clientConfig: (endpointService: string) => Promise<SdkClientConfig>;
+  /** Partition-aware, adaptive-retry config for an endpoint service (default: `context.region`). */
+  clientConfig: (endpointService: string, region?: string) => Promise<SdkClientConfig>;
 }>;
 
 export type CollectorDefinition = Readonly<{
@@ -81,6 +84,17 @@ export const collectorRegistry: readonly CollectorDefinition[] = [
     ...dynamodbCollector,
     collect: async (environment) =>
       collectDynamoDbRegion(new DynamoDBClient(await environment.clientConfig("dynamodb")), environment.context),
+  },
+  {
+    ...s3Collector,
+    collect: async (environment) =>
+      collectS3({
+        client: new S3Client(await environment.clientConfig("s3")),
+        clientFor: async (region) => new S3Client(await environment.clientConfig("s3", region)),
+        context: environment.context,
+        selectedRegions: environment.regions,
+        implicitGlobalRegion: await loadImplicitGlobalRegion(environment.context.partition),
+      }),
   },
   {
     ...taggingCollector,
@@ -149,12 +163,12 @@ export const registryCollectorUnits =
     return collectorUnits(dependencies.registry ?? collectorRegistry, identity, regions, (context) => ({
       context,
       regions,
-      clientConfig: async (endpointService) => ({
+      clientConfig: async (endpointService, region = context.region) => ({
         ...(await buildAwsClientConfig({
           environment: dependencies.environment,
           overrides: await dependencies.loadOverrides(),
           partition: identity.partition,
-          region: context.region,
+          region,
           service: endpointService,
         })),
         credentials: provider,
