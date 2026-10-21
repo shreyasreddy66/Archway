@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 2.3 Elastic Load Balancing v2
+NEXT: 2.4 EKS clusters and managed node groups
 
 ## Run summary
 
@@ -113,4 +113,30 @@ NEXT: 2.3 Elastic Load Balancing v2
 - Commands added to the allowlist: `ec2:DescribeInstances`
   (`DescribeInstancesCommand`).
 - New dependencies: none.
+- Golden files: none.
+
+### Task 2.2 — Auto Scaling groups
+
+- Summary: Added the Auto Scaling collector (`autoscaling:group` nodes with
+  capacity, launch template, sorted subnet IDs, member instance IDs, and
+  instance count; inline tags known). Member linking happens after merge in
+  a new graph pass `assignGroupMembers` (wired into `buildNetworkGraph`): it
+  sets `groupId` on member instances, records `memberCount`, lets EKS node
+  groups win over their backing groups (decision C8), and warns
+  `missing-member` for listed instances that were not collected. Group
+  subnets stay attributes until the Task 4.1 placement pass. Added
+  `standardCollectorSuite.ts` so every collector ships the same standard
+  tests.
+- Files: `backend/src/collectors/autoscaling.ts` (+ test),
+  `backend/src/graph/groups.ts` (+ test), `buildNetworkGraph.ts`,
+  `collectors/registry.ts` (+ test: registry list, mocked-collector subset
+  for the end-to-end case), `collectors/test/standardCollectorSuite.ts`,
+  `fixtures/aws/autoscaling/**`, `allowedCommands.ts` (+ test expectation),
+  `least-privilege.json`, `backend/package.json`, lockfile.
+- Tests: standard collector suite; group details; known-empty tags; member
+  assignment, missing-member warning, node-group precedence, malformed lists,
+  pass wired into graph building. 498 tests pass.
+- Commands added to the allowlist: `autoscaling:DescribeAutoScalingGroups`.
+- New dependencies: `@aws-sdk/client-auto-scaling@3.1153.0` (read-only Auto
+  Scaling API required by the spec).
 - Golden files: none.

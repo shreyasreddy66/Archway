@@ -244,7 +244,7 @@ Tests to add:
   stub.
 - User data, console output, and key material are never requested.
 
-#### Task 2.2 — Auto Scaling groups (45 min)
+#### [x] Task 2.2 — Auto Scaling groups (45 min)
 
 Add `autoscaling.ts` for groups (desired, min, max, launch template name,
 subnet IDs) and set `groupId` on member instances (decision C8).

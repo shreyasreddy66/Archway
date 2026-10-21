@@ -1,0 +1,60 @@
+{
+  "pages": [
+    {
+      "AutoScalingGroups": [
+        {
+          "AutoScalingGroupName": "fixture-web-asg",
+          "AutoScalingGroupARN": "arn:aws-us-gov:autoscaling:us-gov-west-1:111122223333:autoScalingGroup:fixture-uuid-fixture-web-asg:autoScalingGroupName/fixture-web-asg",
+          "DesiredCapacity": 2,
+          "MinSize": 0,
+          "MaxSize": 4,
+          "VPCZoneIdentifier": "subnet-fixture-a3, subnet-fixture-a2",
+          "LaunchTemplate": {
+            "LaunchTemplateId": "lt-fixture-web",
+            "LaunchTemplateName": "fixture-web-template"
+          },
+          "Instances": [
+            {
+              "InstanceId": "i-fixture-web-01",
+              "AvailabilityZone": "us-gov-west-1a",
+              "LifecycleState": "InService"
+            },
+            {
+              "InstanceId": "i-fixture-gone",
+              "AvailabilityZone": "us-gov-west-1a",
+              "LifecycleState": "InService"
+            }
+          ],
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-web-asg",
+              "PropagateAtLaunch": true,
+              "ResourceId": "fixture-web-asg",
+              "ResourceType": "auto-scaling-group"
+            }
+          ]
+        }
+      ],
+      "NextToken": "asg-page-2"
+    },
+    {
+      "AutoScalingGroups": [
+        {
+          "AutoScalingGroupName": "fixture-empty-asg",
+          "AutoScalingGroupARN": "arn:aws-us-gov:autoscaling:us-gov-west-1:111122223333:autoScalingGroup:fixture-uuid-fixture-empty-asg:autoScalingGroupName/fixture-empty-asg",
+          "DesiredCapacity": 0,
+          "MinSize": 0,
+          "MaxSize": 4,
+          "VPCZoneIdentifier": "subnet-fixture-b1",
+          "LaunchTemplate": {
+            "LaunchTemplateId": "lt-fixture-web",
+            "LaunchTemplateName": "fixture-web-template"
+          },
+          "Instances": [],
+          "Tags": []
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,11 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "autoscaling:DescribeAutoScalingGroups",
+    command: "DescribeAutoScalingGroupsCommand",
+    module: "@aws-sdk/client-auto-scaling",
+  },
+  {
     action: "ec2:DescribeInstances",
     command: "DescribeInstancesCommand",
     module: "@aws-sdk/client-ec2",

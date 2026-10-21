@@ -8,6 +8,8 @@ import {
   type ScanWarning,
 } from "@aws-diagrammer/shared";
 
+import { assignGroupMembers } from "./groups.js";
+
 export type NetworkGraphInput = Readonly<{
   partition: AwsPartition;
   regions: readonly string[];
@@ -95,7 +97,8 @@ const placeNode = (node: Node, partition: AwsPartition): Readonly<{ node: Node; 
  * duplicate IDs or dangling parent/attachment/edge references.
  */
 export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphInput): NetworkGraph => {
-  const resources = results.flatMap((result) => result.nodes);
+  const grouped = assignGroupMembers(results.flatMap((result) => result.nodes));
+  const resources = grouped.nodes;
   const placed = resources.map((node) => placeNode(node, partition));
 
   const containers = new Map<string, Node>();
@@ -124,8 +127,7 @@ export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphI
         (edge) => edge.label ?? "",
       ),
     );
-  const warnings = results
-    .flatMap((result) => result.warnings)
+  const warnings = [...results.flatMap((result) => result.warnings), ...grouped.warnings]
     .sort(
       compareBy(
         (warning) => warning.service,

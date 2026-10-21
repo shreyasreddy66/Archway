@@ -1,3 +1,4 @@
+import { AutoScalingClient } from "@aws-sdk/client-auto-scaling";
 import { EC2Client } from "@aws-sdk/client-ec2";
 import { ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-tagging-api";
 import type { AwsIdentity } from "@aws-diagrammer/shared";
@@ -7,6 +8,7 @@ import { buildAwsClientConfig, type AwsClientRuntimeConfig } from "../aws/client
 import { resolveCredentialProvider } from "../aws/credentials.js";
 import type { EndpointOverrides } from "../aws/endpoints.js";
 import type { CollectorUnit, CollectorUnitResult, ScanRequest } from "../scan/runScan.js";
+import { autoscalingCollector, collectAutoScalingRegion } from "./autoscaling.js";
 import type { RegionContext } from "./common/collect.js";
 import { collectEc2Region, ec2Collector } from "./ec2.js";
 import { collectTaggingRegion, taggingCollector } from "./tagging.js";
@@ -35,6 +37,11 @@ export const collectorRegistry: readonly CollectorDefinition[] = [
     ...ec2Collector,
     collect: async ({ context, clientConfig }) =>
       collectEc2Region(new EC2Client(await clientConfig("ec2")), context),
+  },
+  {
+    ...autoscalingCollector,
+    collect: async ({ context, clientConfig }) =>
+      collectAutoScalingRegion(new AutoScalingClient(await clientConfig("autoscaling")), context),
   },
   {
     ...taggingCollector,

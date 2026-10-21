@@ -57,14 +57,14 @@ afterEach(async () => {
 });
 
 describe("collector registry", () => {
-  test("lists EC2 and tagging, and the policy equals declared plus identity actions", async () => {
+  test("lists every collector, and the policy equals declared plus identity actions", async () => {
     const policy = JSON.parse(await readFile(join(backendRoot, "policies/least-privilege.json"), "utf8")) as {
       Statement: ReadonlyArray<{ Action: readonly string[] }>;
     };
     const policyActions = policy.Statement.flatMap((statement) => statement.Action).sort();
     const allowed: readonly string[] = allowedAwsCommands.map(({ action }) => action);
 
-    expect(collectorRegistry.map((collector) => collector.service)).toEqual(["ec2", "tagging"]);
+    expect(collectorRegistry.map((collector) => collector.service)).toEqual(["ec2", "autoscaling", "tagging"]);
     expect(declaredActions()).toEqual(policyActions);
     expect(declaredActions().every((action) => allowed.includes(action))).toBe(true);
   });
@@ -210,6 +210,8 @@ describe("registry-driven scans", () => {
       const jobs = createScanJobs({
         confirmIdentity: () => Promise.resolve(identity),
         createCollectorUnits: registryCollectorUnits({
+          // Only the collectors mocked in this test, so nothing can reach the network.
+          registry: collectorRegistry.filter((collector) => ["ec2", "tagging"].includes(collector.service)),
           environment: {},
           loadOverrides: () => Promise.resolve({}),
           resolveCredentials: () => ({
