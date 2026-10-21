@@ -14,6 +14,11 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "lambda:ListFunctions",
+    command: "ListFunctionsCommand",
+    module: "@aws-sdk/client-lambda",
+  },
+  {
     action: "ecs:DescribeClusters",
     command: "DescribeClustersCommand",
     module: "@aws-sdk/client-ecs",

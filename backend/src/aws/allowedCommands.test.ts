@@ -176,6 +176,7 @@ describe("AWS SDK command allowlist", () => {
       "elasticloadbalancing:DescribeTargetGroups",
       "elasticloadbalancing:DescribeTargetHealth",
       "iam:ListAccountAliases",
+      "lambda:ListFunctions",
       "sts:AssumeRole",
       "sts:GetCallerIdentity",
       "tag:GetResources",

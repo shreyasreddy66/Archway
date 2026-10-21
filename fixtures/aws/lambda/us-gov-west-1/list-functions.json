@@ -1,0 +1,56 @@
+{
+  "pages": [
+    {
+      "Functions": [
+        {
+          "FunctionName": "fixture-fn",
+          "FunctionArn": "arn:aws-us-gov:lambda:us-gov-west-1:111122223333:function:fixture-fn",
+          "Runtime": "python3.13",
+          "PackageType": "Zip",
+          "Architectures": [
+            "arm64"
+          ],
+          "Environment": {
+            "Variables": {
+              "DB_PASSWORD": "fixture-must-never-be-stored"
+            }
+          },
+          "VpcConfig": {
+            "SubnetIds": [
+              "subnet-fixture-a3",
+              "subnet-fixture-a2"
+            ],
+            "SecurityGroupIds": [
+              "sg-fixture-fn"
+            ],
+            "VpcId": "vpc-fixture-a"
+          }
+        }
+      ],
+      "NextMarker": "functions-2"
+    },
+    {
+      "Functions": [
+        {
+          "FunctionName": "fixture-public-fn",
+          "FunctionArn": "arn:aws-us-gov:lambda:us-gov-west-1:111122223333:function:fixture-public-fn",
+          "Runtime": "python3.13",
+          "PackageType": "Zip",
+          "Architectures": [
+            "arm64"
+          ],
+          "Environment": {
+            "Variables": {
+              "DB_PASSWORD": "fixture-must-never-be-stored"
+            }
+          },
+          "VpcConfig": {
+            "SubnetIds": [],
+            "SecurityGroupIds": [],
+            "VpcId": ""
+          }
+        }
+      ]
+    }
+  ]
+}

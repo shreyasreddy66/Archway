@@ -3,6 +3,7 @@ import { EC2Client } from "@aws-sdk/client-ec2";
 import { ECSClient } from "@aws-sdk/client-ecs";
 import { EKSClient } from "@aws-sdk/client-eks";
 import { ElasticLoadBalancingV2Client } from "@aws-sdk/client-elastic-load-balancing-v2";
+import { LambdaClient } from "@aws-sdk/client-lambda";
 import { ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-tagging-api";
 import type { AwsIdentity } from "@aws-diagrammer/shared";
 import type { AwsCredentialIdentityProvider } from "@smithy/types";
@@ -17,6 +18,7 @@ import { collectEc2Region, ec2Collector } from "./ec2.js";
 import { collectEcsRegion, ecsCollector } from "./ecs.js";
 import { collectEksRegion, eksCollector } from "./eks.js";
 import { collectElbRegion, elbCollector } from "./elb.js";
+import { collectLambdaRegion, lambdaCollector } from "./lambda.js";
 import { collectTaggingRegion, taggingCollector } from "./tagging.js";
 
 export type SdkClientConfig = AwsClientRuntimeConfig & Readonly<{ credentials: AwsCredentialIdentityProvider }>;
@@ -61,6 +63,11 @@ export const collectorRegistry: readonly CollectorDefinition[] = [
   {
     ...ecsCollector,
     collect: async ({ context, clientConfig }) => collectEcsRegion(new ECSClient(await clientConfig("ecs")), context),
+  },
+  {
+    ...lambdaCollector,
+    collect: async ({ context, clientConfig }) =>
+      collectLambdaRegion(new LambdaClient(await clientConfig("lambda")), context),
   },
   {
     ...taggingCollector,

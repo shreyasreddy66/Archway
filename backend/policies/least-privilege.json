@@ -73,6 +73,14 @@
         "ecs:ListServices"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "ListLambda",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:ListFunctions"
+      ],
+      "Resource": "*"
     }
   ]
 }

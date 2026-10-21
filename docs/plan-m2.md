@@ -334,7 +334,7 @@ Tests to add:
 
 Dependency justification to report: `@aws-sdk/client-ecs`.
 
-#### Task 2.6 — Lambda functions (40 min)
+#### [x] Task 2.6 — Lambda functions (40 min)
 
 Add `lambda.ts` for functions (runtime, VPC subnets and security groups when
 VPC-attached). Non-VPC functions go to the regional band (decision C5).

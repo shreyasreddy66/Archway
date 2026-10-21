@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 2.7 RDS instances and Aurora clusters
+NEXT: 2.8 DynamoDB tables
 
 ## Run summary
 
@@ -206,4 +206,22 @@ NEXT: 2.7 RDS instances and Aurora clusters
 - Commands added to the allowlist: `ecs:ListClusters`, `ecs:DescribeClusters`,
   `ecs:ListServices`, `ecs:DescribeServices`.
 - New dependencies: `@aws-sdk/client-ecs@3.1153.0` (read-only ECS API).
+- Golden files: none.
+
+### Task 2.6 — Lambda functions
+
+- Summary: Added the Lambda collector (`ListFunctions` with Marker paging).
+  Functions record runtime, package type, architectures, and, when
+  VPC-attached, VPC, subnets, and security groups; non-VPC functions carry no
+  subnets, so the placement pass puts them in the regional band (decision C5).
+  The response schema parses only these fields, so environment variables are
+  discarded and never stored. Tags come from the Tagging API.
+- Files: `backend/src/collectors/lambda.ts` (+ test), `registry.ts` (+ test),
+  `fixtures/aws/lambda/**` (one fixture carries a synthetic environment
+  variable to prove it is dropped), `allowedCommands.ts` (+ test expectation),
+  `least-privilege.json`, `backend/package.json`, lockfile.
+- Tests: standard collector suite; VPC vs non-VPC attributes; environment
+  values absent from output; only `ListFunctions` declared. 545 tests pass.
+- Commands added to the allowlist: `lambda:ListFunctions`.
+- New dependencies: `@aws-sdk/client-lambda@3.1153.0` (read-only Lambda API).
 - Golden files: none.
