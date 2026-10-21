@@ -139,7 +139,7 @@ Tests to add:
 - The route requires the session token and the Host/Origin checks.
 - The no-"EGIS" grep test.
 
-#### [ ] Task 1.2 — Rules in the frontend (40 min)
+#### [x] Task 1.2 — Rules in the frontend (40 min)
 
 Fetch `/api/rules` once per session into a `useRules` hook that exposes
 `tagKeys` (from `deriveTagKeys`), the delimiter, and a load state.

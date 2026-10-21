@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: 1.2 Rules in the frontend
+NEXT: 2.1 Parse ConnectsTo references
 
 ## Run summary
 
@@ -30,3 +30,30 @@ NEXT: 1.2 Rules in the frontend
 - New dependencies: none.
 - Golden files: none.
 - Note for Milestone 6: the release bundle must include `config/`.
+
+### Task 1.2 — Rules in the frontend
+
+- Summary: The API client gained `getRules()`, validated with
+  `rulesResponseSchema`. The `useRules` hook loads the rules once per session
+  and exposes `tagKeys` (from `deriveTagKeys`), the delimiter, the source, and
+  the load state; `readyRules` gives the usable rules or nothing.
+  `RulesNotice` shows:
+  - a closable info notice when the example file is in use;
+  - a warning that sub-system views are unavailable when the file is invalid
+    (naming the file and reason) or cannot be fetched.
+
+  Both notices are announced politely. The app renders the notice above the
+  account form.
+- Files: `frontend/src/api/client.ts` (+ test),
+  `frontend/src/features/rules/useRules.ts` (+ test),
+  `frontend/src/features/rules/RulesNotice.tsx` (+ test),
+  `frontend/src/test/rulesFixture.ts`, `frontend/src/App.tsx`,
+  `frontend/src/App.test.tsx`.
+- Tests: tag keys come from a non-default prefix ("Fixture"); example,
+  invalid, and error states; fixed error messages; the polite live region;
+  hidden when loading or using the user's own file; the client rejects
+  malformed rules. 714 tests pass.
+- Built-app check: deferred to Task 2.4, the first task with visible canvas
+  output, to cover both tasks in one build.
+- New dependencies: none.
+- Golden files: none.

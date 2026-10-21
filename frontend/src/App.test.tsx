@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import type { ApiClient } from "./api/client.js";
 import App from "./App.js";
+import { fixtureRulesResponse } from "./test/rulesFixture.js";
 import { calciteAssetPath, configureCalciteAssets } from "./calcite.js";
 
 const currentDirectory = dirname(fileURLToPath(import.meta.url));
@@ -97,6 +98,7 @@ describe("offline Calcite application shell", () => {
                 },
           warnings: [],
         }),
+      getRules: () => Promise.resolve(fixtureRulesResponse()),
     };
     render(<App client={client} now={() => new Date("2026-10-20T16:00:00.000Z")} />);
 

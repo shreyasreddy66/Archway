@@ -1,10 +1,12 @@
 import {
   awsIdentitySchema,
   awsPartitionSchema,
+  rulesResponseSchema,
   scanSchema,
   scanWarningSchema,
   type AwsIdentity,
   type AwsPartition,
+  type RulesResponse,
   type Scan,
   type ScanWarning,
 } from "@aws-diagrammer/shared";
@@ -108,6 +110,7 @@ export type ApiClient = Readonly<{
   startScan: (request: ScanStartRequest) => Promise<StartedScan>;
   getScanJob: (jobId: string) => Promise<ScanJob>;
   getLatestScan: (accountId: string, regions: readonly string[]) => Promise<LatestScan>;
+  getRules: () => Promise<RulesResponse>;
 }>;
 
 const genericFailure = "The request failed";
@@ -199,5 +202,6 @@ export const createApiClient = (fetchImpl: Fetch = (input, init) => fetch(input,
       );
       return { scan: latest.status === "hit" ? latest.scan : undefined, warnings: latest.warnings };
     },
+    getRules: () => request("/api/rules", rulesResponseSchema),
   };
 };

@@ -19,6 +19,8 @@ import ScanControls from "./features/scan/ScanControls.js";
 import ArchitectureCanvas from "./diagram/ArchitectureCanvas.js";
 import CoverageBanner from "./features/coverage/CoverageBanner.js";
 import SidePanel from "./features/details/SidePanel.js";
+import RulesNotice from "./features/rules/RulesNotice.js";
+import { useRules } from "./features/rules/useRules.js";
 
 export type AppProps = Readonly<{
   error?: string;
@@ -33,6 +35,7 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
   const [account, setAccount] = useState<ConfirmedAccount | undefined>();
   const [scan, setScan] = useState<Scan | undefined>();
   const [selectedId, setSelectedId] = useState<string | undefined>();
+  const rules = useRules(client);
   const selected = scan?.graph.nodes.find((node) => node.id === selectedId);
   const closeDetails = (): void => {
     const nodeId = selectedId;
@@ -80,6 +83,7 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
                 <span slot="message">{error}</span>
               </CalciteNotice>
             )}
+            {client === undefined ? null : <RulesNotice state={rules} />}
             {client !== undefined && account === undefined ? (
               <AccountForm client={client} onConfirmed={setAccount} />
             ) : null}

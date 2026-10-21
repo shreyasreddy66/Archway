@@ -1,5 +1,6 @@
 import { describe, expect, test } from "@jest/globals";
 
+import { fixtureRulesResponse } from "../test/rulesFixture.js";
 import { ApiError, createApiClient, externalIdHeader } from "./client.js";
 
 type Call = Readonly<{ input: string; init: RequestInit | undefined }>;
@@ -143,5 +144,17 @@ describe("API client", () => {
       "/api/scans/latest?accountId=111122223333&regions=us-gov-east-1%2Cus-gov-west-1",
     );
     await expect(client.getLatestScan("111122223333", ["us-gov-west-1"])).rejects.toThrow("unexpected response");
+  });
+
+  test("loads the rules response and rejects malformed rules", async () => {
+    const { calls, fetchImpl } = recordingFetch([
+      jsonResponse(200, fixtureRulesResponse("example")),
+      jsonResponse(200, { status: "ok", source: "user", fileName: "x.yaml", rules: { system: {} } }),
+    ]);
+    const client = createApiClient(fetchImpl);
+
+    await expect(client.getRules()).resolves.toEqual(fixtureRulesResponse("example"));
+    expect(calls[0]?.input).toBe("/api/rules");
+    await expect(client.getRules()).rejects.toThrow("unexpected response");
   });
 });
