@@ -15,7 +15,9 @@ const generator = join(accountRoot, "generate.mjs");
 const listFiles = async (directory: string): Promise<string[]> => {
   const entries = await readdir(directory, { withFileTypes: true });
   const nested = await Promise.all(
-    entries.map((entry) => (entry.isDirectory() ? listFiles(join(directory, entry.name)) : [join(directory, entry.name)])),
+    entries.map(async (entry) =>
+      entry.isDirectory() ? listFiles(join(directory, entry.name)) : Promise.resolve([join(directory, entry.name)]),
+    ),
   );
   return nested.flat();
 };

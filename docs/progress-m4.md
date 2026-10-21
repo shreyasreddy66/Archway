@@ -1,5 +1,6 @@
 # Milestone 4 Progress
 
+IN PROGRESS: 0.2 Subnet route-table associations
 NEXT: 0.2 Subnet route-table associations
 
 ## Run summary
