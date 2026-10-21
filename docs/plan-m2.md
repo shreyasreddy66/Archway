@@ -630,7 +630,7 @@ Tests to add:
 
 ### 6. Security-group reachability
 
-#### Task 6.1 — Collect security groups (40 min)
+#### [x] Task 6.1 — Collect security groups (40 min)
 
 Extend the EC2 collector with `DescribeSecurityGroups` and keep rules as
 structured attributes on security-group records. Security groups are not

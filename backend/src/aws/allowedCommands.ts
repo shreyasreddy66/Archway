@@ -14,6 +14,11 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "ec2:DescribeSecurityGroups",
+    command: "DescribeSecurityGroupsCommand",
+    module: "@aws-sdk/client-ec2",
+  },
+  {
     action: "ec2:DescribeTransitGatewayAttachments",
     command: "DescribeTransitGatewayAttachmentsCommand",
     module: "@aws-sdk/client-ec2",

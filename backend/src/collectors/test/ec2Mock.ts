@@ -7,6 +7,7 @@ import {
   DescribeInternetGatewaysCommand,
   DescribeNatGatewaysCommand,
   DescribeRouteTablesCommand,
+  DescribeSecurityGroupsCommand,
   DescribeSubnetsCommand,
   DescribeTransitGatewayAttachmentsCommand,
   DescribeTransitGatewaysCommand,
@@ -31,6 +32,7 @@ export const ec2FixtureOperations = [
   "DescribeTransitGateways",
   "DescribeTransitGatewayAttachments",
   "DescribeVpcPeeringConnections",
+  "DescribeSecurityGroups",
 ] as const;
 
 export type Ec2FixtureOperation = (typeof ec2FixtureOperations)[number];
@@ -59,6 +61,7 @@ const emptyRegionSchema = z
     DescribeTransitGateways: fixtureFileSchema,
     DescribeTransitGatewayAttachments: fixtureFileSchema,
     DescribeVpcPeeringConnections: fixtureFileSchema,
+    DescribeSecurityGroups: fixtureFileSchema,
   })
   .strict();
 
@@ -75,6 +78,7 @@ const fixtureFileNames: Readonly<Record<Ec2FixtureOperation, string>> = {
   DescribeTransitGateways: "transit-gateways.json",
   DescribeTransitGatewayAttachments: "transit-gateway-attachments.json",
   DescribeVpcPeeringConnections: "vpc-peering-connections.json",
+  DescribeSecurityGroups: "security-groups.json",
 };
 
 export const ec2FixtureRoot = resolve(
@@ -114,6 +118,7 @@ export const loadEc2RegionFixture = async (
       DescribeTransitGateways: empty.DescribeTransitGateways.pages,
       DescribeTransitGatewayAttachments: empty.DescribeTransitGatewayAttachments.pages,
       DescribeVpcPeeringConnections: empty.DescribeVpcPeeringConnections.pages,
+      DescribeSecurityGroups: empty.DescribeSecurityGroups.pages,
     };
   }
   const entries = await Promise.all(
@@ -149,6 +154,7 @@ const commands = {
   DescribeTransitGateways: DescribeTransitGatewaysCommand,
   DescribeTransitGatewayAttachments: DescribeTransitGatewayAttachmentsCommand,
   DescribeVpcPeeringConnections: DescribeVpcPeeringConnectionsCommand,
+  DescribeSecurityGroups: DescribeSecurityGroupsCommand,
 } as const;
 
 /**

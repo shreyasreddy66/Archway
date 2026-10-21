@@ -3,6 +3,7 @@ import {
   paginateDescribeInternetGateways,
   paginateDescribeNatGateways,
   paginateDescribeRouteTables,
+  paginateDescribeSecurityGroups,
   paginateDescribeSubnets,
   paginateDescribeTransitGatewayAttachments,
   paginateDescribeTransitGateways,
@@ -29,6 +30,7 @@ import {
 
 import { normalizeEndpoints, vpcEndpointSchema } from "./ec2Endpoints.js";
 import { normalizeInstances, reservationPageSchema } from "./ec2Instances.js";
+import { normalizeSecurityGroups, securityGroupApiSchema } from "./ec2SecurityGroups.js";
 import {
   normalizeTransit,
   peeringConnectionSchema,
@@ -53,6 +55,7 @@ export const ec2Collector = {
     "ec2:DescribeInternetGateways",
     "ec2:DescribeNatGateways",
     "ec2:DescribeRouteTables",
+    "ec2:DescribeSecurityGroups",
     "ec2:DescribeSubnets",
     "ec2:DescribeTransitGatewayAttachments",
     "ec2:DescribeTransitGateways",
@@ -171,8 +174,18 @@ export const collectEc2Region = async (
   const vpcNodeIds = new Map(vpcs.items.map((vpc, index) => [vpc.VpcId, vpcNodes[index]?.id ?? ""]));
   const warnings: ScanWarning[] = [];
 
-  const [subnets, routeTables, internetGateways, natGateways, endpoints, instances, gateways, attachments, peerings] =
-    await Promise.all([
+  const [
+    subnets,
+    routeTables,
+    internetGateways,
+    natGateways,
+    endpoints,
+    instances,
+    gateways,
+    attachments,
+    peerings,
+    securityGroupPages,
+  ] = await Promise.all([
     collectPages("DescribeSubnets", context.region, paginateDescribeSubnets({ client }, {}), (page) =>
       subnetPageSchema.parse(page).Subnets ?? [],
     ),
@@ -215,6 +228,9 @@ export const collectEc2Region = async (
         z.object({ VpcPeeringConnections: z.array(peeringConnectionSchema).optional() }).parse(page)
           .VpcPeeringConnections ?? [],
     ),
+    collectPages("DescribeSecurityGroups", context.region, paginateDescribeSecurityGroups({ client }, {}), (page) =>
+      z.object({ SecurityGroups: z.array(securityGroupApiSchema).optional() }).parse(page).SecurityGroups ?? [],
+    ),
   ]);
   for (const outcome of [
     subnets,
@@ -226,6 +242,7 @@ export const collectEc2Region = async (
     gateways,
     attachments,
     peerings,
+    securityGroupPages,
   ]) {
     if (!outcome.ok) {
       warnings.push(outcome.warning);
@@ -267,6 +284,7 @@ export const collectEc2Region = async (
     attachments: attachments.ok ? attachments.items : [],
     peerings: peerings.ok ? peerings.items : [],
   });
+  const security = normalizeSecurityGroups(securityGroupPages.ok ? securityGroupPages.items : [], context);
   const routeTableItems = routeTables.ok ? routeTables.items : [];
   const routing = normalizeRouteNetwork({
     context,
@@ -297,7 +315,14 @@ export const collectEc2Region = async (
       ...endpointResult.nodes,
     ],
     edges: [...routing.edges, ...endpointResult.edges, ...transit.edges],
-    warnings: [...warnings, ...instanceResult.warnings, ...routing.warnings, ...endpointResult.warnings],
+    ...(security.securityGroups.length === 0 ? {} : { securityGroups: security.securityGroups }),
+    warnings: [
+      ...warnings,
+      ...instanceResult.warnings,
+      ...routing.warnings,
+      ...endpointResult.warnings,
+      ...security.warnings,
+    ],
   };
 };
 

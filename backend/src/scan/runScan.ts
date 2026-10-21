@@ -249,10 +249,11 @@ export const createScanJobs = (dependencies: ScanRunnerDependencies): ScanJobs =
       nodes: applyTags(result.nodes, regionTags),
       edges: result.edges,
       warnings: result.warnings,
+      ...(result.securityGroups === undefined ? {} : { securityGroups: result.securityGroups }),
     }));
 
     try {
-      const { graph, warnings } = buildNetworkGraph({ partition: identity.partition, regions, results });
+      const { graph, warnings, securityGroups } = buildNetworkGraph({ partition: identity.partition, regions, results });
       const scan: Scan = {
         schemaVersion: 1,
         scanId: createId(),
@@ -262,6 +263,7 @@ export const createScanJobs = (dependencies: ScanRunnerDependencies): ScanJobs =
         regions: [...regions],
         graph,
         warnings,
+        ...(securityGroups.length === 0 ? {} : { securityGroups }),
       };
       await dependencies.cache.writeScan(scan);
       update(jobId, (job) => ({ ...job, status: "completed", scanId: scan.scanId, warnings }));

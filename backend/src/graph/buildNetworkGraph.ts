@@ -6,6 +6,7 @@ import {
   type Graph,
   type Node,
   type ScanWarning,
+  type SecurityGroup,
 } from "@aws-diagrammer/shared";
 
 import { gatewayEndpointEdges } from "./gatewayEndpointEdges.js";
@@ -22,6 +23,8 @@ export type NetworkGraphInput = Readonly<{
 export type NetworkGraph = Readonly<{
   graph: Graph;
   warnings: ScanWarning[];
+  /** Merged, region-and-ID-sorted security groups for reachability. */
+  securityGroups: SecurityGroup[];
 }>;
 
 const regionContainerType = "container:region";
@@ -166,5 +169,13 @@ export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphI
       ),
     );
 
-  return { graph: graphSchema.parse({ nodes, edges }), warnings };
+  const securityGroups = results
+    .flatMap((result) => result.securityGroups ?? [])
+    .sort(
+      compareBy(
+        (group) => group.region,
+        (group) => group.groupId,
+      ),
+    );
+  return { graph: graphSchema.parse({ nodes, edges }), warnings, securityGroups };
 };

@@ -162,6 +162,7 @@ describe("AWS SDK command allowlist", () => {
       "ec2:DescribeInternetGateways",
       "ec2:DescribeNatGateways",
       "ec2:DescribeRouteTables",
+      "ec2:DescribeSecurityGroups",
       "ec2:DescribeSubnets",
       "ec2:DescribeTransitGatewayAttachments",
       "ec2:DescribeTransitGateways",

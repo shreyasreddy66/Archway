@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 6.2 Compute per-resource reachability
+NEXT: 7.1 Side panel
 
 ## Run summary
 
@@ -542,5 +542,30 @@ NEXT: 6.2 Compute per-resource reachability
   expanded to show both members, and logged no console errors. 650 tests
   pass.
 - Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 6.1 — Collect security groups
+
+- Summary: The EC2 collector now pages `DescribeSecurityGroups` (pure
+  `ec2SecurityGroups.ts`). Groups are normalized into a new shared
+  `securityGroupSchema`: ID, name, region, VPC, and ingress/egress rules with
+  protocol, ports, IPv4/IPv6 CIDRs, prefix lists, and referenced groups, all
+  sorted. Rules with no recognizable source are dropped with an
+  `unknown-rule` warning. The table travels as an optional `securityGroups`
+  field on `CollectorResult` and `Scan` (optional, so scans cached before
+  Milestone 2 stay valid). It is merged and sorted by `buildNetworkGraph` and
+  written by `runScan`. Security groups are never canvas nodes or edges.
+- Files: `shared/src/schema/securityGroup.ts`, `shared/src/schema/scan.ts`,
+  `shared/src/index.ts`, `backend/src/collectors/ec2SecurityGroups.ts`
+  (+ test), `ec2.ts`, `test/ec2Mock.ts` (+ test),
+  `backend/src/graph/buildNetworkGraph.ts`, `backend/src/scan/runScan.ts`,
+  `fixtures/aws/ec2/us-gov-west-1/security-groups.json`, `us-gov-east-1/empty.json`,
+  `allowedCommands.ts` (+ test expectation), `least-privilege.json`.
+- Tests: paging into a sorted, schema-valid table; CIDR, IPv6, prefix-list,
+  referenced-group, and self rules; unknown-shape rule reported; no canvas
+  nodes/edges; denied read; scan valid with and without the table. 656 tests
+  pass.
+- Commands added to the allowlist: `ec2:DescribeSecurityGroups`.
 - New dependencies: none.
 - Golden files: none.

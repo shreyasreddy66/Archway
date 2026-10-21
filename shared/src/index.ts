@@ -8,6 +8,8 @@ export {
 } from "./schema/node.js";
 export type { JsonValue, Node, TagReadState } from "./schema/node.js";
 export { edgeKindSchema, edgeOriginSchema, edgeSchema } from "./schema/edge.js";
+export { securityGroupRuleSchema, securityGroupSchema } from "./schema/securityGroup.js";
+export type { SecurityGroup, SecurityGroupRule } from "./schema/securityGroup.js";
 export type { Edge, EdgeKind, EdgeOrigin } from "./schema/edge.js";
 export {
   deriveTagKeys,

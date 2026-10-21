@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { edgeSchema } from "./edge.js";
 import { groupNodeTypes, nodeSchema } from "./node.js";
+import { securityGroupSchema } from "./securityGroup.js";
 
 const nonEmptyStringSchema = z.string().trim().min(1);
 const regionSchema = z.string().regex(/^[a-z]{2}(?:-iso[a-z]?|-gov)?-[a-z]+-[0-9]+$/u);
@@ -46,6 +47,8 @@ export const collectorResultSchema = z
     nodes: z.array(nodeSchema),
     edges: z.array(edgeSchema),
     warnings: z.array(scanWarningSchema),
+    /** Side-panel data for reachability; never drawn (decision C11). */
+    securityGroups: z.array(securityGroupSchema).optional(),
   })
   .strict();
 
@@ -116,6 +119,8 @@ export const scanSchema = z
     regions: z.array(regionSchema).min(1),
     graph: graphSchema,
     warnings: z.array(scanWarningSchema),
+    /** Optional so scans cached before Milestone 2 stay valid. */
+    securityGroups: z.array(securityGroupSchema).optional(),
   })
   .strict()
   .superRefine((scan, context) => {

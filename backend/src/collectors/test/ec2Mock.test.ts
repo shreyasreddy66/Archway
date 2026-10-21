@@ -7,6 +7,7 @@ import {
   paginateDescribeInternetGateways,
   paginateDescribeNatGateways,
   paginateDescribeRouteTables,
+  paginateDescribeSecurityGroups,
   paginateDescribeSubnets,
   paginateDescribeTransitGatewayAttachments,
   paginateDescribeTransitGateways,
@@ -99,6 +100,7 @@ describe("EC2 fixture harness", () => {
       DescribeTransitGateways: (c) => collect(paginateDescribeTransitGateways({ client: c }, {})),
       DescribeTransitGatewayAttachments: (c) => collect(paginateDescribeTransitGatewayAttachments({ client: c }, {})),
       DescribeVpcPeeringConnections: (c) => collect(paginateDescribeVpcPeeringConnections({ client: c }, {})),
+      DescribeSecurityGroups: (c) => collect(paginateDescribeSecurityGroups({ client: c }, {})),
     };
 
     for (const operation of ec2FixtureOperations) {
