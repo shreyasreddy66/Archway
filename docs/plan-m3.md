@@ -103,7 +103,7 @@ confirmed the same day.
 
 ### 1. Rules configuration
 
-#### [ ] Task 1.1 — Load the rules file in the backend (50 min)
+#### [x] Task 1.1 — Load the rules file in the backend (50 min)
 
 Read the active rules file and serve it at `GET /api/rules`, validated with
 `rulesConfigSchema`. Milestone 3 uses one file:

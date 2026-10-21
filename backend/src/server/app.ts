@@ -12,6 +12,7 @@ import { registerIdentityRoute, type ConfirmIdentity } from "./routes/identity.j
 import type { ScanCache } from "../cache/scanCache.js";
 import { registerProfileRoutes, type ProfileRouteDependencies } from "./routes/profiles.js";
 import type { ScanJobs } from "../scan/runScan.js";
+import { registerRulesRoute, type RulesRouteDependencies } from "./routes/rules.js";
 import { registerRunScanRoutes } from "./routes/runScan.js";
 import { registerScanCacheRoutes } from "./routes/scans.js";
 import { registerTargetRoutes, type TargetRouteDependencies } from "./routes/targets.js";
@@ -26,6 +27,7 @@ export type AppOptions = Readonly<{
   targets?: TargetRouteDependencies;
   scanCache?: ScanCache;
   scanJobs?: ScanJobs;
+  rules?: RulesRouteDependencies;
 }>;
 
 const singleHeader = (value: string | string[] | undefined): string | undefined =>
@@ -82,6 +84,9 @@ export const createApp = async (
   }
   if (options.scanCache !== undefined) {
     registerScanCacheRoutes(app, options.scanCache);
+  }
+  if (options.rules !== undefined) {
+    registerRulesRoute(app, options.rules);
   }
   if (options.scanJobs !== undefined) {
     registerRunScanRoutes(app, options.scanJobs);

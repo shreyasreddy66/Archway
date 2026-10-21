@@ -90,3 +90,28 @@ export const isConnectsToTagKey = (
     /^(?:[2-9]|[1-9][0-9]+)$/u.test(numberedSuffix)
   );
 };
+
+export const rulesSourceSchema = z.enum(["user", "example"]);
+
+/** `GET /api/rules`: the active rules file, or a sanitized reason it is unusable. */
+export const rulesResponseSchema = z.discriminatedUnion("status", [
+  z
+    .object({
+      status: z.literal("ok"),
+      source: rulesSourceSchema,
+      fileName: nonEmptyStringSchema,
+      rules: rulesConfigSchema,
+    })
+    .strict(),
+  z
+    .object({
+      status: z.literal("invalid"),
+      source: rulesSourceSchema,
+      fileName: nonEmptyStringSchema,
+      error: nonEmptyStringSchema,
+    })
+    .strict(),
+]);
+
+export type RulesSource = z.infer<typeof rulesSourceSchema>;
+export type RulesResponse = z.infer<typeof rulesResponseSchema>;
