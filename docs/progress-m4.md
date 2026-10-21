@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 4.1 Shared export stamp and CSV writer
+NEXT: 4.2 CSV inventory
 
 ## Run summary
 
@@ -386,5 +386,28 @@ NEXT: 4.1 Shared export stamp and CSV writer
   both directions with unknown dates last; ID tie-break independent of input
   order; cell text; sort buttons and `aria-sort`; name centers. 852 tests
   pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 4.1 — Shared export stamp and CSV writer
+
+- Summary:
+  - Added shared `exportStamp(rules, warnings)`: the marking text and color
+    when the rules file enables markings, and the coverage note (from the
+    shared `coverageNote`) when the scan was partial. This is the single
+    stamp function every export uses (AGENTS.md); Milestone 5 reuses it.
+  - Added `csvCell` and `toCsv(header, rows, stamp)`:
+    - RFC 4180 quoting;
+    - CRLF line ends, no BOM;
+    - the marking as the first and last line, and the coverage note second;
+    - formula-like cells (starting with `=`, `+`, `-`, `@`, tab, or CR)
+      prefixed with `'` (decision E7). Tab and CR go beyond E7's list,
+      following the OWASP guidance.
+- Files: `shared/src/export/exportStamp.ts`, `shared/src/export/csv.ts`
+  (+ `csv.test.ts`, which covers both), `shared/src/index.ts`.
+- Tests: the stamp with and without markings, rules, or gaps (findings
+  ignored, no raw messages); quoting; formula neutralization, including a
+  quoted formula cell; the stamped layout; an unstamped CSV; no BOM. 858
+  tests pass.
 - New dependencies: none.
 - Golden files: none.

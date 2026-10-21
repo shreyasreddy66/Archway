@@ -396,7 +396,7 @@ Files to create:
 
 ### 4. CSV export
 
-#### [ ] Task 4.1 — Shared export stamp and CSV writer (50 min)
+#### [x] Task 4.1 — Shared export stamp and CSV writer (50 min)
 
 Add a pure `exportStamp(rules, warnings)` that returns the marking text (or
 nothing when disabled) and the coverage note, the one function every export

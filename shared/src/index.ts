@@ -70,3 +70,6 @@ export type { Unassigned, UnassignedCategory } from "./subsystems/unassigned.js"
 export { withContext } from "./subsystems/subsystemView.js";
 export { sortUnassignedRows, unassignedRows } from "./subsystems/unassignedRows.js";
 export type { SortDirection, UnassignedRow, UnassignedSortKey } from "./subsystems/unassignedRows.js";
+export { exportStamp } from "./export/exportStamp.js";
+export type { ExportStamp } from "./export/exportStamp.js";
+export { csvCell, toCsv } from "./export/csv.js";
