@@ -432,7 +432,7 @@ Tests to add:
 Built-app check: switch between "All resources" and Maritime, with no console
 errors.
 
-#### [ ] Task 3.6 — Edge-kind legend (40 min)
+#### [x] Task 3.6 — Edge-kind legend (40 min)
 
 A Calcite legend panel with one switch per edge kind present in the current
 view (decision C18). Hiding a kind removes its edges, but not its nodes.

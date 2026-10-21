@@ -237,6 +237,21 @@ describe("sub-system views on the canvas", () => {
     expect(container.querySelector(".react-flow")).toBe(flow);
   });
 
+  test("the edge legend hides and shows a kind without moving nodes", async () => {
+    const graph = await withSubsystems();
+    const { container } = render(<ArchitectureCanvas graph={graph} layout={deterministicLayout} />);
+    await screen.findByText("web");
+    const declaredEdges = () => container.querySelectorAll(".react-flow__edge.diagram-edge--declared").length;
+    await waitFor(() => expect(declaredEdges()).toBe(2));
+    const position = container.querySelector('[data-id$="i-fixture-web"]')?.getAttribute("style");
+    const toggle = screen.getByRole("checkbox", { name: "Declared dependencies (ConnectsTo)" });
+    fireEvent.click(toggle);
+    await waitFor(() => expect(declaredEdges()).toBe(0));
+    expect(container.querySelector('[data-id$="i-fixture-web"]')?.getAttribute("style")).toBe(position);
+    fireEvent.click(toggle);
+    await waitFor(() => expect(declaredEdges()).toBe(2));
+  });
+
   test("lays the same view out identically twice", async () => {
     const view = subsystemView(await withSubsystems(), keys, "Maritime");
     expect(await layoutNetworkGraph(view.graph)).toEqual(await layoutNetworkGraph(view.graph));

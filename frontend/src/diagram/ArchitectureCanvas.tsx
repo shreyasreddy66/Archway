@@ -1,4 +1,4 @@
-import { groupNodeTypes, type Graph, type ViewEntry } from "@aws-diagrammer/shared";
+import { groupNodeTypes, type EdgeKind, type Graph, type ViewEntry } from "@aws-diagrammer/shared";
 import { CalciteButton, CalciteLoader, CalciteNotice } from "@esri/calcite-components-react";
 import {
   Background,
@@ -10,6 +10,7 @@ import {
 } from "@xyflow/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import EdgeLegend, { presentEdgeKinds } from "../features/legend/EdgeLegend.js";
 import SearchBox from "../features/search/SearchBox.js";
 import { toFlowEdges, toFlowNodes } from "./flowModel.js";
 import { collapseGroups, memberCountOf } from "./groups.js";
@@ -105,6 +106,8 @@ const CanvasBody = ({
   // Groups start collapsed (decision C8); this holds the ones the user expanded.
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const [highlighted, setHighlighted] = useState<string | undefined>();
+  // Hidden edge kinds persist across views for the session; layout ignores them.
+  const [hiddenKinds, setHiddenKinds] = useState<ReadonlySet<EdgeKind>>(new Set());
   const showResult = (nodeId: string): void => {
     // A match hidden inside a collapsed group expands that group first.
     const groupId = graph.nodes.find((node) => node.id === nodeId)?.groupId;
@@ -191,7 +194,11 @@ const CanvasBody = ({
           ),
     [visible, geometry, expanded, memberCounts, roles],
   );
-  const edges = useMemo(() => toFlowEdges(visible), [visible]);
+  const edges = useMemo(
+    () => toFlowEdges({ ...visible, edges: visible.edges.filter((edge) => !hiddenKinds.has(edge.kind)) }),
+    [visible, hiddenKinds],
+  );
+  const kinds = useMemo(() => presentEdgeKinds(visible), [visible]);
   const displayedNodes = useMemo(
     () =>
       nodes.map((node) =>
@@ -220,6 +227,21 @@ const CanvasBody = ({
           graph={searchGraph ?? graph}
           onSelect={(nodeId) =>
             graph.nodes.some((node) => node.id === nodeId) ? showResult(nodeId) : onRevealHidden?.(nodeId)
+          }
+        />
+        <EdgeLegend
+          kinds={kinds}
+          hidden={hiddenKinds}
+          onToggle={(kind, show) =>
+            setHiddenKinds((current) => {
+              const next = new Set(current);
+              if (show) {
+                next.delete(kind);
+              } else {
+                next.add(kind);
+              }
+              return next;
+            })
           }
         />
       </div>

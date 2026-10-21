@@ -347,3 +347,23 @@ calcite-shell {
   font-size: var(--calcite-font-size-xs);
   font-weight: var(--calcite-font-weight-medium);
 }
+
+.edge-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--calcite-spacing-xs) var(--calcite-spacing-md);
+  margin: 0;
+  border: 1px solid var(--calcite-color-border-2);
+  padding: var(--calcite-spacing-xs) var(--calcite-spacing-sm);
+  font-size: var(--calcite-font-size-sm);
+}
+
+.edge-legend__swatch {
+  display: inline-block;
+  width: 20px;
+  border-top: 2px solid var(--calcite-color-text-3);
+}
+
+.edge-legend__swatch--connects-to {
+  border-top-style: dashed;
+}

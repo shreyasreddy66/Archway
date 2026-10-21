@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: 3.6 Edge-kind legend
+NEXT: 4.1 Maritime view golden on the ArcGIS fixture account
 
 ## Run summary
 
@@ -339,5 +339,24 @@ NEXT: 3.6 Edge-kind legend
 - The plan listed `ContainerNode.tsx` and `SearchBox.tsx`; neither needed
   changes, because role classes sit on the React Flow node wrapper and the
   canvas handles hidden search results.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 3.6 — Edge-kind legend
+
+- Summary: Added `EdgeLegend` in the canvas toolbar: one labelled Calcite
+  checkbox per edge kind present in the drawn graph, in a fixed order with a
+  swatch (dashed for ConnectsTo), inside a fieldset named "Edge kinds".
+  Hiding a kind removes its edges but not its nodes. Layout still uses every
+  edge, so no node moves. Toggles live in the canvas, which stays mounted, so
+  they persist across views for the session only. Calcite checkboxes are
+  used instead of switches because they are already registered and mocked
+  and behave the same for keyboard users.
+- Files: `frontend/src/features/legend/EdgeLegend.tsx` (+ test),
+  `frontend/src/diagram/ArchitectureCanvas.tsx` (+ test),
+  `frontend/src/styles.css`.
+- Tests: only present kinds, in order; labels, checked state, focus, and
+  toggle reporting; empty graph; on the canvas, declared edges hide and
+  return while node positions stay unchanged. 772 tests pass.
 - New dependencies: none.
 - Golden files: none.
