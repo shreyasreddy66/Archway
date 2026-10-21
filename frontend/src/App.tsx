@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import {
   evaluateCompliance,
+  exportStamp,
   inventoryCsv,
   subsystemIndex,
   subsystemView,
@@ -215,7 +216,12 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
               />
             )}
             {unassignedList === undefined ? null : (
-              <UnassignedList rows={unassignedList} onShowNode={(nodeId) => setCenterRequest({ nodeId })} />
+              <UnassignedList
+                rows={unassignedList}
+                onShowNode={(nodeId) => setCenterRequest({ nodeId })}
+                stamp={exportStamp(activeRules, scan?.warnings ?? [])}
+                fileName={`unassigned-${scan?.identity.accountId ?? "account"}.csv`}
+              />
             )}
             {!loading && error === undefined && scan === undefined ? (
               <section aria-label="Diagram workspace" className="canvas-placeholder">

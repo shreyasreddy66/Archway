@@ -430,7 +430,7 @@ Files to create:
 - `frontend/src/features/export/ExportCsvButton.tsx` (+ test)
 - the golden
 
-#### [ ] Task 4.3 — Unassigned list CSV (30 min)
+#### [x] Task 4.3 — Unassigned list CSV (30 min)
 
 "Export CSV" on the Unassigned list writes its rows in the current sort
 order through the same `toCsv` and stamp.

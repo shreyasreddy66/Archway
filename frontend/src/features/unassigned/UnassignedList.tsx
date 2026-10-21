@@ -1,5 +1,7 @@
 import {
   sortUnassignedRows,
+  unassignedCsv,
+  type ExportStamp,
   type SortDirection,
   type UnassignedRow,
   type UnassignedSortKey,
@@ -7,11 +9,15 @@ import {
 import { useMemo, useState } from "react";
 
 import { typeLabelFor } from "../../diagram/flowModel.js";
+import ExportCsvButton from "../export/ExportCsvButton.js";
 
 export type UnassignedListProps = Readonly<{
   rows: readonly UnassignedRow[];
   /** Centers and selects a resource on the canvas. */
   onShowNode: (nodeId: string) => void;
+  /** Markings and coverage note for the CSV export (shared export stamp). */
+  stamp: ExportStamp;
+  fileName: string;
 }>;
 
 const columns: ReadonlyArray<readonly [UnassignedSortKey, string]> = [
@@ -25,7 +31,7 @@ const columns: ReadonlyArray<readonly [UnassignedSortKey, string]> = [
 const categoryText = (row: UnassignedRow): string => (row.category === "orphaned" ? "Orphaned" : "Untagged");
 
 /** Sortable list of Unassigned resources (spec, "Resources without a home"); headers are sort buttons. */
-const UnassignedList = ({ rows, onShowNode }: UnassignedListProps) => {
+const UnassignedList = ({ rows, onShowNode, stamp, fileName }: UnassignedListProps) => {
   const [sort, setSort] = useState<Readonly<{ key: UnassignedSortKey; direction: SortDirection }> | undefined>();
   const sorted = useMemo(() => sortUnassignedRows(rows, sort?.key, sort?.direction), [rows, sort]);
   const toggle = (key: UnassignedSortKey): void =>
@@ -37,6 +43,7 @@ const UnassignedList = ({ rows, onShowNode }: UnassignedListProps) => {
 
   return (
     <section className="unassigned-list" aria-label="Unassigned resources">
+      <ExportCsvButton label="Export Unassigned CSV" fileName={fileName} getCsv={() => unassignedCsv(sorted, stamp)} />
       <table className="details-table">
         <caption>{`Unassigned resources (${rows.length})`}</caption>
         <thead>

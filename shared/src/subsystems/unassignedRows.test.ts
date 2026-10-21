@@ -2,7 +2,7 @@ import { describe, expect, test } from "@jest/globals";
 
 import type { Graph } from "../schema/scan.js";
 import { ec2Arn, node, rdsArn } from "../test/graphFixture.js";
-import { sortUnassignedRows, unassignedRows } from "./unassignedRows.js";
+import { sortUnassignedRows, unassignedCsv, unassignedRows } from "./unassignedRows.js";
 
 const a = ec2Arn("instance/i-a");
 const b = ec2Arn("instance/i-b");
@@ -43,5 +43,21 @@ describe("unassignedRows", () => {
     const rows = unassignedRows(graph, result, "both");
     expect(sortUnassignedRows([...rows].reverse(), "region")).toEqual(sortUnassignedRows(rows, "region"));
     expect(sortUnassignedRows(rows, "region").map((row) => row.id)).toEqual([a, b, c].sort());
+  });
+});
+
+describe("unassignedCsv", () => {
+  test("writes rows in the given order with unknown dates and the stamp", () => {
+    const rows = sortUnassignedRows(unassignedRows(graph, result, "both"), "name", "descending");
+    const csv = unassignedCsv(rows, { marking: { text: "UNCLASSIFIED", color: "#007a33" } });
+    expect(csv.split("\r\n")).toEqual([
+      "UNCLASSIFIED",
+      "type,id,name,region,created,category",
+      `ec2:instance,${a},zeta,us-gov-west-1,2026-03-01T00:00:00.000Z,orphaned`,
+      `rds:db-instance,${c},mid,us-gov-west-1,2026-01-01T00:00:00.000Z,untagged`,
+      `ec2:instance,${b},alpha,us-gov-west-1,unknown,orphaned`,
+      "UNCLASSIFIED",
+      "",
+    ]);
   });
 });

@@ -1,3 +1,5 @@
+import { toCsv } from "../export/csv.js";
+import type { ExportStamp } from "../export/exportStamp.js";
 import type { Graph } from "../schema/scan.js";
 import type { Unassigned, UnassignedCategory } from "./unassigned.js";
 
@@ -74,3 +76,13 @@ export const sortUnassignedRows = (
     return compareText(left.id, right.id);
   });
 };
+
+export const unassignedHeader = ["type", "id", "name", "region", "created", "category"] as const;
+
+/** The Unassigned list as a stamped CSV, rows in the order given (the list's current sort). */
+export const unassignedCsv = (rows: readonly UnassignedRow[], stamp: ExportStamp): string =>
+  toCsv(
+    unassignedHeader,
+    rows.map((row) => [row.type, row.id, row.name, row.region, row.createdAt ?? "unknown", row.category]),
+    stamp,
+  );

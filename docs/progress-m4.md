@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 4.3 Unassigned list CSV
+NEXT: 5.0 Unassigned and compliance golden on a dedicated fixture scan
 
 ## Run summary
 
@@ -449,3 +449,23 @@ NEXT: 4.3 Unassigned list CSV
 - Golden files: **new** `fixtures/golden/arcgis-enterprise-inventory.csv`
   (13 resources, example rules, marking enabled, partial-scan note).
 - New dependencies: none.
+
+### Task 4.3 — Unassigned list CSV
+
+- Summary: Added shared `unassignedCsv(rows, stamp)`, with columns type, ID,
+  name, region, created (ISO, or `unknown`), and category, keeping rows in
+  the order given. "Export Unassigned CSV" on the Unassigned list writes the
+  rows in the list's current sort order through the same `toCsv` and
+  `exportStamp` as the inventory.
+- Files: `shared/src/subsystems/unassignedRows.ts` (+ test),
+  `shared/src/index.ts`, `frontend/src/features/unassigned/UnassignedList.tsx`
+  (+ test), `frontend/src/App.tsx`.
+- Tests: the exact stamped CSV in a non-default sort, with an unknown date;
+  in the UI, sorting by Created and then exporting gives a file named for
+  the account, starting with the marking, with rows in the sorted order.
+  862 tests pass.
+- Process note: escaped `\r\n` in shell heredocs turned into real line breaks
+  in source (twice). Lines that need escapes are now written with the
+  file-writing tool and spliced in.
+- New dependencies: none.
+- Golden files: none.
