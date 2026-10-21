@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 2.1 EC2 instances
+NEXT: 2.2 Auto Scaling groups
 
 ## Run summary
 
@@ -58,6 +58,33 @@ NEXT: 2.1 EC2 instances
   and S3's empty-region form; inline tag reading; name fallback and attribute
   filtering. All Milestone 1 collector tests and goldens pass unchanged.
   466 tests pass.
+- Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 1.3 — Collector registry and scan wiring
+
+- Summary: Added `collectors/registry.ts`, a typed list of collector
+  definitions (declaration plus `collect(environment)`) holding EC2 and
+  tagging, with `declaredActions()` (registry plus identity actions),
+  `collectorUnits()` (regional collectors once per region, global collectors
+  once), and the production `registryCollectorUnits()`, which resolves
+  credentials once per job and builds partition-aware, adaptive-retry client
+  configs per unit. `runScan` now schedules (collector, region) units under one
+  concurrency cap (decision C15), tracks per-region progress across units,
+  turns a thrown unit into a `region-failed` warning for that service, and
+  applies Tagging API tags with `applyTags` before graph building. The
+  Milestone 1 `createRegionCollector` form still works, so existing scan tests
+  are unchanged. The launcher uses the registry.
+- Files: `backend/src/collectors/registry.ts` (+ test),
+  `backend/src/scan/runScan.ts`, `backend/src/server/start.ts`.
+- Tests: registry contents; policy equals declared plus identity actions, all
+  allowlisted; unit expansion for regional and global collectors; cap of 2
+  across 4 units proven with explicit start/release barriers (3 consecutive
+  green runs); a throwing collector isolated as warnings while another
+  collector's nodes are cached; end-to-end registry scan with mocked EC2 and
+  tagging clients puts API tags on EC2 nodes, fills a subnet's missing inline
+  tags, and marks an untagged VPC known-empty. 471 tests pass.
 - Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none.

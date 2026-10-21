@@ -1,0 +1,117 @@
+import { EC2Client } from "@aws-sdk/client-ec2";
+import { ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-tagging-api";
+import type { AwsIdentity } from "@aws-diagrammer/shared";
+import type { AwsCredentialIdentityProvider } from "@smithy/types";
+
+import { buildAwsClientConfig, type AwsClientRuntimeConfig } from "../aws/clientConfig.js";
+import { resolveCredentialProvider } from "../aws/credentials.js";
+import type { EndpointOverrides } from "../aws/endpoints.js";
+import type { CollectorUnit, CollectorUnitResult, ScanRequest } from "../scan/runScan.js";
+import type { RegionContext } from "./common/collect.js";
+import { collectEc2Region, ec2Collector } from "./ec2.js";
+import { collectTaggingRegion, taggingCollector } from "./tagging.js";
+
+export type SdkClientConfig = AwsClientRuntimeConfig & Readonly<{ credentials: AwsCredentialIdentityProvider }>;
+
+/** What a collector needs to run once: its scope and a client-config factory. */
+export type CollectorEnvironment = Readonly<{
+  context: RegionContext;
+  /** Selected regions; global collectors use them to filter what they report. */
+  regions: readonly string[];
+  /** Partition-aware, adaptive-retry config for an endpoint service in `context.region`. */
+  clientConfig: (endpointService: string) => Promise<SdkClientConfig>;
+}>;
+
+export type CollectorDefinition = Readonly<{
+  service: string;
+  regionScope: "regional" | "global";
+  iamActions: readonly string[];
+  collect: (environment: CollectorEnvironment) => Promise<CollectorUnitResult>;
+}>;
+
+/** Every collector the scan runs (decision C1). New collectors are added here. */
+export const collectorRegistry: readonly CollectorDefinition[] = [
+  {
+    ...ec2Collector,
+    collect: async ({ context, clientConfig }) =>
+      collectEc2Region(new EC2Client(await clientConfig("ec2")), context),
+  },
+  {
+    ...taggingCollector,
+    collect: async ({ context, clientConfig }) => {
+      const { regionTags, warnings } = await collectTaggingRegion(
+        new ResourceGroupsTaggingAPIClient(await clientConfig("tagging")),
+        context.region,
+      );
+      return { nodes: [], edges: [], warnings, regionTags };
+    },
+  },
+];
+
+/** Identity-confirmation actions that are not owned by any collector. */
+export const identityActions: readonly string[] = [
+  "iam:ListAccountAliases",
+  "sts:AssumeRole",
+  "sts:GetCallerIdentity",
+];
+
+/** The least-privilege policy's action set: every collector's plus identity's. */
+export const declaredActions = (registry: readonly CollectorDefinition[] = collectorRegistry): string[] =>
+  [...new Set([...registry.flatMap((collector) => collector.iamActions), ...identityActions])].sort();
+
+/**
+ * Expands the registry into scan units: each regional collector once per
+ * selected region, each global collector once (run in the first region).
+ */
+export const collectorUnits = (
+  registry: readonly CollectorDefinition[],
+  identity: AwsIdentity,
+  regions: readonly string[],
+  environmentFor: (context: RegionContext) => CollectorEnvironment,
+): CollectorUnit[] =>
+  registry.flatMap((collector): CollectorUnit[] => {
+    const contexts =
+      collector.regionScope === "regional" ? regions : regions.length === 0 ? [] : [regions[0] ?? ""];
+    return contexts.map((region) => ({
+      service: collector.service,
+      region: collector.regionScope === "regional" ? region : undefined,
+      run: () =>
+        collector.collect(
+          environmentFor({ partition: identity.partition, accountId: identity.accountId, region }),
+        ),
+    }));
+  });
+
+export type RegistryScanDependencies = Readonly<{
+  environment: Readonly<Record<string, string | undefined>>;
+  loadOverrides: () => Promise<EndpointOverrides>;
+  resolveCredentials?: typeof resolveCredentialProvider;
+  registry?: readonly CollectorDefinition[];
+}>;
+
+/** Production unit factory: credentials resolved once per job, configs per unit. */
+export const registryCollectorUnits =
+  (dependencies: RegistryScanDependencies) =>
+  (request: ScanRequest, identity: AwsIdentity, regions: readonly string[]): CollectorUnit[] => {
+    const resolveCredentials = dependencies.resolveCredentials ?? resolveCredentialProvider;
+    const { provider } = resolveCredentials({
+      environment: dependencies.environment,
+      ...(request.profile === undefined ? {} : { profile: request.profile }),
+      ...(request.roleArn === undefined ? {} : { roleArn: request.roleArn }),
+      ...(request.externalId === undefined ? {} : { externalId: request.externalId }),
+    });
+    return collectorUnits(dependencies.registry ?? collectorRegistry, identity, regions, (context) => ({
+      context,
+      regions,
+      clientConfig: async (endpointService) => ({
+        ...(await buildAwsClientConfig({
+          environment: dependencies.environment,
+          overrides: await dependencies.loadOverrides(),
+          partition: identity.partition,
+          region: context.region,
+          service: endpointService,
+        })),
+        credentials: provider,
+      }),
+    }));
+  };

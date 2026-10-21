@@ -180,7 +180,7 @@ Acceptance:
 
 - All Milestone 1 collector tests and goldens pass unchanged.
 
-#### Task 1.3 — Collector registry and scan wiring (50 min)
+#### [x] Task 1.3 — Collector registry and scan wiring (50 min)
 
 Add a typed registry of collector definitions (declaration plus
 `collect(clientFactory, context)`). `runScan` runs every regional collector per

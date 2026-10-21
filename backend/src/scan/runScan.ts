@@ -8,6 +8,7 @@ import { resolveCredentialProvider } from "../aws/credentials.js";
 import type { EndpointOverrides } from "../aws/endpoints.js";
 import type { IdentityRequest } from "../aws/identity.js";
 import { regionSetKey, type ScanCache } from "../cache/scanCache.js";
+import { applyTags, type RegionTags } from "../collectors/common/tags.js";
 import { collectEc2Region } from "../collectors/ec2.js";
 import { buildNetworkGraph } from "../graph/buildNetworkGraph.js";
 
@@ -38,10 +39,29 @@ export type ScanJob = Readonly<{
 
 export type CollectRegion = (region: string) => Promise<CollectorResult>;
 
+/** Output of one collector for one region (or once, for a global collector). */
+export type CollectorUnitResult = CollectorResult & Readonly<{ regionTags?: RegionTags }>;
+
+/** One schedulable piece of a scan: a collector in a region, or a global collector. */
+export type CollectorUnit = Readonly<{
+  service: string;
+  /** Undefined for global collectors, which do not drive region progress. */
+  region: string | undefined;
+  run: () => Promise<CollectorUnitResult>;
+}>;
+
 export type ScanRunnerDependencies = Readonly<{
   confirmIdentity: (request: IdentityRequest) => Promise<AwsIdentity>;
-  /** Builds the per-region collector for a confirmed identity. */
-  createRegionCollector: (request: ScanRequest, identity: AwsIdentity) => CollectRegion;
+  /**
+   * Builds the scan's work units for a confirmed identity. Either a list of
+   * (collector, region) units, or (Milestone 1 form) one collector per region.
+   */
+  createCollectorUnits?: (
+    request: ScanRequest,
+    identity: AwsIdentity,
+    regions: readonly string[],
+  ) => readonly CollectorUnit[];
+  createRegionCollector?: (request: ScanRequest, identity: AwsIdentity) => CollectRegion;
   cache: Pick<ScanCache, "writeScan">;
   appVersion: string;
   concurrency?: number;
@@ -115,12 +135,15 @@ export type ScanJobs = Readonly<{
   settled: (jobId: string) => Promise<ScanJob | undefined>;
 }>;
 
-const regionFailure = (region: string): ScanWarning => ({
-  service: "ec2",
-  region,
+const unitFailure = (service: string, region: string | undefined): ScanWarning => ({
+  service,
+  ...(region === undefined ? {} : { region }),
   code: "region-failed",
-  message: `Collection failed in ${region}`,
+  message: region === undefined ? `Collection failed for ${service}` : `Collection failed in ${region}`,
 });
+
+const regionUnits = (collect: CollectRegion, regions: readonly string[]): CollectorUnit[] =>
+  regions.map((region) => ({ service: "ec2", region, run: () => collect(region) }));
 
 /**
  * In-memory scan jobs. One active job per account-plus-region-set; a duplicate
@@ -168,31 +191,65 @@ export const createScanJobs = (dependencies: ScanRunnerDependencies): ScanJobs =
       return;
     }
 
-    let collectRegion: CollectRegion;
+    let units: readonly CollectorUnit[];
     try {
-      collectRegion = dependencies.createRegionCollector(request, identity);
+      if (dependencies.createCollectorUnits !== undefined) {
+        units = dependencies.createCollectorUnits(request, identity, regions);
+      } else if (dependencies.createRegionCollector !== undefined) {
+        units = regionUnits(dependencies.createRegionCollector(request, identity), regions);
+      } else {
+        throw new Error("no collectors configured");
+      }
     } catch {
       fail(jobId, "Unable to prepare AWS clients");
       return;
     }
-    const results = await mapWithConcurrency(
-      regions,
+    const pending = new Map<string, number>();
+    const regionFailed = new Set<string>();
+    for (const unit of units) {
+      if (unit.region !== undefined) {
+        pending.set(unit.region, (pending.get(unit.region) ?? 0) + 1);
+      }
+    }
+    const finishUnit = (region: string | undefined, failed: boolean): void => {
+      if (region === undefined) {
+        return;
+      }
+      if (failed) {
+        regionFailed.add(region);
+      }
+      const remaining = (pending.get(region) ?? 1) - 1;
+      pending.set(region, remaining);
+      if (remaining === 0) {
+        setRegion(jobId, region, regionFailed.has(region) ? "failed" : "completed");
+      }
+    };
+    const unitResults = await mapWithConcurrency(
+      units,
       dependencies.concurrency ?? defaultRegionConcurrency,
-      async (region): Promise<CollectorResult> => {
-        setRegion(jobId, region, "running");
+      async (unit): Promise<CollectorUnitResult> => {
+        if (unit.region !== undefined) {
+          setRegion(jobId, unit.region, "running");
+        }
         try {
-          const result = await collectRegion(region);
-          setRegion(jobId, region, "completed");
+          const result = await unit.run();
           update(jobId, (job) => ({ ...job, warnings: [...job.warnings, ...result.warnings] }));
+          finishUnit(unit.region, false);
           return result;
         } catch {
-          setRegion(jobId, region, "failed");
-          const warning = regionFailure(region);
+          const warning = unitFailure(unit.service, unit.region);
           update(jobId, (job) => ({ ...job, warnings: [...job.warnings, warning] }));
+          finishUnit(unit.region, true);
           return { nodes: [], edges: [], warnings: [warning] };
         }
       },
     );
+    const regionTags = unitResults.flatMap((result) => (result.regionTags === undefined ? [] : [result.regionTags]));
+    const results: CollectorResult[] = unitResults.map((result) => ({
+      nodes: applyTags(result.nodes, regionTags),
+      edges: result.edges,
+      warnings: result.warnings,
+    }));
 
     try {
       const { graph, warnings } = buildNetworkGraph({ partition: identity.partition, regions, results });
