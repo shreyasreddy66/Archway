@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 6.1 Collect security groups
+NEXT: 6.2 Compute per-resource reachability
 
 ## Run summary
 
@@ -517,6 +517,30 @@ NEXT: 6.1 Collect security groups
   `shared/src/index.ts`, `backend/src/graph/groups.ts`.
 - Tests: valid group membership accepted; dangling and non-group `groupId`
   rejected; existing member-count tests unchanged. 645 tests pass.
+- Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 5.2 — Collapsible group nodes on the canvas
+
+- Summary: Added the pure `collapseGroups`, which hides members of collapsed
+  groups and redraws their edges to the group (deduplicated, no self-loops).
+  Layout runs on the visible graph, so positions stay deterministic for each
+  collapse state. Also added `memberCountOf` and `GroupNode` (icon, name,
+  "Auto Scaling group · N instances", and a toggle button with `aria-expanded`
+  whose name includes the count). The canvas holds the set of expanded groups
+  (collapsed by default, decision C8). The React Flow node type is
+  `resourceGroup`, because `group` is a built-in type with its own frame
+  styling; the built-app check caught that frame.
+- Files: `frontend/src/diagram/groups.ts`, `nodes/GroupNode.tsx` (+ test),
+  `flowModel.ts`, `ArchitectureCanvas.tsx`, `frontend/src/styles.css`.
+- Tests: collapse hides members and reroutes, dedupes, and drops self-loops;
+  expanded groups unchanged; member count fallback; collapsed by default with
+  the count in the accessible name; focusable toggle expands and collapses.
+  Built-app check: a stubbed local server (no AWS) served a cached scan with
+  an Auto Scaling group; the group rendered collapsed with "2 instances",
+  expanded to show both members, and logged no console errors. 650 tests
+  pass.
 - Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none.

@@ -608,7 +608,7 @@ Tests to add:
 
 - Member counts match the members present; dangling `groupId` is rejected.
 
-#### Task 5.2 — Collapsible group nodes on the canvas (50 min)
+#### [x] Task 5.2 — Collapsible group nodes on the canvas (50 min)
 
 Render group nodes collapsed by default with "N instances". Enter or Space
 toggles expansion. While collapsed, edges to members are drawn to the group.

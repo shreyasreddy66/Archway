@@ -1,4 +1,4 @@
-import type { Graph, Node } from "@aws-diagrammer/shared";
+import { groupNodeTypes, type Graph, type Node } from "@aws-diagrammer/shared";
 import { MarkerType, type Edge as FlowEdge, type Node as FlowNode } from "@xyflow/react";
 
 import { iconUrlFor } from "./awsIcons.js";
@@ -12,7 +12,13 @@ export type DiagramNodeData = {
   [key: string]: unknown;
 };
 
-export type DiagramNode = FlowNode<DiagramNodeData, "container" | "resource">;
+export type DiagramNode = FlowNode<DiagramNodeData, "container" | "resource" | "resourceGroup">;
+
+export type GroupState = Readonly<{
+  expanded: ReadonlySet<string>;
+  memberCounts: ReadonlyMap<string, number>;
+  onToggle: (groupId: string) => void;
+}>;
 
 const containerTypes = new Set([
   "container:region",
@@ -32,6 +38,8 @@ const typeLabels: Readonly<Record<string, string>> = {
   "ec2:internet-gateway": "Internet gateway",
   "ec2:nat-gateway": "NAT gateway",
   "ec2:vpc-endpoint": "VPC endpoint",
+  "autoscaling:group": "Auto Scaling group",
+  "eks:nodegroup": "EKS node group",
 };
 
 export const typeLabelFor = (type: string): string =>
@@ -61,7 +69,11 @@ const depthOf = (id: string, byId: ReadonlyMap<string, Node>): number => {
 const compareText = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0);
 
 /** Maps the graph plus ELK geometry to positioned, nested React Flow nodes. */
-export const toFlowNodes = (graph: Graph, layout: readonly LayoutNode[]): DiagramNode[] => {
+export const toFlowNodes = (
+  graph: Graph,
+  layout: readonly LayoutNode[],
+  groups: GroupState | undefined = undefined,
+): DiagramNode[] => {
   const byId = new Map(graph.nodes.map((node) => [node.id, node]));
   const geometry = new Map(layout.map((entry) => [entry.id, entry]));
   return graph.nodes
@@ -71,19 +83,32 @@ export const toFlowNodes = (graph: Graph, layout: readonly LayoutNode[]): Diagra
         return [];
       }
       const typeLabel = typeLabelFor(node.type);
+      const isGroup = groupNodeTypes.includes(node.type);
+      const memberCount = groups?.memberCounts.get(node.id);
+      const groupData =
+        isGroup && groups !== undefined
+          ? {
+              memberCount: memberCount ?? 0,
+              expanded: groups.expanded.has(node.id),
+              onToggle: () => groups.onToggle(node.id),
+            }
+          : {};
       return [
         {
           id: node.id,
-          type: containerTypes.has(node.type) ? "container" : "resource",
+          type: isGroup ? "resourceGroup" : containerTypes.has(node.type) ? "container" : "resource",
           position: { x: box.x, y: box.y },
           width: box.width,
           height: box.height,
           ...(box.parentId === undefined ? {} : { parentId: box.parentId, extent: "parent" as const }),
-          ariaLabel: `${typeLabel} ${node.name}`,
+          ariaLabel:
+            isGroup && memberCount !== undefined
+              ? `${typeLabel} ${node.name}, ${memberCount} instance${memberCount === 1 ? "" : "s"}`
+              : `${typeLabel} ${node.name}`,
           focusable: true,
           draggable: false,
           connectable: false,
-          data: { label: node.name, typeLabel, variant: variantFor(node), icon: iconUrlFor(node) },
+          data: { label: node.name, typeLabel, variant: variantFor(node), icon: iconUrlFor(node), ...groupData },
         },
       ];
     })

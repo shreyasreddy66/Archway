@@ -1,4 +1,4 @@
-import type { Graph } from "@aws-diagrammer/shared";
+import { groupNodeTypes, type Graph } from "@aws-diagrammer/shared";
 import { CalciteButton, CalciteLoader, CalciteNotice } from "@esri/calcite-components-react";
 import {
   Background,
@@ -11,11 +11,14 @@ import {
 import { useEffect, useMemo, useState } from "react";
 
 import { toFlowEdges, toFlowNodes } from "./flowModel.js";
+import { collapseGroups, memberCountOf } from "./groups.js";
 import { layoutNetworkGraph, type ElkLayout, type LayoutNode } from "./layout.js";
 import ContainerNode from "./nodes/ContainerNode.js";
+import GroupNode from "./nodes/GroupNode.js";
 import ResourceNode from "./nodes/ResourceNode.js";
 
-const nodeTypes: NodeTypes = { container: ContainerNode, resource: ResourceNode };
+// "group" is a built-in React Flow type with its own styling, so groups use "resourceGroup".
+const nodeTypes: NodeTypes = { container: ContainerNode, resource: ResourceNode, resourceGroup: GroupNode };
 
 export type ArchitectureCanvasProps = Readonly<{
   graph: Graph;
@@ -41,12 +44,24 @@ const FitButton = ({ onFitView }: Readonly<{ onFitView: (() => void) | undefined
 const CanvasBody = ({ graph, layout, onFitView }: ArchitectureCanvasProps) => {
   const [geometry, setGeometry] = useState<LayoutNode[] | undefined>();
   const [failed, setFailed] = useState(false);
+  // Groups start collapsed (decision C8); this holds the ones the user expanded.
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const visible = useMemo(() => collapseGroups(graph, expanded), [graph, expanded]);
+  const memberCounts = useMemo(
+    () =>
+      new Map(
+        graph.nodes
+          .filter((node) => groupNodeTypes.includes(node.type))
+          .map((node) => [node.id, memberCountOf(graph, node.id)]),
+      ),
+    [graph],
+  );
 
   useEffect(() => {
     let active = true;
     setGeometry(undefined);
     setFailed(false);
-    layoutNetworkGraph(graph, layout)
+    layoutNetworkGraph(visible, layout)
       .then((result) => {
         if (active) {
           setGeometry(result);
@@ -60,10 +75,27 @@ const CanvasBody = ({ graph, layout, onFitView }: ArchitectureCanvasProps) => {
     return () => {
       active = false;
     };
-  }, [graph, layout]);
+  }, [visible, layout]);
 
-  const nodes = useMemo(() => (geometry === undefined ? [] : toFlowNodes(graph, geometry)), [graph, geometry]);
-  const edges = useMemo(() => toFlowEdges(graph), [graph]);
+  const nodes = useMemo(
+    () =>
+      geometry === undefined
+        ? []
+        : toFlowNodes(visible, geometry, {
+            expanded,
+            memberCounts,
+            onToggle: (groupId) =>
+              setExpanded((current) => {
+                const next = new Set(current);
+                if (!next.delete(groupId)) {
+                  next.add(groupId);
+                }
+                return next;
+              }),
+          }),
+    [visible, geometry, expanded, memberCounts],
+  );
+  const edges = useMemo(() => toFlowEdges(visible), [visible]);
 
   if (failed) {
     return (
