@@ -228,7 +228,7 @@ Tests to add:
 - No duplicate edges.
 - Deterministic under shuffled nodes and tags.
 
-#### [ ] Task 2.3 — External stubs for unresolved references (40 min)
+#### [x] Task 2.3 — External stubs for unresolved references (40 min)
 
 Unresolved references become stub nodes:
 

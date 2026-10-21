@@ -1,10 +1,11 @@
 import { describe, expect, test } from "@jest/globals";
-import { scanSchema, type Graph } from "@aws-diagrammer/shared";
+import { externalContainerId, scanSchema, withDeclaredDependencies, type Graph } from "@aws-diagrammer/shared";
 import type { ElkNode } from "elkjs";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { fixtureRules } from "../test/rulesFixture.js";
 import { layoutNetworkGraph, toElkGraph, type ElkLayout } from "./layout.js";
 
 const currentDirectory = dirname(fileURLToPath(import.meta.url));
@@ -167,5 +168,50 @@ describe("deterministic ELK layout adapter", () => {
       vpc.y < box.y + box.height;
     expect(box).toBeDefined();
     expect(overlaps).toBe(false);
+  });
+
+  test("lays the Outside-this-account container beside the Regions, never overlapping them", async () => {
+    const base = await loadGraph();
+    const subnet = base.nodes.find((node) => node.type === "ec2:subnet");
+    if (subnet === undefined) {
+      throw new Error("fixture has no subnet");
+    }
+    const caller = {
+      ...subnet,
+      id: "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-caller",
+      type: "ec2:instance",
+      name: "caller",
+      parentId: subnet.id,
+      tags: { "Fixture.ConnectsTo": "license-server" },
+      tagReadState: "known" as const,
+    };
+    const { graph } = withDeclaredDependencies({ nodes: [...base.nodes, caller], edges: base.edges }, fixtureRules);
+    const elk = toElkGraph(graph);
+    expect(elk.layoutOptions?.["elk.partitioning.activate"]).toBe("true");
+    expect(elk.children?.map((child) => [child.id, child.layoutOptions?.["elk.partitioning.partition"]])).toEqual([
+      [externalContainerId, "1"],
+      ["region:aws-us-gov:us-gov-west-1", "0"],
+    ]);
+
+    const layout = await layoutNetworkGraph(graph);
+    const shuffled = await layoutNetworkGraph({ nodes: [...graph.nodes].reverse(), edges: [...graph.edges].reverse() });
+    expect(shuffled).toEqual(layout);
+    const byId = new Map(layout.map((node) => [node.id, node]));
+    const outside = byId.get(externalContainerId);
+    const region = byId.get("region:aws-us-gov:us-gov-west-1");
+    if (outside === undefined || region === undefined) {
+      throw new Error("missing layout boxes");
+    }
+    const overlaps =
+      outside.x < region.x + region.width &&
+      region.x < outside.x + outside.width &&
+      outside.y < region.y + region.height &&
+      region.y < outside.y + outside.height;
+    expect(overlaps).toBe(false);
+    expect(byId.get("external:declared:license-server")?.parentId).toBe(externalContainerId);
+  });
+
+  test("keeps the Milestone 1 root options when there is no external container", async () => {
+    expect(toElkGraph(await loadGraph()).layoutOptions?.["elk.partitioning.activate"]).toBeUndefined();
   });
 });

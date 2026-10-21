@@ -1,4 +1,4 @@
-import type { Edge, Graph, Node } from "@aws-diagrammer/shared";
+import { externalContainerType, type Edge, type Graph, type Node } from "@aws-diagrammer/shared";
 // The bundled build runs in the browser without a worker package; "elkjs" itself
 // optionally requires `web-worker`, which Vite leaves as an unresolvable bare import.
 import ELK, { type ElkExtendedEdge, type ElkNode } from "elkjs/lib/elk.bundled.js";
@@ -44,6 +44,19 @@ const fixedLayoutOptions = {
 } as const;
 
 /**
+ * When declared references produced an "Outside this account" container, the
+ * root is partitioned so that container is laid out after every Region,
+ * beside them and never overlapping (decision D5). Without one, the root
+ * keeps the Milestone 1 options.
+ */
+const rootLayoutOptions = (hasExternal: boolean): Record<string, string> =>
+  hasExternal ? { ...fixedLayoutOptions, "elk.partitioning.activate": "true" } : fixedLayoutOptions;
+
+const rootPartition = (node: Node): Pick<ElkNode, "layoutOptions"> => ({
+  layoutOptions: { "elk.partitioning.partition": node.type === externalContainerType ? "1" : "0" },
+});
+
+/**
  * Region containers partition their children so the regional-services band
  * is always laid out last: along the Region's right edge in this left-to-right
  * layered layout (decision C5a).
@@ -66,13 +79,16 @@ export const toElkGraph = (graph: Graph): ElkNode => {
     nodes.flatMap((node) => (node.parentId === undefined ? [] : [node.parentId])),
   );
   const types = new Map(nodes.map((node) => [node.id, node.type]));
+  const hasExternal = nodes.some((node) => node.type === externalContainerType);
   const elkNodes = new Map<string, ElkNode>();
   for (const node of nodes) {
     elkNodes.set(node.id, {
       id: node.id,
       ...dimensionsFor(node),
       ...(childIds.has(node.id) ? { children: [] } : {}),
-      ...layoutOptionsFor(node, node.parentId === undefined ? undefined : types.get(node.parentId)),
+      ...(hasExternal && node.parentId === undefined
+        ? rootPartition(node)
+        : layoutOptionsFor(node, node.parentId === undefined ? undefined : types.get(node.parentId))),
     });
   }
   const roots: ElkNode[] = [];
@@ -102,7 +118,7 @@ export const toElkGraph = (graph: Graph): ElkNode => {
     id: "layout-root",
     children: roots,
     edges,
-    layoutOptions: fixedLayoutOptions,
+    layoutOptions: rootLayoutOptions(hasExternal),
   };
 };
 

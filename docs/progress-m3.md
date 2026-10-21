@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: 2.3 External stubs for unresolved references
+NEXT: 2.4 Declared edges on the canvas and in the side panel
 
 ## Run summary
 
@@ -108,3 +108,34 @@ NEXT: 2.3 External stubs for unresolved references
   prefix is read; deterministic under shuffling. 731 tests pass.
 - New dependencies: none.
 - Golden files: none.
+
+### Task 2.3 — External stubs for unresolved references
+
+- Summary: Added `withDeclaredDependencies(graph, rules)`, the single
+  view-time entry point (D2). It adds:
+  - the declared edges from `resolveConnectsTo`;
+  - one `external:declared` stub per distinct unresolved reference, with ID
+    `external:declared:<reference>` and shared by every caller;
+  - a top-level `container:external` node with ID `outside-account`
+    ("Outside this account"), added only when there are stubs (D5).
+
+  It returns the resolutions for the side panel, and the input graph is left
+  untouched. The constants live in the dependencies module, not
+  `schema/node.ts`, because the node schema accepts any `prefix:name` type.
+  The ELK root is partitioned only when the external container exists, so
+  the Milestone 1 layout golden is unchanged and the container sits after
+  every Region.
+- Files: `shared/src/dependencies/withDeclaredDependencies.ts` (+ test),
+  `shared/src/index.ts`, `frontend/src/diagram/layout.ts` (+ test).
+- Tests:
+  - shared stubs and caller edges;
+  - the result passes `graphSchema` and the input is unmodified;
+  - no container when everything resolves;
+  - deterministic under shuffling;
+  - layout puts the container in partition 1, with no overlap with the
+    Region, identical shuffled layouts, and stubs inside the container;
+  - root options are unchanged without stubs.
+
+  741 tests pass.
+- New dependencies: none.
+- Golden files: none (`minimal-network-layout.json` still passes unchanged).
