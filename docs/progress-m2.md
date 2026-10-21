@@ -1,10 +1,52 @@
 # Milestone 2 Progress
 
-NEXT: Milestone 2 completion gate (browser load of fixture graph), then plan-m3.md
+NEXT: Milestone 2 completion gate (build + browser load of fixture graph), then plan-m3.md
 
 ## Run summary
 
-- Run started 2026-10-21 on branch `m2-inventory` (from `m1-skeleton`).
+STOPPED: usage limit reached after task 10.1 (not a hard stop).
+
+- **Completed:** all plan tasks 1.1–10.1 (tagging; the 12 collectors; LB,
+  transit, peering, and gateway-endpoint edges; multi-AZ placement and the
+  regional band; groups; SG reachability; side panel, search, and minimap;
+  icons; coverage banner; ArcGIS Enterprise end-to-end golden).
+- **Blocked:** none.
+- **Provisional decisions (DECISIONS.md, "PROVISIONAL – review"):** C1–C18,
+  C2a, C5a, C6a, C12a.
+- **Commands added to the allowlist:**
+  - tag:GetResources
+  - ec2: DescribeInstances, DescribeTransitGateways,
+    DescribeTransitGatewayAttachments, DescribeVpcPeeringConnections,
+    DescribeSecurityGroups
+  - autoscaling: DescribeAutoScalingGroups
+  - elasticloadbalancing: DescribeLoadBalancers, DescribeListeners,
+    DescribeTargetGroups, DescribeTargetHealth
+  - eks: ListClusters, DescribeCluster, ListNodegroups, DescribeNodegroup
+  - ecs: ListClusters, DescribeClusters, ListServices, DescribeServices
+  - lambda: ListFunctions
+  - rds: DescribeDBInstances, DescribeDBClusters, DescribeDBSubnetGroups
+  - dynamodb: ListTables, DescribeTable
+  - s3: ListAllMyBuckets, GetBucketLocation, GetBucketTagging
+  - elasticfilesystem: DescribeFileSystems, DescribeMountTargets,
+    DescribeMountTargetSecurityGroups
+  - elasticache: DescribeCacheClusters, DescribeCacheSubnetGroups,
+    DescribeReplicationGroups
+  - es: ListDomainNames, DescribeDomains
+- **Remaining:**
+  - the Milestone 2 completion gate: `npm run build`, loading the fixture
+    graph in the browser, and checking that the policy equals
+    `declaredActions` (typecheck, lint, and test already pass);
+  - writing `docs/plan-m3.md`.
+- **Review first:**
+  1. The new golden `fixtures/golden/arcgis-enterprise-graph.json`. It is
+     compared byte for byte, and git warns that it may get CRLF endings on
+     checkout. Consider adding `.gitattributes` with `eol=lf` for fixtures.
+  2. The S3 implicit-global-region parse of the SDK partitions file.
+  3. The C2a tagging-covered types.
+  4. Endpoint placement duplication (C6a).
+  5. Regional band position (C5a).
+  6. Reachability semantics.
+  7. The UI checks used a stub server only; nothing ran against real AWS.
 
 ## Task log
 
