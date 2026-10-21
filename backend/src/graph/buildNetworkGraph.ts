@@ -11,6 +11,7 @@ import {
 import { gatewayEndpointEdges } from "./gatewayEndpointEdges.js";
 import { assignGroupMembers } from "./groups.js";
 import { loadBalancerEdges } from "./loadBalancerEdges.js";
+import { placeResources } from "./placement.js";
 
 export type NetworkGraphInput = Readonly<{
   partition: AwsPartition;
@@ -101,7 +102,11 @@ const placeNode = (node: Node, partition: AwsPartition): Readonly<{ node: Node; 
 export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphInput): NetworkGraph => {
   const grouped = assignGroupMembers(results.flatMap((result) => result.nodes));
   const balanced = loadBalancerEdges(grouped.nodes);
-  const resources = [...grouped.nodes, ...balanced.stubs];
+  const located = placeResources(
+    [...grouped.nodes, ...balanced.stubs],
+    (az, vpcNodeId) => azContainerId(partition, az, vpcNodeId),
+  );
+  const resources = located.nodes;
   const placed = resources.map((node) => placeNode(node, partition));
 
   const containers = new Map<string, Node>();
@@ -123,6 +128,7 @@ export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphI
     ...results.flatMap((result): Edge[] => result.edges),
     ...balanced.edges,
     ...gatewayEndpointEdges(resources),
+    ...located.edges,
   ]
     .sort(
       compareBy(
@@ -133,7 +139,7 @@ export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphI
         (edge) => edge.label ?? "",
       ),
     );
-  const warnings = [...results.flatMap((result) => result.warnings), ...grouped.warnings]
+  const warnings = [...results.flatMap((result) => result.warnings), ...grouped.warnings, ...located.warnings]
     .sort(
       compareBy(
         (warning) => warning.service,

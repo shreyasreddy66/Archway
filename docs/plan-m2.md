@@ -551,7 +551,7 @@ Tests to add:
 
 ### 4. Placement
 
-#### Task 4.1 — Multi-AZ placement pass (45 min)
+#### [x] Task 4.1 — Multi-AZ placement pass (45 min)
 
 Add one placement pass (decision C6). A single resource whose attachments
 span two or more subnets sits at VPC level, keeps `attachments`, and gets

@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 4.2 Regional-service band
+NEXT: 5.1 Group nodes in the graph
 
 ## Run summary
 
@@ -452,3 +452,31 @@ NEXT: 4.2 Regional-service band
 - Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none.
+
+### Task 4.1 — Multi-AZ placement pass
+
+- Summary: Added the pure pass `placeResources`, wired into
+  `buildNetworkGraph` after grouping and load-balancer edges. It places every
+  resource that collectors describe by `subnetIds`, `vpcId`, and `az`
+  (decision C6):
+  - one subnet puts the resource in that subnet (taking its AZ);
+  - several subnets in one VPC put it at VPC level, with sorted
+    `attachments` and resource → subnet `subnet-attachment` edges, and drop
+    any single AZ;
+  - no resolvable subnet falls back to the AZ container, if one exists, then
+    the VPC;
+  - subnets in two VPCs produce a `placement-conflict` warning and
+    Region-level placement.
+
+  Already-placed nodes and resources without network attributes are
+  untouched. Interface endpoints keep their collector placement (decision
+  C6a, provisional).
+- Files: `backend/src/graph/placement.ts` (+ test),
+  `backend/src/graph/buildNetworkGraph.ts`, `docs/DECISIONS.md`.
+- Tests: ALB, Multi-AZ RDS, EFS, and interface endpoint across subnets;
+  separate single-AZ instances; AZ-container and VPC fallbacks;
+  two-VPC conflict; untouched nodes; equivalence with the EC2 endpoint
+  placement; valid graph. Milestone 1 goldens unchanged. 641 tests pass.
+- Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none changed.

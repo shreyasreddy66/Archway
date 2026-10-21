@@ -507,3 +507,14 @@ Containers and external stubs are never changed.
 
 **Reason:** Without this, every untagged EC2 resource would stay "unknown"
 and later be excluded from Orphaned and compliance results.
+
+### C6a — Interface endpoints keep their collector placement (PROVISIONAL – review)
+
+**Decision:** The Task 4.1 placement pass places every resource that
+collectors describe by `subnetIds`/`vpcId`/`az`. VPC endpoints keep the
+placement the EC2 collector already applies (decision B8), which follows the
+same rule; a test proves both give the same parent, attachments, and edges.
+The plan's "migrate interface endpoints onto the pass" step was not done.
+
+**Reason:** Migrating would rewrite passing Milestone 1 endpoint tests for no
+behavior change. Revisit if the two rules ever need to differ.
