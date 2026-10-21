@@ -55,3 +55,5 @@ export {
   withDeclaredDependencies,
 } from "./dependencies/withDeclaredDependencies.js";
 export type { DeclaredDependencies } from "./dependencies/withDeclaredDependencies.js";
+export { contextNodeTypes, isContextNode, subsystemIndex, subsystemOf } from "./subsystems/subsystemIndex.js";
+export type { SubsystemEntry, SubsystemIndex, SubsystemTagKeys } from "./subsystems/subsystemIndex.js";

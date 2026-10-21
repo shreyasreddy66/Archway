@@ -292,7 +292,7 @@ edge and a stub appear, with no console errors.
 
 ### 3. Sub-system views
 
-#### [ ] Task 3.1 — Sub-system index and picker (50 min)
+#### [x] Task 3.1 — Sub-system index and picker (50 min)
 
 Add a pure `subsystemIndex(graph, tagKeys)` that returns each distinct value
 of the sub-system tag with its resource count, sorted by value.

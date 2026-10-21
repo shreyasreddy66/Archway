@@ -10,7 +10,7 @@ import {
 } from "@esri/calcite-components-react";
 import { useMemo, useState } from "react";
 
-import { withDeclaredDependencies, type Scan } from "@aws-diagrammer/shared";
+import { subsystemIndex, withDeclaredDependencies, type Scan } from "@aws-diagrammer/shared";
 
 import type { ApiClient } from "./api/client.js";
 import AccountForm, { type ConfirmedAccount } from "./features/account/AccountForm.js";
@@ -21,6 +21,7 @@ import CoverageBanner from "./features/coverage/CoverageBanner.js";
 import SidePanel from "./features/details/SidePanel.js";
 import RulesNotice from "./features/rules/RulesNotice.js";
 import { readyRules, useRules } from "./features/rules/useRules.js";
+import SubsystemPicker, { allResources } from "./features/subsystems/SubsystemPicker.js";
 
 export type AppProps = Readonly<{
   error?: string;
@@ -35,9 +36,11 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
   const [account, setAccount] = useState<ConfirmedAccount | undefined>();
   const [scan, setScan] = useState<Scan | undefined>();
   const [selectedId, setSelectedId] = useState<string | undefined>();
+  const [subsystem, setSubsystem] = useState<string>(allResources);
   const [centerRequest, setCenterRequest] = useState<Readonly<{ nodeId: string }> | undefined>();
   const rules = useRules(client);
-  const activeRules = readyRules(rules)?.rules;
+  const ready = readyRules(rules);
+  const activeRules = ready?.rules;
   // Declared dependencies are computed at view time and never cached (decision D2).
   const view = useMemo(
     () =>
@@ -47,6 +50,10 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
           ? { graph: scan.graph, resolutions: undefined }
           : withDeclaredDependencies(scan.graph, activeRules),
     [scan, activeRules],
+  );
+  const subsystems = useMemo(
+    () => (view === undefined || ready === undefined ? undefined : subsystemIndex(view.graph, ready.tagKeys)),
+    [view, ready],
   );
   const selected = view?.graph.nodes.find((node) => node.id === selectedId);
   const nameOf = (nodeId: string): string => view?.graph.nodes.find((node) => node.id === nodeId)?.name ?? nodeId;
@@ -104,6 +111,9 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
               <ScanControls client={client} account={account} onScanLoaded={(loaded) => setScan(loaded)} />
             ) : null}
             {scan === undefined ? null : <CoverageBanner warnings={scan.warnings} />}
+            {subsystems === undefined ? null : (
+              <SubsystemPicker index={subsystems} value={subsystem} onChange={setSubsystem} />
+            )}
             {!loading && error === undefined && scan !== undefined ? <ArchitectureCanvas graph={view?.graph ?? scan.graph} onSelectNode={setSelectedId} {...(centerRequest === undefined ? {} : { centerRequest })} /> : null}
             {!loading && error === undefined && scan === undefined ? (
               <section aria-label="Diagram workspace" className="canvas-placeholder">

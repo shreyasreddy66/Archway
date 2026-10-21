@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: 3.1 Sub-system index and picker
+NEXT: 3.2 Members, dependencies, and the stop rule
 
 ## Run summary
 
@@ -188,4 +188,33 @@ NEXT: 3.1 Sub-system index and picker
   There are no stubs yet because the fixture has no unresolved names (Task
   4.1 adds one).
 - New dependencies: none. Added one icon from the vendored 07312026 package.
+- Golden files: none.
+
+### Task 3.1 — Sub-system index and picker
+
+- Summary: Added shared `subsystemIndex(graph, tagKeys)`. It returns distinct
+  sub-system values with counts, trimmed and case-sensitive (D10) and sorted
+  by value, plus a count of claimable resources with unreadable tags. Also
+  added:
+  - `subsystemOf`: a node's trimmed value, or nothing when the tag is blank
+    or unknown;
+  - `isContextNode`: containers, external stubs, and the routing
+    infrastructure types in `contextNodeTypes`. These are never counted and
+    will be reused by the view and by Unassigned in Milestone 4.
+
+  `SubsystemPicker` shows "All resources" first, then `Value (count)`, plus a
+  note when some tags are unreadable. The app shows it above the canvas when
+  the rules are usable and stores the selection; rendering the view is Task
+  3.5. The picker uses Calcite's labelled `calcite-select` (already
+  registered and mocked) rather than a combobox: it gives the same keyboard
+  behavior with no new component registration.
+- Files: `shared/src/subsystems/subsystemIndex.ts` (+ test),
+  `shared/src/index.ts`, `frontend/src/features/subsystems/SubsystemPicker.tsx`
+  (+ test), `frontend/src/App.tsx`.
+- Tests: counts, trimming, and case sensitivity; containers, stubs, and
+  routing types are excluded; the unreadable count; only the configured key
+  is read; blank and unknown values; deterministic under shuffling; picker
+  order and labels, the note, keyboard focus, and change reporting. 751 tests
+  pass.
+- New dependencies: none.
 - Golden files: none.
