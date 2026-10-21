@@ -120,6 +120,16 @@
         "elasticfilesystem:DescribeMountTargets"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "DescribeElastiCache",
+      "Effect": "Allow",
+      "Action": [
+        "elasticache:DescribeCacheClusters",
+        "elasticache:DescribeCacheSubnetGroups",
+        "elasticache:DescribeReplicationGroups"
+      ],
+      "Resource": "*"
     }
   ]
 }

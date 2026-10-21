@@ -1,0 +1,26 @@
+{
+  "pages": [
+    {
+      "CacheSubnetGroups": [
+        {
+          "CacheSubnetGroupName": "fixture-cache-subnets",
+          "VpcId": "vpc-fixture-a",
+          "Subnets": [
+            {
+              "SubnetIdentifier": "subnet-fixture-a2",
+              "SubnetAvailabilityZone": {
+                "Name": "us-gov-west-1a"
+              }
+            },
+            {
+              "SubnetIdentifier": "subnet-fixture-a3",
+              "SubnetAvailabilityZone": {
+                "Name": "us-gov-west-1b"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

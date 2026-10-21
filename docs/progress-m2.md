@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 2.12 OpenSearch domains
+NEXT: 3.1 Load balancer to target group to target edges
 
 ## Run summary
 
@@ -325,4 +325,29 @@ NEXT: 2.12 OpenSearch domains
   `elasticfilesystem:DescribeMountTargets`,
   `elasticfilesystem:DescribeMountTargetSecurityGroups`.
 - New dependencies: `@aws-sdk/client-efs@3.1153.0` (read-only EFS API).
+- Golden files: none.
+
+### Task 2.11 — ElastiCache clusters and replication groups
+
+- Summary: Added the ElastiCache collector (`DescribeCacheSubnetGroups`,
+  `DescribeCacheClusters`, `DescribeReplicationGroups`, in parallel, Marker
+  paging):
+  - **Replication groups** absorb their member clusters (never drawn
+    separately). They record engine, node type, Multi-AZ, encryption flags,
+    sorted member IDs, the subnet group's VPC and subnets (VPC-level
+    placement), and member security groups.
+  - **Standalone clusters** list the subnet-group subnet in their AZ when
+    unambiguous.
+
+  Auth tokens are never parsed.
+- Files: `backend/src/collectors/elasticache.ts` (+ test), `registry.ts`
+  (+ test), `fixtures/aws/elasticache/**`, `allowedCommands.ts` (+ test
+  expectation), `least-privilege.json`, `backend/package.json`, lockfile.
+- Tests: standard collector suite; member folding and group attributes;
+  standalone AZ subnet; no auth-token data. 606 tests pass.
+- Commands added to the allowlist: `elasticache:DescribeCacheClusters`,
+  `elasticache:DescribeCacheSubnetGroups`,
+  `elasticache:DescribeReplicationGroups`.
+- New dependencies: `@aws-sdk/client-elasticache@3.1153.0` (read-only
+  ElastiCache API).
 - Golden files: none.

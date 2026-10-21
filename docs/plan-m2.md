@@ -444,7 +444,7 @@ Tests to add:
 
 Dependency justification to report: `@aws-sdk/client-efs`.
 
-#### Task 2.11 — ElastiCache clusters and replication groups (45 min)
+#### [x] Task 2.11 — ElastiCache clusters and replication groups (45 min)
 
 Add `elasticache.ts` for replication groups and standalone cache clusters,
 with subnets from cache subnet groups and members of a replication group

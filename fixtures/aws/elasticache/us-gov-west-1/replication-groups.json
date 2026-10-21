@@ -1,0 +1,23 @@
+{
+  "pages": [
+    {
+      "ReplicationGroups": [
+        {
+          "ReplicationGroupId": "fixture-redis",
+          "ARN": "arn:aws-us-gov:elasticache:us-gov-west-1:111122223333:replicationgroup:fixture-redis",
+          "Status": "available",
+          "MultiAZ": "enabled",
+          "CacheNodeType": "cache.r7g.large",
+          "Engine": "redis",
+          "MemberClusters": [
+            "fixture-redis-002",
+            "fixture-redis-001"
+          ],
+          "AuthTokenEnabled": true,
+          "TransitEncryptionEnabled": true,
+          "AtRestEncryptionEnabled": true
+        }
+      ]
+    }
+  ]
+}

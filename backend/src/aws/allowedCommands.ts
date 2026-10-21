@@ -14,6 +14,21 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "elasticache:DescribeCacheClusters",
+    command: "DescribeCacheClustersCommand",
+    module: "@aws-sdk/client-elasticache",
+  },
+  {
+    action: "elasticache:DescribeCacheSubnetGroups",
+    command: "DescribeCacheSubnetGroupsCommand",
+    module: "@aws-sdk/client-elasticache",
+  },
+  {
+    action: "elasticache:DescribeReplicationGroups",
+    command: "DescribeReplicationGroupsCommand",
+    module: "@aws-sdk/client-elasticache",
+  },
+  {
     action: "elasticfilesystem:DescribeFileSystems",
     command: "DescribeFileSystemsCommand",
     module: "@aws-sdk/client-efs",

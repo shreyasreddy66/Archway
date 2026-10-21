@@ -1,0 +1,62 @@
+{
+  "pages": [
+    {
+      "CacheClusters": [
+        {
+          "CacheClusterId": "fixture-redis-001",
+          "ARN": "arn:aws-us-gov:elasticache:us-gov-west-1:111122223333:cluster:fixture-redis-001",
+          "CacheNodeType": "cache.r7g.large",
+          "Engine": "redis",
+          "EngineVersion": "7.1",
+          "CacheClusterStatus": "available",
+          "ReplicationGroupId": "fixture-redis",
+          "CacheSubnetGroupName": "fixture-cache-subnets",
+          "PreferredAvailabilityZone": "us-gov-west-1a",
+          "SecurityGroups": [
+            {
+              "SecurityGroupId": "sg-fixture-cache",
+              "Status": "active"
+            }
+          ]
+        },
+        {
+          "CacheClusterId": "fixture-redis-002",
+          "ARN": "arn:aws-us-gov:elasticache:us-gov-west-1:111122223333:cluster:fixture-redis-002",
+          "CacheNodeType": "cache.r7g.large",
+          "Engine": "redis",
+          "EngineVersion": "7.1",
+          "CacheClusterStatus": "available",
+          "ReplicationGroupId": "fixture-redis",
+          "CacheSubnetGroupName": "fixture-cache-subnets",
+          "PreferredAvailabilityZone": "us-gov-west-1b",
+          "SecurityGroups": [
+            {
+              "SecurityGroupId": "sg-fixture-cache",
+              "Status": "active"
+            }
+          ]
+        }
+      ],
+      "Marker": "clusters-2"
+    },
+    {
+      "CacheClusters": [
+        {
+          "CacheClusterId": "fixture-memcached",
+          "ARN": "arn:aws-us-gov:elasticache:us-gov-west-1:111122223333:cluster:fixture-memcached",
+          "CacheNodeType": "cache.t4g.small",
+          "Engine": "memcached",
+          "EngineVersion": "1.6.22",
+          "CacheClusterStatus": "available",
+          "CacheSubnetGroupName": "fixture-cache-subnets",
+          "PreferredAvailabilityZone": "us-gov-west-1b",
+          "SecurityGroups": [
+            {
+              "SecurityGroupId": "sg-fixture-memcached"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

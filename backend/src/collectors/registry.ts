@@ -9,6 +9,7 @@ import { ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { S3Client } from "@aws-sdk/client-s3";
 import { EFSClient } from "@aws-sdk/client-efs";
+import { ElastiCacheClient } from "@aws-sdk/client-elasticache";
 import type { AwsIdentity } from "@aws-diagrammer/shared";
 import type { AwsCredentialIdentityProvider } from "@smithy/types";
 
@@ -28,6 +29,7 @@ import { collectRdsRegion, rdsCollector } from "./rds.js";
 import { collectDynamoDbRegion, dynamodbCollector } from "./dynamodb.js";
 import { collectS3, s3Collector } from "./s3.js";
 import { collectEfsRegion, efsCollector } from "./efs.js";
+import { collectElastiCacheRegion, elasticacheCollector } from "./elasticache.js";
 import { collectTaggingRegion, taggingCollector } from "./tagging.js";
 
 export type SdkClientConfig = AwsClientRuntimeConfig & Readonly<{ credentials: AwsCredentialIdentityProvider }>;
@@ -102,6 +104,11 @@ export const collectorRegistry: readonly CollectorDefinition[] = [
     ...efsCollector,
     collect: async (environment) =>
       collectEfsRegion(new EFSClient(await environment.clientConfig("elasticfilesystem")), environment.context),
+  },
+  {
+    ...elasticacheCollector,
+    collect: async (environment) =>
+      collectElastiCacheRegion(new ElastiCacheClient(await environment.clientConfig("elasticache")), environment.context),
   },
   {
     ...taggingCollector,

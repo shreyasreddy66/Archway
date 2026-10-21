@@ -1,0 +1,9 @@
+{
+  "pages": [
+    {
+      "CacheClusters": [],
+      "CacheSubnetGroups": [],
+      "ReplicationGroups": []
+    }
+  ]
+}
