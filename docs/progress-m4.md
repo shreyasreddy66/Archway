@@ -1,10 +1,85 @@
 # Milestone 4 Progress
 
-NEXT: Milestone 4 completion gate, then plan-m5.md
+NEXT: Review E1a, E3a, E5a, and F1–F10, then Milestone 5 Task 1.1 (docs/plan-m5.md)
 
 ## Run summary
 
-(Written at the end of the run.)
+Milestone 4 is complete: all tasks (0.1–5.1, including the new 5.0) and the
+completion gate are done, and `docs/plan-m5.md` is written. Branch
+`m4-tags`, from `master` (Milestones 1–3), not pushed.
+
+- **Completed:** 0.1, 0.2, 1.1, 1.2, 1.3, 2.1, 2.2, 2.3, 3.1, 3.2, 3.3, 3.4,
+  4.1, 4.2, 4.3, 5.0, 5.1.
+- **Blocked:** none, so there are no `blocked/*` branches.
+- **Completion gate (2026-10-21):**
+  - typecheck, lint, and test pass (595 backend, 148 frontend, 127 shared =
+    870), and `npm run build` succeeds.
+  - Built app (stub server, dedicated Unassigned fixture scan, a rules
+    directory with the Acme file plus the bundled example). **Under the
+    example rules:**
+    - picker: "Unassigned (5)", Maritime (1), Ops (1);
+    - chip: "5 non-compliant, 2 unknown", and clicking it outlined 5 nodes;
+    - the Unassigned view drew exactly the 5 resources, with the list and
+      its CSV;
+    - inventory CSV: `UNCLASSIFIED`, the coverage note, then the header.
+  - **After switching the account to `tag-rules.acme.yaml`:**
+    - picker: "Unassigned (4)" (app, ACL, db, target group, matching the
+      golden), Legacy (1), Platform (2);
+    - the CSV is stamped `CONTROLLED`;
+    - **0 scan requests**, no non-local requests, no console errors, and the
+      same `.react-flow` element throughout.
+- **Provisional decisions to review** (DECISIONS.md, "PROVISIONAL –
+  review"):
+  - **E1a:** rules-file IDs and collision precedence.
+  - **E3a:** compliance scope. Exempt and context types are skipped,
+    allowed-value rules apply only when the key is present, and unresolved
+    ConnectsTo references are review notes, not violations.
+  - **E5a:** "depends on" for Untagged is outbound and transitive through
+    resources without a home; a caller-only resource is Orphaned.
+  - **F1–F10:** Milestone 5 planning questions.
+- **Golden files changed (all intended, diffs reviewed line by line):**
+  - `arcgis-enterprise-graph.json`:
+    - Task 0.2: `routeTableId` on 6 subnets;
+    - Task 3.3: 10 `createdAt` lines;
+    - Task 5.1: 5 `Acme.*` tag lines.
+  - `arcgis-enterprise-inventory.csv`: new in 4.2; the tags column of 4 rows
+    changed in 5.1.
+  - **New:**
+    - `unassigned.egis.json`, `compliance.egis.json`,
+      `unassigned.acme.json`, `compliance.acme.json` (dedicated scan);
+    - `arcgis-enterprise-{unassigned,compliance}.{egis,acme}.json`;
+    - `arcgis-enterprise-inventory.acme.csv`.
+  - **Unchanged:** `arcgis-enterprise-maritime-view.json`,
+    `minimal-network-graph.json`, `minimal-network-layout.json`.
+- **Remaining:** none in Milestone 4. Milestone 5 is planned in
+  `docs/plan-m5.md` (F1–F10 to review first).
+- **Review first:**
+  1. E5a and the exact Orphaned and Untagged sets in
+     `fixtures/golden/unassigned.egis.json` and the Acme counterpart. This
+     is the core product behavior of the milestone.
+  2. E3a: whether unresolved ConnectsTo references should ever count as
+     non-compliance (they are review notes now, as the brief and spec
+     suggest).
+  3. Task 0.2's data-model change (`routeTableId` on subnets) and the
+     fallback to the VPC's main table for older cached scans.
+  4. `.gitattributes` now has `fixtures/golden/*.csv -text`. CSV goldens
+     are CRLF by design (E7); without this line, checkout would rewrite them
+     and break the byte comparison.
+  5. Process incidents, both fixed and logged:
+     - 0.1's first commit had a lint error hidden by a pipe; there was a
+       follow-up fix commit, and commits are now gated on the check output;
+     - shell escaping turned `
+`/`
+` into raw line breaks in two
+       tests, including a Milestone 3 line. They were repaired, and a scan
+       of all sources found no others.
+  6. The `App.test.tsx` fix: the React Flow test environment was never
+     installed there, so earlier tests passed only because they asserted
+     before the canvas crashed.
+  7. The new committed generators (`fixtures/aws/accounts/arcgis-enterprise/generate.mjs`,
+     `fixtures/scans/generate-unassigned-scan.mjs`, run with
+     `npm run fixtures:arcgis` / `node …`). Fixtures should change only
+     through them.
 
 ## Task log
 

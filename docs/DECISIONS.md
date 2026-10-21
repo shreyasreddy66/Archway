@@ -859,3 +859,98 @@ review.
 "a homed resource depends on it" points from the homed resource toward the
 untagged one. A caller with no home is exactly the kind of resource someone
 should claim.
+
+## 2026-10-21 — Milestone 5 open questions (recommended answers)
+
+All entries below are PROVISIONAL – review. Confirm or amend before Milestone 5
+Task 1.1.
+
+### F1 — Exports show the view as drawn (PROVISIONAL – review)
+
+**Decision:** Exports contain the current view exactly as drawn: the same
+nodes, roles, collapsed or expanded groups, and visible edge kinds (the
+legend applies). The tag overlay is exported only when it is on.
+
+**Reason:** The spec exports "the current view". What-you-see-is-what-you-
+export avoids a second layout and surprises.
+
+### F2 — Icons are inlined (PROVISIONAL – review)
+
+**Decision:** SVG, PNG, and PowerPoint exports inline the bundled AWS icons
+as data URIs. They never link to local or remote files.
+
+**Reason:** Exports must stand alone and stay offline. A file link breaks as
+soon as the file leaves the machine.
+
+### F3 — draw.io uses its built-in AWS 4 shapes (PROVISIONAL – review)
+
+**Decision:** Vertices use draw.io's built-in `mxgraph.aws4.*` styles, and
+Region, VPC, AZ, and subnet use the AWS 4 group shapes. Types without a
+match, such as external stubs, use a plain rounded rectangle with the type
+in the label.
+
+**Reason:** The spec requires draw.io's built-in AWS library so the diagram
+stays editable. Built-in shapes need no embedded images.
+
+### F4 — Marking banner placement and contrast (PROVISIONAL – review)
+
+**Decision:** On the canvas and in SVG, PNG, PowerPoint, and draw.io, the
+marking is a full-width row above and below the diagram, filled with the
+configured color. The text is black or white, whichever reaches at least
+4.5:1 contrast.
+
+**Reason:** The spec says markings appear at the top and bottom. A
+configured color must stay readable.
+
+### F5 — No webfonts in exports (PROVISIONAL – review)
+
+**Decision:** SVG names the Calcite font stack and falls back to system sans
+fonts. PNG renders with whatever font the browser has. No font is embedded
+or fetched.
+
+**Reason:** This keeps the app offline and exports small. Label metrics may
+vary slightly between machines.
+
+### F6 — PowerPoint diagram as an image (PROVISIONAL – review)
+
+**Decision:** The diagram is placed as an SVG image with a PNG fallback;
+editable shapes are phase 2, per the spec. Per-sub-system slides are
+optional and off by default.
+
+**Reason:** This follows the spec's PowerPoint row.
+
+### F7 — Export file names (PROVISIONAL – review)
+
+**Decision:** `<accountId>-<view>-<YYYYMMDD-HHmm>.<ext>`, where the view is
+`all`, the sub-system value (with unsafe characters replaced by `-`), or
+`unassigned`. The time is the scan time, not the export time.
+
+**Reason:** Names sort by account and scan, and the same scan always gives
+the same name.
+
+### F8 — Coverage note placement (PROVISIONAL – review)
+
+**Decision:** In the SVG, PNG, draw.io, and PowerPoint exports, the coverage
+note is one line directly below the top marking. In CSV it is the second
+line (E7).
+
+**Reason:** A partial diagram must never look complete, and the note sits
+next to the classification the reader sees first.
+
+### F9 — Stable draw.io cell IDs (PROVISIONAL – review)
+
+**Decision:** draw.io cell IDs are derived from node IDs (a stable hash),
+and edge IDs from source, target, kind, and label.
+
+**Reason:** Re-exporting the same view gives diffable files, and the golden
+tests stay byte-exact.
+
+### F10 — One shared stamp, tested per exporter (PROVISIONAL – review)
+
+**Decision:** Every exporter takes `ExportStamp` from `exportStamp(rules,
+warnings)` and never reads the rules or warnings itself. Each exporter's
+tests assert the stamp's exact text appears, and nothing when the stamp is
+empty.
+
+**Reason:** AGENTS.md requires one shared function for markings and the
+coverage note across all exports.
