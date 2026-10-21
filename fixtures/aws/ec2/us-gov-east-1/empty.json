@@ -40,5 +40,12 @@
         "VpcEndpoints": []
       }
     ]
+  },
+  "DescribeInstances": {
+    "pages": [
+      {
+        "Reservations": []
+      }
+    ]
   }
 }

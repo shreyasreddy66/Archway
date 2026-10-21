@@ -1,4 +1,5 @@
 import {
+  paginateDescribeInstances,
   paginateDescribeInternetGateways,
   paginateDescribeNatGateways,
   paginateDescribeRouteTables,
@@ -24,6 +25,7 @@ import {
 } from "./ec2Common.js";
 
 import { normalizeEndpoints, vpcEndpointSchema } from "./ec2Endpoints.js";
+import { normalizeInstances, reservationPageSchema } from "./ec2Instances.js";
 import {
   internetGatewaySchema,
   natGatewaySchema,
@@ -38,6 +40,7 @@ export const ec2Collector = {
   service: "ec2",
   regionScope: "regional",
   iamActions: [
+    "ec2:DescribeInstances",
     "ec2:DescribeInternetGateways",
     "ec2:DescribeNatGateways",
     "ec2:DescribeRouteTables",
@@ -156,7 +159,7 @@ export const collectEc2Region = async (
   const vpcNodeIds = new Map(vpcs.items.map((vpc, index) => [vpc.VpcId, vpcNodes[index]?.id ?? ""]));
   const warnings: ScanWarning[] = [];
 
-  const [subnets, routeTables, internetGateways, natGateways, endpoints] = await Promise.all([
+  const [subnets, routeTables, internetGateways, natGateways, endpoints, instances] = await Promise.all([
     collectPages("DescribeSubnets", context.region, paginateDescribeSubnets({ client }, {}), (page) =>
       subnetPageSchema.parse(page).Subnets ?? [],
     ),
@@ -175,8 +178,13 @@ export const collectEc2Region = async (
     collectPages("DescribeVpcEndpoints", context.region, paginateDescribeVpcEndpoints({ client }, {}), (page) =>
       vpcEndpointPageSchema.parse(page).VpcEndpoints ?? [],
     ),
+    collectPages("DescribeInstances", context.region, paginateDescribeInstances({ client }, {}), (page) =>
+      (reservationPageSchema.parse(page).Reservations ?? []).flatMap((reservation) =>
+        (reservation.Instances ?? []).map((instance) => ({ ...instance, OwnerId: reservation.OwnerId })),
+      ),
+    ),
   ]);
-  for (const outcome of [subnets, routeTables, internetGateways, natGateways, endpoints]) {
+  for (const outcome of [subnets, routeTables, internetGateways, natGateways, endpoints, instances]) {
     if (!outcome.ok) {
       warnings.push(outcome.warning);
     }
@@ -204,6 +212,12 @@ export const collectEc2Region = async (
     nodeId: node.id,
     az: subnet.AvailabilityZone,
   }));
+  const instanceResult = normalizeInstances({
+    context,
+    vpcNodeIds,
+    subnetNodeIds: new Map(collectedSubnets.map((subnet) => [subnet.subnetId, subnet.nodeId])),
+    instances: instances.ok ? instances.items : [],
+  });
   const routeTableItems = routeTables.ok ? routeTables.items : [];
   const routing = normalizeRouteNetwork({
     context,
@@ -212,6 +226,8 @@ export const collectEc2Region = async (
     routeTables: routeTableItems,
     internetGateways: internetGateways.ok ? internetGateways.items : undefined,
     natGateways: natGateways.ok ? natGateways.items : undefined,
+    instanceNodeIds: instanceResult.instanceNodeIds,
+    eniOwners: instanceResult.eniOwners,
   });
   const endpointResult = normalizeEndpoints({
     context,
@@ -222,9 +238,9 @@ export const collectEc2Region = async (
   });
 
   return {
-    nodes: [...vpcNodes, ...subnetNodes, ...routing.nodes, ...endpointResult.nodes],
+    nodes: [...vpcNodes, ...subnetNodes, ...instanceResult.nodes, ...routing.nodes, ...endpointResult.nodes],
     edges: [...routing.edges, ...endpointResult.edges],
-    warnings: [...warnings, ...routing.warnings, ...endpointResult.warnings],
+    warnings: [...warnings, ...instanceResult.warnings, ...routing.warnings, ...endpointResult.warnings],
   };
 };
 

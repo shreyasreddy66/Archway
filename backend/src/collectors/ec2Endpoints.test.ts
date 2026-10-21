@@ -123,6 +123,7 @@ describe("VPC endpoints", () => {
     const types = new Set(result.nodes.map((node) => node.type));
 
     expect([...types].filter((type) => type.startsWith("ec2:")).sort()).toEqual([
+      "ec2:instance",
       "ec2:internet-gateway",
       "ec2:nat-gateway",
       "ec2:route-table",

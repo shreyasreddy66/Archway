@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import {
+  paginateDescribeInstances,
   paginateDescribeInternetGateways,
   paginateDescribeNatGateways,
   paginateDescribeRouteTables,
@@ -91,6 +92,7 @@ describe("EC2 fixture harness", () => {
       DescribeInternetGateways: (c) => collect(paginateDescribeInternetGateways({ client: c }, {})),
       DescribeNatGateways: (c) => collect(paginateDescribeNatGateways({ client: c }, {})),
       DescribeVpcEndpoints: (c) => collect(paginateDescribeVpcEndpoints({ client: c }, {})),
+      DescribeInstances: (c) => collect(paginateDescribeInstances({ client: c }, {})),
     };
 
     for (const operation of ec2FixtureOperations) {

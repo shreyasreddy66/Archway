@@ -216,7 +216,7 @@ Acceptance:
 
 Each task follows the collector pattern and ships the standard collector tests.
 
-#### Task 2.1 — EC2 instances (50 min)
+#### [x] Task 2.1 — EC2 instances (50 min)
 
 Extend the EC2 collector with `DescribeInstances`: instances sit in their
 subnet with AZ, instance type, private IPs, instance-profile ARN,

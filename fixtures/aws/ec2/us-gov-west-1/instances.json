@@ -1,0 +1,169 @@
+{
+  "pages": [
+    {
+      "Reservations": [
+        {
+          "ReservationId": "r-fixture-1",
+          "OwnerId": "111122223333",
+          "Instances": [
+            {
+              "InstanceId": "i-fixture-web-01",
+              "InstanceType": "m5.xlarge",
+              "State": {
+                "Code": 16,
+                "Name": "running"
+              },
+              "SubnetId": "subnet-fixture-a2",
+              "VpcId": "vpc-fixture-a",
+              "Placement": {
+                "AvailabilityZone": "us-gov-west-1a"
+              },
+              "PrivateIpAddress": "192.0.2.70",
+              "SecurityGroups": [
+                {
+                  "GroupId": "sg-fixture-web",
+                  "GroupName": "fixture-web"
+                }
+              ],
+              "NetworkInterfaces": [
+                {
+                  "NetworkInterfaceId": "eni-fixture-web-01",
+                  "SubnetId": "subnet-fixture-a2",
+                  "VpcId": "vpc-fixture-a",
+                  "PrivateIpAddress": "192.0.2.70"
+                }
+              ],
+              "Tags": [
+                {
+                  "Key": "Name",
+                  "Value": "fixture-web-01"
+                }
+              ],
+              "IamInstanceProfile": {
+                "Arn": "arn:aws-us-gov:iam::111122223333:instance-profile/fixture-web-profile",
+                "Id": "AIPAFIXTUREPROFILE"
+              }
+            },
+            {
+              "InstanceId": "i-fixture-appliance",
+              "InstanceType": "m5.xlarge",
+              "State": {
+                "Code": 16,
+                "Name": "running"
+              },
+              "SubnetId": "subnet-fixture-a1",
+              "VpcId": "vpc-fixture-a",
+              "Placement": {
+                "AvailabilityZone": "us-gov-west-1a"
+              },
+              "PrivateIpAddress": "192.0.2.20",
+              "SecurityGroups": [
+                {
+                  "GroupId": "sg-fixture-appliance",
+                  "GroupName": "fixture-appliance"
+                }
+              ],
+              "NetworkInterfaces": [
+                {
+                  "NetworkInterfaceId": "eni-fixture-appliance",
+                  "SubnetId": "subnet-fixture-a1",
+                  "VpcId": "vpc-fixture-a",
+                  "PrivateIpAddress": "192.0.2.20"
+                }
+              ],
+              "Tags": [
+                {
+                  "Key": "Name",
+                  "Value": "fixture-appliance"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "NextToken": "instances-page-2"
+    },
+    {
+      "Reservations": [
+        {
+          "ReservationId": "r-fixture-2",
+          "OwnerId": "111122223333",
+          "Instances": [
+            {
+              "InstanceId": "i-fixture-router",
+              "InstanceType": "m5.xlarge",
+              "State": {
+                "Code": 16,
+                "Name": "running"
+              },
+              "SubnetId": "subnet-fixture-a1",
+              "VpcId": "vpc-fixture-a",
+              "Placement": {
+                "AvailabilityZone": "us-gov-west-1a"
+              },
+              "PrivateIpAddress": "192.0.2.21",
+              "SecurityGroups": [
+                {
+                  "GroupId": "sg-fixture-web",
+                  "GroupName": "fixture-web"
+                }
+              ],
+              "NetworkInterfaces": [
+                {
+                  "NetworkInterfaceId": "eni-fixture-router",
+                  "SubnetId": "subnet-fixture-a1",
+                  "VpcId": "vpc-fixture-a",
+                  "PrivateIpAddress": "192.0.2.21"
+                }
+              ]
+            },
+            {
+              "InstanceId": "i-fixture-stopped",
+              "InstanceType": "m5.xlarge",
+              "State": {
+                "Code": 80,
+                "Name": "stopped"
+              },
+              "SubnetId": "subnet-fixture-b1",
+              "VpcId": "vpc-fixture-b",
+              "Placement": {
+                "AvailabilityZone": "us-gov-west-1b"
+              },
+              "PrivateIpAddress": "198.51.100.10",
+              "SecurityGroups": [],
+              "NetworkInterfaces": [
+                {
+                  "NetworkInterfaceId": "eni-fixture-stopped",
+                  "SubnetId": "subnet-fixture-b1",
+                  "VpcId": "vpc-fixture-b",
+                  "PrivateIpAddress": "198.51.100.10"
+                }
+              ]
+            },
+            {
+              "InstanceId": "i-fixture-terminated",
+              "InstanceType": "m5.xlarge",
+              "State": {
+                "Code": 80,
+                "Name": "terminated"
+              },
+              "SubnetId": "subnet-fixture-a3",
+              "VpcId": "vpc-fixture-a",
+              "Placement": {
+                "AvailabilityZone": "us-gov-west-1b"
+              },
+              "PrivateIpAddress": "192.0.2.130",
+              "SecurityGroups": [
+                {
+                  "GroupId": "sg-fixture-web",
+                  "GroupName": "fixture-web"
+                }
+              ],
+              "NetworkInterfaces": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

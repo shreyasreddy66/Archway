@@ -78,6 +78,10 @@ export type RouteInventory = Readonly<{
   /** Undefined when the gateway list could not be read; targets become stubs. */
   internetGateways: readonly InternetGateway[] | undefined;
   natGateways: readonly NatGateway[] | undefined;
+  /** Collected instances (instance ID → node) so routes target them, not stubs. */
+  instanceNodeIds?: ReadonlyMap<string, string>;
+  /** ENIs owned by collected instances (ENI ID → instance node). */
+  eniOwners?: ReadonlyMap<string, string>;
 }>;
 
 const resourceNode = (
@@ -171,7 +175,10 @@ export const normalizeRouteNetwork = (inventory: RouteInventory): CollectorResul
   const edges = new Map<string, Edge>();
   const warnings: ScanWarning[] = [];
   const subnetNodeIds = new Map(inventory.subnets.map((subnet) => [subnet.subnetId, subnet]));
-  const knownTargets = new Map<string, string>();
+  const knownTargets = new Map<string, string>([
+    ...(inventory.instanceNodeIds ?? new Map<string, string>()),
+    ...(inventory.eniOwners ?? new Map<string, string>()),
+  ]);
 
   for (const gateway of inventory.internetGateways ?? []) {
     const vpcId = gateway.Attachments?.map((attachment) => attachment.VpcId).find(

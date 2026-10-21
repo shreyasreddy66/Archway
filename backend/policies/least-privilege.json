@@ -15,6 +15,7 @@
       "Sid": "DescribeNetwork",
       "Effect": "Allow",
       "Action": [
+        "ec2:DescribeInstances",
         "ec2:DescribeInternetGateways",
         "ec2:DescribeNatGateways",
         "ec2:DescribeRouteTables",

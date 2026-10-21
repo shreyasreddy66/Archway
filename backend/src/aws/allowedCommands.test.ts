@@ -155,6 +155,7 @@ describe("AWS SDK command allowlist", () => {
 
     expect(actions).toEqual(allowedActions);
     expect(actions).toEqual([
+      "ec2:DescribeInstances",
       "ec2:DescribeInternetGateways",
       "ec2:DescribeNatGateways",
       "ec2:DescribeRouteTables",

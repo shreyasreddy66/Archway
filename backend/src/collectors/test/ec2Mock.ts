@@ -3,6 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  DescribeInstancesCommand,
   DescribeInternetGatewaysCommand,
   DescribeNatGatewaysCommand,
   DescribeRouteTablesCommand,
@@ -23,6 +24,7 @@ export const ec2FixtureOperations = [
   "DescribeInternetGateways",
   "DescribeNatGateways",
   "DescribeVpcEndpoints",
+  "DescribeInstances",
 ] as const;
 
 export type Ec2FixtureOperation = (typeof ec2FixtureOperations)[number];
@@ -47,6 +49,7 @@ const emptyRegionSchema = z
     DescribeInternetGateways: fixtureFileSchema,
     DescribeNatGateways: fixtureFileSchema,
     DescribeVpcEndpoints: fixtureFileSchema,
+    DescribeInstances: fixtureFileSchema,
   })
   .strict();
 
@@ -59,6 +62,7 @@ const fixtureFileNames: Readonly<Record<Ec2FixtureOperation, string>> = {
   DescribeInternetGateways: "internet-gateways.json",
   DescribeNatGateways: "nat-gateways.json",
   DescribeVpcEndpoints: "vpc-endpoints.json",
+  DescribeInstances: "instances.json",
 };
 
 export const ec2FixtureRoot = resolve(
@@ -94,6 +98,7 @@ export const loadEc2RegionFixture = async (
       DescribeInternetGateways: empty.DescribeInternetGateways.pages,
       DescribeNatGateways: empty.DescribeNatGateways.pages,
       DescribeVpcEndpoints: empty.DescribeVpcEndpoints.pages,
+      DescribeInstances: empty.DescribeInstances.pages,
     };
   }
   const entries = await Promise.all(
@@ -125,6 +130,7 @@ const commands = {
   DescribeInternetGateways: DescribeInternetGatewaysCommand,
   DescribeNatGateways: DescribeNatGatewaysCommand,
   DescribeVpcEndpoints: DescribeVpcEndpointsCommand,
+  DescribeInstances: DescribeInstancesCommand,
 } as const;
 
 /**

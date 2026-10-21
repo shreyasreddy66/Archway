@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 2.2 Auto Scaling groups
+NEXT: 2.3 Elastic Load Balancing v2
 
 ## Run summary
 
@@ -86,5 +86,31 @@ NEXT: 2.2 Auto Scaling groups
   tagging clients puts API tags on EC2 nodes, fills a subnet's missing inline
   tags, and marks an untagged VPC known-empty. 471 tests pass.
 - Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 2.1 — EC2 instances
+
+- Summary: The EC2 collector now pages `DescribeInstances` (pure
+  `ec2Instances.ts`). Instances sit in their subnet (falling back to the VPC),
+  carry type, state, private IP, instance-profile ARN, security-group IDs, and
+  ENI IDs, are sorted by ID, and drop terminated/shutting-down states. Routes
+  whose target is a collected instance or an ENI owned by one now point at
+  the instance node instead of an external stub; blackhole routes still emit
+  no edge.
+- Files: `backend/src/collectors/ec2Instances.ts` (+ test), `ec2.ts`,
+  `ec2Routes.ts`, `test/ec2Mock.ts` (+ test covers the new operation),
+  `ec2Endpoints.test.ts` (expected type list now includes `ec2:instance`),
+  `fixtures/aws/ec2/us-gov-west-1/instances.json`,
+  `fixtures/aws/ec2/us-gov-east-1/empty.json`, `allowedCommands.ts` (+ test
+  expectation), `least-privilege.json`.
+- Tests: standard collector tests (paginated normalization, empty region,
+  denied/throttled/failed/malformed, reversed pages, declared and allowlisted
+  action) plus terminated omitted and stopped kept, ENI-target route resolved
+  to the instance, no edge for blackhole routes to a collected instance,
+  orphaned instance reported, no user-data/console/password action
+  allowlisted. 483 tests pass.
+- Commands added to the allowlist: `ec2:DescribeInstances`
+  (`DescribeInstancesCommand`).
 - New dependencies: none.
 - Golden files: none.
