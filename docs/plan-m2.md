@@ -424,7 +424,7 @@ Tests to add:
 Dependency justification to report: `@aws-sdk/client-s3` (bucket-level calls
 only).
 
-#### Task 2.10 — EFS file systems and mount targets (40 min)
+#### [x] Task 2.10 — EFS file systems and mount targets (40 min)
 
 Add `efs.ts` for file systems and mount targets. Mount-target subnets become
 attachments, and mount-target security groups are recorded.

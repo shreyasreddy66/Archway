@@ -1,0 +1,38 @@
+{
+  "pages": [
+    {
+      "FileSystemId": "fs-fixture-arcgis",
+      "MountTargets": [
+        {
+          "MountTargetId": "fsmt-fixture-arcgis-b",
+          "FileSystemId": "fs-fixture-arcgis",
+          "SubnetId": "subnet-fixture-a3",
+          "VpcId": "vpc-fixture-a",
+          "AvailabilityZoneName": "us-gov-west-1b",
+          "IpAddress": "192.0.2.140"
+        },
+        {
+          "MountTargetId": "fsmt-fixture-arcgis-a",
+          "FileSystemId": "fs-fixture-arcgis",
+          "SubnetId": "subnet-fixture-a2",
+          "VpcId": "vpc-fixture-a",
+          "AvailabilityZoneName": "us-gov-west-1a",
+          "IpAddress": "192.0.2.80"
+        }
+      ]
+    },
+    {
+      "FileSystemId": "fs-fixture-scratch",
+      "MountTargets": [
+        {
+          "MountTargetId": "fsmt-fixture-scratch-a",
+          "FileSystemId": "fs-fixture-scratch",
+          "SubnetId": "subnet-fixture-a2",
+          "VpcId": "vpc-fixture-a",
+          "AvailabilityZoneName": "us-gov-west-1a",
+          "IpAddress": "192.0.2.81"
+        }
+      ]
+    }
+  ]
+}

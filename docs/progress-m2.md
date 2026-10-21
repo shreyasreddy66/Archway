@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 2.11 ElastiCache clusters and replication groups
+NEXT: 2.12 OpenSearch domains
 
 ## Run summary
 
@@ -303,4 +303,26 @@ NEXT: 2.11 ElastiCache clusters and replication groups
 - Commands added to the allowlist: `s3:ListAllMyBuckets` (`ListBucketsCommand`),
   `s3:GetBucketLocation`, `s3:GetBucketTagging`.
 - New dependencies: `@aws-sdk/client-s3@3.1153.0` (bucket-level calls only).
+- Golden files: none.
+
+### Task 2.10 — EFS file systems and mount targets
+
+- Summary: Added the EFS collector: `DescribeFileSystems` (Marker paging),
+  then per file system `DescribeMountTargets` and, per mount target,
+  `DescribeMountTargetSecurityGroups`. Each file system is one node with
+  state, performance/throughput mode, encryption, VPC, one subnet per mount
+  target (placement input), merged security groups, and a mount-target
+  attribute list. Names come from `Name`, then the Name tag, then the ID.
+  A denied mount-target read keeps the file system with
+  `mountTargetsKnown: false`.
+- Files: `backend/src/collectors/efs.ts` (+ test), `registry.ts` (+ test),
+  `fixtures/aws/efs/**`, `allowedCommands.ts` (+ test expectation),
+  `least-privilege.json`, `backend/package.json`, lockfile.
+- Tests: standard collector suite; multi-AZ mount targets produce one file
+  system with sorted subnets and security groups; ID name fallback and
+  known-empty tags; denied mount-target read. 595 tests pass.
+- Commands added to the allowlist: `elasticfilesystem:DescribeFileSystems`,
+  `elasticfilesystem:DescribeMountTargets`,
+  `elasticfilesystem:DescribeMountTargetSecurityGroups`.
+- New dependencies: `@aws-sdk/client-efs@3.1153.0` (read-only EFS API).
 - Golden files: none.

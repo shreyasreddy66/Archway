@@ -8,6 +8,7 @@ import { RDSClient } from "@aws-sdk/client-rds";
 import { ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-tagging-api";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { S3Client } from "@aws-sdk/client-s3";
+import { EFSClient } from "@aws-sdk/client-efs";
 import type { AwsIdentity } from "@aws-diagrammer/shared";
 import type { AwsCredentialIdentityProvider } from "@smithy/types";
 
@@ -26,6 +27,7 @@ import { collectLambdaRegion, lambdaCollector } from "./lambda.js";
 import { collectRdsRegion, rdsCollector } from "./rds.js";
 import { collectDynamoDbRegion, dynamodbCollector } from "./dynamodb.js";
 import { collectS3, s3Collector } from "./s3.js";
+import { collectEfsRegion, efsCollector } from "./efs.js";
 import { collectTaggingRegion, taggingCollector } from "./tagging.js";
 
 export type SdkClientConfig = AwsClientRuntimeConfig & Readonly<{ credentials: AwsCredentialIdentityProvider }>;
@@ -95,6 +97,11 @@ export const collectorRegistry: readonly CollectorDefinition[] = [
         selectedRegions: environment.regions,
         implicitGlobalRegion: await loadImplicitGlobalRegion(environment.context.partition),
       }),
+  },
+  {
+    ...efsCollector,
+    collect: async (environment) =>
+      collectEfsRegion(new EFSClient(await environment.clientConfig("elasticfilesystem")), environment.context),
   },
   {
     ...taggingCollector,

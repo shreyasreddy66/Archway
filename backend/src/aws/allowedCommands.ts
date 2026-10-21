@@ -14,6 +14,21 @@ export const mutatingCommandPrefixes = [
 
 export const allowedAwsCommands = [
   {
+    action: "elasticfilesystem:DescribeFileSystems",
+    command: "DescribeFileSystemsCommand",
+    module: "@aws-sdk/client-efs",
+  },
+  {
+    action: "elasticfilesystem:DescribeMountTargetSecurityGroups",
+    command: "DescribeMountTargetSecurityGroupsCommand",
+    module: "@aws-sdk/client-efs",
+  },
+  {
+    action: "elasticfilesystem:DescribeMountTargets",
+    command: "DescribeMountTargetsCommand",
+    module: "@aws-sdk/client-efs",
+  },
+  {
     action: "s3:ListAllMyBuckets",
     command: "ListBucketsCommand",
     module: "@aws-sdk/client-s3",

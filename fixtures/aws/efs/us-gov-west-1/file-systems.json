@@ -1,0 +1,35 @@
+{
+  "pages": [
+    {
+      "FileSystems": [
+        {
+          "FileSystemId": "fs-fixture-arcgis",
+          "FileSystemArn": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-arcgis",
+          "Name": "fixture-arcgis-shared",
+          "LifeCycleState": "available",
+          "PerformanceMode": "generalPurpose",
+          "ThroughputMode": "elastic",
+          "Encrypted": true,
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "fixture-arcgis-shared"
+            }
+          ]
+        }
+      ],
+      "NextMarker": "fs-page-2"
+    },
+    {
+      "FileSystems": [
+        {
+          "FileSystemId": "fs-fixture-scratch",
+          "FileSystemArn": "arn:aws-us-gov:elasticfilesystem:us-gov-west-1:111122223333:file-system/fs-fixture-scratch",
+          "LifeCycleState": "available",
+          "Encrypted": false,
+          "Tags": []
+        }
+      ]
+    }
+  ]
+}
