@@ -1,11 +1,11 @@
-import type { Node, ScanWarning } from "@aws-diagrammer/shared";
+import { groupNodeTypes, type Node, type ScanWarning } from "@aws-diagrammer/shared";
 
 /**
  * Group node types in precedence order: an instance in an EKS managed node
  * group belongs to the node group, not to its backing Auto Scaling group
  * (decision C8).
  */
-export const groupTypes: readonly string[] = ["eks:nodegroup", "autoscaling:group"];
+export const groupTypes: readonly string[] = groupNodeTypes;
 
 const stringList = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];

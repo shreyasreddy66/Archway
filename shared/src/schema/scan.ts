@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { edgeSchema } from "./edge.js";
-import { nodeSchema } from "./node.js";
+import { groupNodeTypes, nodeSchema } from "./node.js";
 
 const nonEmptyStringSchema = z.string().trim().min(1);
 const regionSchema = z.string().regex(/^[a-z]{2}(?:-iso[a-z]?|-gov)?-[a-z]+-[0-9]+$/u);
@@ -57,7 +57,15 @@ export const graphSchema = z
   .strict()
   .superRefine((graph, context) => {
     const seenIds = new Set<string>();
+    const typeById = new Map(graph.nodes.map((node) => [node.id, node.type]));
     graph.nodes.forEach((node, index) => {
+      if (node.groupId !== undefined && !groupNodeTypes.includes(typeById.get(node.groupId) ?? "")) {
+        context.addIssue({
+          code: "custom",
+          message: `groupId must reference a group node: ${node.groupId}`,
+          path: ["nodes", index, "groupId"],
+        });
+      }
       if (seenIds.has(node.id)) {
         context.addIssue({
           code: "custom",

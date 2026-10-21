@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 5.2 Collapsible group nodes on the canvas
+NEXT: 6.1 Collect security groups
 
 ## Run summary
 
@@ -505,3 +505,18 @@ NEXT: 5.2 Collapsible group nodes on the canvas
 - Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none changed.
+
+### Task 5.1 — Group nodes in the graph
+
+- Summary: `groupNodeTypes` (EKS node group, then Auto Scaling group) now
+  lives in `shared`, and `graphSchema` rejects a `groupId` that is dangling or
+  points at a non-group node. The backend group pass uses the shared list.
+  Member counts (`memberCount`) were already recorded by the Task 2.2 pass and
+  match the members present.
+- Files: `shared/src/schema/node.ts`, `shared/src/schema/scan.ts` (+ test),
+  `shared/src/index.ts`, `backend/src/graph/groups.ts`.
+- Tests: valid group membership accepted; dangling and non-group `groupId`
+  rejected; existing member-count tests unchanged. 645 tests pass.
+- Commands added to the allowlist: none.
+- New dependencies: none.
+- Golden files: none.

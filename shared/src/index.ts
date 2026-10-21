@@ -1,6 +1,7 @@
 export const graphSchemaVersion = 1;
 
 export {
+  groupNodeTypes,
   jsonValueSchema,
   nodeSchema,
   tagReadStateSchema,

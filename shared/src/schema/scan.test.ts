@@ -95,6 +95,39 @@ describe("scanSchema", () => {
     ).toBe(true);
   });
 
+  test("accepts groupId only when it references a group node", async () => {
+    const fixture = scanSchema.parse(await loadFixture());
+    const subnet = fixture.graph.nodes.find((node) => node.type === "ec2:subnet");
+    expect(subnet).toBeDefined();
+    const group = {
+      id: "arn:aws-us-gov:autoscaling:us-gov-west-1:111122223333:autoScalingGroup:x:autoScalingGroupName/web",
+      type: "autoscaling:group",
+      name: "web",
+      region: "us-gov-west-1",
+      attachments: [],
+      tags: {},
+      tagReadState: "known",
+      attrs: { memberCount: 1 },
+    };
+    const member = {
+      id: "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-web",
+      type: "ec2:instance",
+      name: "web",
+      region: "us-gov-west-1",
+      parentId: subnet?.id,
+      attachments: [],
+      tags: {},
+      tagReadState: "known",
+      attrs: {},
+    };
+    const withNodes = (nodes: unknown[]) =>
+      scanSchema.safeParse({ ...fixture, graph: { ...fixture.graph, nodes: [...fixture.graph.nodes, ...nodes] } });
+
+    expect(withNodes([group, { ...member, groupId: group.id }]).success).toBe(true);
+    expect(withNodes([group, { ...member, groupId: "arn:missing-group" }]).success).toBe(false);
+    expect(withNodes([group, { ...member, groupId: subnet?.id }]).success).toBe(false);
+  });
+
   test("rejects duplicate regions", async () => {
     const fixture = scanSchema.parse(await loadFixture());
 

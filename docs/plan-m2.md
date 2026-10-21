@@ -593,7 +593,7 @@ Tests to add:
 
 ### 5. Group nodes
 
-#### Task 5.1 — Group nodes in the graph (35 min)
+#### [x] Task 5.1 — Group nodes in the graph (35 min)
 
 Model Auto Scaling groups and EKS node groups as group nodes carrying member
 counts. `graphSchema` rejects a `groupId` that does not reference a group

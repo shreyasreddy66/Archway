@@ -49,4 +49,11 @@ export const nodeSchema = z
   });
 
 export type Node = z.infer<typeof nodeSchema>;
+
+/**
+ * Node types that act as collapsible groups (decision C8); a node's `groupId`
+ * must reference one of these. EKS node groups take precedence over the Auto
+ * Scaling groups that back them.
+ */
+export const groupNodeTypes: readonly string[] = ["eks:nodegroup", "autoscaling:group"];
 export type TagReadState = z.infer<typeof tagReadStateSchema>;
