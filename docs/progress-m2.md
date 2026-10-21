@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: Review C1–C18 and D1–D10, then start Milestone 3 Task 1.1 (docs/plan-m3.md)
+NEXT: Milestone 3 Task 1.1 (docs/plan-m3.md)
 
 ## Run summary
 
@@ -48,8 +48,9 @@ Milestone 2 is complete: every task and the completion gate are done, and docs/p
     `core.autocrlf` would otherwise break the byte-for-byte golden tests on a
     fresh clone.
 - **Remaining:**
-  - Decisions C1–C18 are still marked "PROVISIONAL – review" and need your
-    confirmation (the gate's last item).
+  - Decisions C1–C18 (with C2a, C5a, C6a, C12a) were confirmed on
+    2026-10-21. D1–D10 were reviewed; D7 was amended to flag untagged
+    dependencies.
   - Milestone 3 is planned in `docs/plan-m3.md`, with D1–D10 in
     DECISIONS.md.
 - **Review first:**

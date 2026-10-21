@@ -302,10 +302,10 @@ in release 07312026 and keeps the canvas keyboard accessible.
 
 ## 2026-10-21 — Milestone 2 open questions (recommended answers)
 
-All entries below are PROVISIONAL – review. Confirm or amend before Milestone 2
-Task 1.1.
+Confirmed by the project owner on 2026-10-21, after Milestone 2 was built,
+together with the follow-ups C2a, C5a, C6a, and C12a.
 
-### C1 — Collector framework (PROVISIONAL – review)
+### C1 — Collector framework (confirmed 2026-10-21)
 
 **Decision:** Shared collector helpers (`collectPages`, `warningFor(service,
 …)`, ARN builder, `applyTags`) live in `backend/src/collectors/common/`. A
@@ -318,7 +318,7 @@ registry's declared actions plus the identity actions.
 in the same task keeps each change reviewable, and the equality test stops
 drift without a generator.
 
-### C2 — Tag source precedence (PROVISIONAL – review)
+### C2 — Tag source precedence (confirmed 2026-10-21)
 
 **Decision:** Tags from `tag:GetResources` win. A service's own tags (inline
 Describe tags or calls such as `rds:ListTagsForResource` and
@@ -330,7 +330,7 @@ authoritative.
 **Reason:** The spec names the Tagging API first with per-service fallback,
 and unreadable tags must be unknown, not empty.
 
-### C3 — Tagging API scope (PROVISIONAL – review)
+### C3 — Tagging API scope (confirmed 2026-10-21)
 
 **Decision:** Call `GetResources` once per selected region with no
 resource-type filter, and page fully. Results whose ARN matches no collected
@@ -339,7 +339,7 @@ node are ignored (they are resource types not inventoried in v1).
 **Reason:** One unfiltered pass is cheaper than per-type calls and stays
 correct as collectors are added.
 
-### C4 — S3 bucket region (PROVISIONAL – review)
+### C4 — S3 bucket region (confirmed 2026-10-21)
 
 **Decision:** S3 is a global collector. `ListBuckets` is called once through
 the first selected region. Each bucket's region comes from `BucketRegion`,
@@ -351,7 +351,7 @@ informational warning.
 **Reason:** It honors per-bucket region without assuming the commercial
 partition, and keeps a region-limited scan consistent.
 
-### C5 — Regional-service band (PROVISIONAL – review)
+### C5 — Regional-service band (confirmed 2026-10-21)
 
 **Decision:** Resources not attached to a VPC (S3 buckets, DynamoDB tables,
 non-VPC Lambda functions, public OpenSearch domains) are placed in a band
@@ -361,7 +361,7 @@ Region's bottom edge.
 **Reason:** The spec places regional services "in a band along the region's
 edge" without fixing the side; bottom keeps VPCs first in reading order.
 
-### C6 — Multi-AZ placement (PROVISIONAL – review)
+### C6 — Multi-AZ placement (confirmed 2026-10-21)
 
 **Decision:** Collectors report a resource's subnets as `attachments`; one
 graph pass decides placement. Two or more subnets put the resource at VPC level
@@ -376,7 +376,7 @@ ambiguous, it goes to the AZ container. Subnets from two VPCs produce a
 **Reason:** One rule for every service keeps the spec's multi-AZ placement
 consistent and testable.
 
-### C7 — Load balancer targets (PROVISIONAL – review)
+### C7 — Load balancer targets (confirmed 2026-10-21)
 
 **Decision:** Target groups are nodes. `lb-target` edges run load balancer →
 target group (labelled with listener port/protocol) → registered target
@@ -387,7 +387,7 @@ with the state in the label.
 
 **Reason:** The spec draws "LB → target group → registered targets".
 
-### C8 — Group nodes (PROVISIONAL – review)
+### C8 — Group nodes (confirmed 2026-10-21)
 
 **Decision:** Auto Scaling groups and EKS managed node groups are group nodes
 with member counts. Members carry `groupId`. A node group's backing Auto
@@ -398,7 +398,7 @@ while collapsed.
 **Reason:** It avoids double-drawing EKS capacity and matches "one
 collapsible node with an instance count".
 
-### C9 — EKS scope (PROVISIONAL – review)
+### C9 — EKS scope (confirmed 2026-10-21)
 
 **Decision:** Collect clusters and managed node groups only. Do not call the
 Kubernetes API, and do not draw pods, services, or Fargate profiles.
@@ -407,7 +407,7 @@ Self-managed nodes appear through their Auto Scaling groups.
 **Reason:** Milestone 2 limits EKS to clusters and node groups, and the
 Kubernetes API is not an AWS read-only endpoint.
 
-### C10 — ECS scope (PROVISIONAL – review)
+### C10 — ECS scope (confirmed 2026-10-21)
 
 **Decision:** Draw clusters and services, with desired and running counts and
 awsvpc subnets as attachments. Tasks are not drawn; EC2-backed container
@@ -416,7 +416,7 @@ instances appear as ordinary EC2 instances.
 **Reason:** Tasks churn between scans and would clutter the diagram;
 services are the stable unit.
 
-### C11 — Security-group reachability (PROVISIONAL – review)
+### C11 — Security-group reachability (confirmed 2026-10-21)
 
 **Decision:** For each resource with security groups, list inbound sources
 and outbound destinations with protocol and port range. Sources are CIDR
@@ -428,7 +428,7 @@ not evaluated in v1. No canvas edges are created.
 **Reason:** The spec asks for allowed sources and destinations with ports in
 the side panel only.
 
-### C12 — Search matching (PROVISIONAL – review)
+### C12 — Search matching (confirmed 2026-10-21)
 
 **Decision:** Search is case-insensitive over name, resource ID, ARN, and tag
 values; `key=value` matches a specific tag. Ranking: exact ID or ARN, then
@@ -437,7 +437,7 @@ exact name, then prefix, then tag-value matches, with ties broken by node ID.
 **Reason:** The spec says "by name, ID, or tag"; deterministic ranking keeps
 results testable.
 
-### C13 — Minimap visibility (PROVISIONAL – review)
+### C13 — Minimap visibility (confirmed 2026-10-21)
 
 **Decision:** Show the minimap when the zoom exceeds 1.5× the fit-to-screen
 zoom; hide it at or below that.
@@ -445,7 +445,7 @@ zoom; hide it at or below that.
 **Reason:** The spec says the minimap "appears when zoomed in" without a
 threshold.
 
-### C14 — Coverage banner scope (PROVISIONAL – review)
+### C14 — Coverage banner scope (confirmed 2026-10-21)
 
 **Decision:** The banner counts only coverage warnings (`access-denied`,
 `throttled`, `region-failed`, `invalid-response`), grouped by service then
@@ -456,7 +456,7 @@ banner.
 **Reason:** The banner tells you what was not scanned; findings about scanned
 resources are a different kind of message.
 
-### C15 — Scan concurrency across collectors (PROVISIONAL – review)
+### C15 — Scan concurrency across collectors (confirmed 2026-10-21)
 
 **Decision:** The concurrency cap (default 8) applies to (collector, region)
 units across all collectors. Global collectors (S3) run once. The tagging
@@ -466,7 +466,7 @@ units finish.
 **Reason:** One cap bounds API pressure regardless of how many collectors
 exist.
 
-### C16 — OpenSearch naming (PROVISIONAL – review)
+### C16 — OpenSearch naming (confirmed 2026-10-21)
 
 **Decision:** Use `@aws-sdk/client-opensearch`, IAM actions under the `es`
 prefix (as the spec lists), and node type `opensearch:domain`. Legacy
@@ -474,7 +474,7 @@ Elasticsearch domains are returned by the same API and drawn the same way.
 
 **Reason:** The spec lists `es`; the OpenSearch API covers both engines.
 
-### C17 — Icon choice for Milestone 2 types (PROVISIONAL – review)
+### C17 — Icon choice for Milestone 2 types (confirmed 2026-10-21)
 
 **Decision:** Use the Group icon where AWS defines one (Auto Scaling group),
 the Resource icon where one exists (ALB, NLB, EC2 instance, RDS instance,
@@ -485,7 +485,7 @@ release has a target-group Resource icon.
 
 **Reason:** It follows the release's three icon families, as for Milestone 1.
 
-### C18 — Deferred from Milestone 2 (PROVISIONAL – review)
+### C18 — Deferred from Milestone 2 (confirmed 2026-10-21)
 
 **Decision:** Edge-kind legend toggles (spec, "Diagram rendering") move to
 Milestone 3, where `connects-to` edges make filtering necessary. Classic Load
@@ -495,7 +495,7 @@ in v1.
 **Reason:** They are not in the Milestone 2 definition and add little before
 sub-system views.
 
-### C2a — Tagging API omissions (PROVISIONAL – review)
+### C2a — Tagging API omissions (confirmed 2026-10-21)
 
 **Decision:** `GetResources` returns only resources that have tags. For node
 types the Tagging API covers (EC2 network and instance types, ELB, EKS, ECS,
@@ -508,7 +508,7 @@ Containers and external stubs are never changed.
 **Reason:** Without this, every untagged EC2 resource would stay "unknown"
 and later be excluded from Orphaned and compliance results.
 
-### C6a — Interface endpoints keep their collector placement (PROVISIONAL – review)
+### C6a — Interface endpoints keep their collector placement (confirmed 2026-10-21)
 
 **Decision:** The Task 4.1 placement pass places every resource that
 collectors describe by `subnetIds`/`vpcId`/`az`. VPC endpoints keep the
@@ -519,7 +519,7 @@ The plan's "migrate interface endpoints onto the pass" step was not done.
 **Reason:** Migrating would rewrite passing Milestone 1 endpoint tests for no
 behavior change. Revisit if the two rules ever need to differ.
 
-### C5a — Regional band position (PROVISIONAL – review)
+### C5a — Regional band position (confirmed 2026-10-21)
 
 **Decision:** The regional-services band is a `container:regional-services`
 node inside each Region (ID `band:<partition>:<region>`), holding unplaced S3
@@ -535,7 +535,7 @@ without custom post-layout moves; the spec only requires "a band along the
 region's edge". Pinning it to one edge needs a post-layout step (Milestone 6
 layout work).
 
-### C12a — Substring search tier (PROVISIONAL – review)
+### C12a — Substring search tier (confirmed 2026-10-21)
 
 **Decision:** After the C12 tiers (exact ID/ARN, exact name, prefix, tag
 value), search also matches names and IDs that merely contain the query,
@@ -546,10 +546,10 @@ for "fixture-web-02"; people expect substring matches for names.
 
 ## 2026-10-21 — Milestone 3 open questions (recommended answers)
 
-All entries below are PROVISIONAL – review. Confirm or amend before Milestone 3
-Task 1.1.
+Reviewed by the project owner on 2026-10-21. D7 was amended; the others were
+confirmed as proposed.
 
-### D1 — One rules file in Milestone 3 (PROVISIONAL – review)
+### D1 — One rules file in Milestone 3 (confirmed 2026-10-21)
 
 **Decision:** Milestone 3 reads `~/.aws-diagrammer/tag-rules.yaml` when it
 exists, and otherwise the bundled `config/tag-rules.example.yaml`. The app
@@ -561,7 +561,7 @@ Milestone 4, but sub-system views need the tag keys now, and tag keys must
 never be hard-coded. Loading only the `system` block is the smallest step
 that satisfies both.
 
-### D2 — Declared edges and views are computed at view time (PROVISIONAL – review)
+### D2 — Declared edges and views are computed at view time (confirmed 2026-10-21)
 
 **Decision:** `ConnectsTo` resolution, external stubs, and sub-system views
 are pure functions in `shared`, applied to the cached scan plus the rules
@@ -572,7 +572,7 @@ same functions.
 cached scan without a rescan. Keeping one implementation in `shared` follows
 the graph-model rule.
 
-### D3 — Type prefixes with a `:` delimiter (PROVISIONAL – review)
+### D3 — Type prefixes with a `:` delimiter (confirmed 2026-10-21)
 
 **Decision:** When the ConnectsTo delimiter is `:`, a part exactly equal to a
 known type prefix (`ec2`, `rds`, `s3`, `efs`, `elb`) binds to the following
@@ -583,7 +583,7 @@ resource literally named `rds` must be written with its prefix (`rds:rds`).
 **Reason:** The spec's own examples use `rds:` inside a colon-delimited
 value, so a plain split would break them.
 
-### D4 — Ambiguous references draw no edge (PROVISIONAL – review)
+### D4 — Ambiguous references draw no edge (confirmed 2026-10-21)
 
 **Decision:** A bare reference that matches resources of more than one type
 is flagged as ambiguous in the side panel and draws no edge until a type
@@ -592,7 +592,7 @@ prefix is added.
 **Reason:** The spec says such references are flagged. Drawing a guessed
 edge would make a wrong diagram look authoritative.
 
-### D5 — External stub placement and identity (PROVISIONAL – review)
+### D5 — External stub placement and identity (confirmed 2026-10-21)
 
 **Decision:** Each distinct unresolved reference becomes one stub node, with
 ID `external:declared:<reference>`, in a top-level container "Outside this
@@ -602,7 +602,7 @@ share the stub.
 **Reason:** The spec draws unresolved targets outside the account boundary.
 Sharing the stub keeps a typo visible as one node with several callers.
 
-### D6 — Unassigned waits for Milestone 4 (PROVISIONAL – review)
+### D6 — Unassigned waits for Milestone 4 (confirmed 2026-10-21)
 
 **Decision:** The Milestone 3 picker lists "All resources" and the
 sub-system values with counts. The built-in Unassigned entry, with its
@@ -611,19 +611,22 @@ Orphaned and Untagged filters, is added in Milestone 4.
 **Reason:** The spec's milestones put Unassigned with tag compliance in
 Milestone 4.
 
-### D7 — Untagged dependencies join the sub-system (PROVISIONAL – review)
+### D7 — Untagged dependencies join the sub-system, flagged (confirmed 2026-10-21, amended)
 
 **Decision:** While following dependencies (`lb-target` and `connects-to`
 edges, outbound) from members, an untagged resource, or one with unknown
-tags, joins as a member, and traversal continues through it. Only a resource
-tagged with a different sub-system value stops traversal and is drawn as
-shared.
+tags, joins as a member, and traversal continues through it. It is drawn with
+a "needs a sub-system tag" badge (for unknown tags: "tags unreadable"), and
+the side panel says the same. Only a resource tagged with a different
+sub-system value stops traversal and is drawn as shared.
 
 **Reason:** The spec says to follow dependencies "freely within the
-sub-system" and to stop only at another sub-system. Untagged target groups
-and data stores would otherwise cut the chain.
+sub-system" and to stop only at another sub-system, so untagged target groups
+and data stores must not cut the chain. The owner chose to flag them so
+missing tags are visible in the view, ahead of the Milestone 4 Untagged
+filter.
 
-### D8 — A target group and its load balancers are one inbound caller (PROVISIONAL – review)
+### D8 — A target group and its load balancers are one inbound caller (confirmed 2026-10-21)
 
 **Decision:** The one-hop inbound rule treats a target group and the load
 balancers that forward to it as a single caller. Both are included, styled as
@@ -632,7 +635,7 @@ shared.
 **Reason:** The spec's example includes "the ALB whose target group holds
 the sub-system's web servers", which is two edges away from the web servers.
 
-### D9 — Edge kinds that count as dependencies (PROVISIONAL – review)
+### D9 — Edge kinds that count as dependencies (confirmed 2026-10-21)
 
 **Decision:** Only `lb-target` and `connects-to` edges are dependencies for
 traversal and inbound callers. `route`, `endpoint`, `subnet-attachment`,
@@ -642,7 +645,7 @@ both of their ends are visible.
 **Reason:** Context infrastructure is the routing path only. Following
 routing edges would pull whole VPCs into every view.
 
-### D10 — Sub-system values are matched exactly (PROVISIONAL – review)
+### D10 — Sub-system values are matched exactly (confirmed 2026-10-21)
 
 **Decision:** Sub-system tag values are compared after trimming whitespace,
 and are case-sensitive. `Maritime` and `maritime` are different values, and

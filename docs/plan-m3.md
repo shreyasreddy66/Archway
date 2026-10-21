@@ -36,9 +36,10 @@ Out of scope:
 Each numbered task below is one change, is scoped to less than one hour, and
 must stop after its own definition of done.
 
-Open questions and their recommended answers are recorded in
-`docs/DECISIONS.md` as D1–D10, marked "PROVISIONAL – review". Confirm or amend
-them, and confirm or amend C1–C18 from Milestone 2, before Task 1.1.
+Open questions and their answers are recorded in `docs/DECISIONS.md` as
+D1–D10. They were reviewed on 2026-10-21: D7 was amended to flag untagged
+dependencies, and the others were confirmed. C1–C18 from Milestone 2 were
+confirmed the same day.
 
 ## Rules for every task
 
@@ -324,12 +325,14 @@ Tests to add:
 #### [ ] Task 3.2 — Members, dependencies, and the stop rule (55 min)
 
 Add a pure `subsystemView(graph, tagKeys, value)` that returns node roles:
-`member`, `shared`, or `context`.
+`member`, `shared`, or `context`, plus a flag on members that lack the
+sub-system tag.
 
 - Start from the nodes tagged with the value.
 - Follow dependency edges (`lb-target` and `connects-to`, outbound) freely.
   An untagged node reached this way joins as a member, and traversal
-  continues through it (decision D7).
+  continues through it. It carries the flag `needs-subsystem-tag`, or
+  `tags-unreadable` when its tags are unknown (decision D7).
 - A node tagged with another value becomes `shared`, labelled with its own
   sub-system, and traversal stops there.
 - External stubs reached become `shared`.
@@ -342,9 +345,10 @@ Tests to add:
 
 - Free traversal inside.
 - Stop at the first node of another sub-system.
-- Untagged pass-through.
+- Untagged pass-through, with the `needs-subsystem-tag` flag on the
+  untagged node.
+- Unknown-tag nodes pass through with `tags-unreadable`.
 - Cycles terminate.
-- Unknown-tag nodes are treated as untagged.
 - Deterministic under shuffling.
 
 #### [ ] Task 3.3 — Inbound callers (40 min)
@@ -400,7 +404,9 @@ existing deterministic layout:
 
 - `shared` nodes are full color with a dashed border and their sub-system
   label;
-- `context` nodes are muted (Calcite tokens, not hard-coded colors).
+- `context` nodes are muted (Calcite tokens, not hard-coded colors);
+- flagged members show a "Needs a sub-system tag" (or "Tags unreadable")
+  badge, and the side panel repeats it.
 
 Search, the minimap, and the side panel work within the view. Search finds
 hidden resources and offers to switch to "All resources".
@@ -418,6 +424,7 @@ Tests to add:
 
 - Role styles and their accessible names (for example "shared, sub-system
   Imagery").
+- The flag badge is visible and included in the accessible name.
 - Hidden nodes are absent.
 - Switching views keeps the canvas element.
 - Layout is identical across two renders of the same view.
@@ -458,6 +465,8 @@ Extend `fixtures/aws/accounts/arcgis-enterprise/`:
   the `rds:` prefix parse correctly.
 - Tag the RDS instance with a second sub-system (`Shared`).
 - Add an `Imagery` host that connects to the Portal.
+- Remove the target group's sub-system tag, so that it is an untagged
+  dependency (decision D7).
 - Add one ConnectsTo reference to a name that does not exist (an external
   stub).
 
@@ -487,6 +496,7 @@ Tests to add:
 - The Imagery host is hidden, and the Portal is not shared.
 - The external stub is listed.
 - The routing context includes the NAT and the S3 endpoint.
+- The untagged target group is a member flagged `needs-subsystem-tag`.
 - Shuffled input gives an identical golden.
 
 ## Milestone 3 completion gate
@@ -499,4 +509,5 @@ After Task 4.1, but not as a separate feature change:
 - Editing the rules file's `tagPrefix` and reloading the page re-evaluates
   views from the cached scan, with no rescan.
 - "EGIS" appears only in example config and fixtures.
-- Decisions D1–D10 are confirmed or amended in `docs/DECISIONS.md`.
+- Any decision added during Milestone 3 is confirmed or amended in
+  `docs/DECISIONS.md`.
