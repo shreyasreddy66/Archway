@@ -1,6 +1,6 @@
 # Milestone 2 Progress
 
-NEXT: 4.1 Multi-AZ placement pass
+NEXT: 4.2 Regional-service band
 
 ## Run summary
 
@@ -433,5 +433,22 @@ NEXT: 4.1 Multi-AZ placement pass
   627 tests pass.
 - Commands added to the allowlist: `ec2:DescribeTransitGateways`,
   `ec2:DescribeTransitGatewayAttachments`, `ec2:DescribeVpcPeeringConnections`.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 3.3 — S3 and DynamoDB to gateway endpoints
+
+- Summary: Added the pure graph pass `gatewayEndpointEdges`, wired into
+  `buildNetworkGraph`. Each gateway VPC endpoint whose service-name last
+  segment is `s3` or `dynamodb` gets an `endpoint` edge to every bucket or
+  table in the same region (endpoint → data store, traffic direction).
+  Interface endpoints and other regions are ignored; no partition domain is
+  assumed.
+- Files: `backend/src/graph/gatewayEndpointEdges.ts` (+ test),
+  `backend/src/graph/buildNetworkGraph.ts`.
+- Tests: same-region matching for both services; no edges without a gateway
+  endpoint or from interface endpoints; service parsing independent of the
+  partition domain; pass wired into graph building. 631 tests pass.
+- Commands added to the allowlist: none.
 - New dependencies: none.
 - Golden files: none.

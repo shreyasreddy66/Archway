@@ -8,6 +8,7 @@ import {
   type ScanWarning,
 } from "@aws-diagrammer/shared";
 
+import { gatewayEndpointEdges } from "./gatewayEndpointEdges.js";
 import { assignGroupMembers } from "./groups.js";
 import { loadBalancerEdges } from "./loadBalancerEdges.js";
 
@@ -118,7 +119,11 @@ export const buildNetworkGraph = ({ partition, regions, results }: NetworkGraphI
   const nodes = [...containers.values(), ...placed.map(({ node }) => node)]
     .map(sortNode)
     .sort(compareBy((node) => node.id));
-  const edges = [...results.flatMap((result): Edge[] => result.edges), ...balanced.edges]
+  const edges = [
+    ...results.flatMap((result): Edge[] => result.edges),
+    ...balanced.edges,
+    ...gatewayEndpointEdges(resources),
+  ]
     .sort(
       compareBy(
         (edge) => edge.source,

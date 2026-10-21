@@ -532,7 +532,7 @@ Tests to add:
 - Routes to collected TGWs and peerings target real nodes.
 - Cross-account peers and TGWs are stubs with the owner account recorded.
 
-#### Task 3.3 — S3 and DynamoDB to gateway endpoints (30 min)
+#### [x] Task 3.3 — S3 and DynamoDB to gateway endpoints (30 min)
 
 Add a pure pass connecting S3 buckets and DynamoDB tables to the gateway
 endpoint for their service in the same region (spec, "Data stores").
