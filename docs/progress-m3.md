@@ -1,6 +1,6 @@
 # Milestone 3 Progress
 
-NEXT: 2.4 Declared edges on the canvas and in the side panel
+NEXT: 3.1 Sub-system index and picker
 
 ## Run summary
 
@@ -139,3 +139,53 @@ NEXT: 2.4 Declared edges on the canvas and in the side panel
   741 tests pass.
 - New dependencies: none.
 - Golden files: none (`minimal-network-layout.json` still passes unchanged).
+
+### Task 2.4 — Declared edges on the canvas and in the side panel
+
+- Summary: The app renders `withDeclaredDependencies(scan.graph, rules)`,
+  memoized on the scan and rules so the canvas stays mounted. Without usable
+  rules it renders the scan graph unchanged.
+- Canvas:
+  - Declared edges get the class `diagram-edge--declared` (dashed, with
+    arrowheads in the direction of traffic) and an accessible name starting
+    "declared".
+  - The "Outside this account" container is an iconless dashed container.
+  - Stubs are "External reference" nodes with a dashed outline and the AWS
+    General "Generic Application" icon.
+  - The canvas takes a `centerRequest` prop to center and select a node
+    without remounting.
+- Side panel:
+  - "Connects to" lists each reference with its status (resolved,
+    ambiguous with matched types, not found, or malformed). Resolved
+    targets are buttons that center the node.
+  - Selecting a stub or the external container shows "Declared references
+    to review": every unresolved reference with its callers.
+- Files: `frontend/src/App.tsx`, `frontend/src/diagram/ArchitectureCanvas.tsx`
+  (+ test), `frontend/src/diagram/flowModel.ts`, `frontend/src/diagram/awsIcons.ts`,
+  `frontend/src/features/details/SidePanel.tsx` (+ test),
+  `frontend/src/styles.css`, `frontend/scripts/copy-aws-icons.mjs`,
+  `frontend/public/assets/aws/generic-application.svg` and `manifest.json`
+  (33 icons).
+- Tests:
+  - declared and discovered edge classes and names;
+  - stub and container nodes, labels, variant, and icon;
+  - a center request selects and highlights the node with the same
+    `.react-flow` element;
+  - side panel statuses, links, the review list, and its absence without
+    rules;
+  - the icon test covers `external:declared` and the iconless container.
+
+  743 tests pass.
+- Built-app check (stub server, ArcGIS fixture scan, bundled example
+  rules):
+  - the example-rules notice shows;
+  - 10 declared edges render, including `rds:egis-pg-rds` from the colon form
+    (D3);
+  - web-01's panel lists Portal, Server, and Notebook as resolved;
+  - clicking "egis-server-01" centered, highlighted, and selected it;
+  - no console errors.
+
+  There are no stubs yet because the fixture has no unresolved names (Task
+  4.1 adds one).
+- New dependencies: none. Added one icon from the vendored 07312026 package.
+- Golden files: none.

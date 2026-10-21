@@ -23,6 +23,8 @@ export const iconManifest = {
   "peering-connection.svg": `Resource-Icons_${iconRelease}/Res_Networking-Content-Delivery/Res_Amazon-VPC_Peering-Connection_48.svg`,
   "carrier-gateway.svg": `Resource-Icons_${iconRelease}/Res_Networking-Content-Delivery/Res_Amazon-VPC_Carrier-Gateway_48.svg`,
   "router.svg": `Resource-Icons_${iconRelease}/Res_Networking-Content-Delivery/Res_Amazon-VPC_Router_48.svg`,
+  // Milestone 3: declared references outside the account (decision D5).
+  "generic-application.svg": `Resource-Icons_${iconRelease}/Res_General-Icons/Res_48_Light/Res_Generic-Application_48_Light.svg`,
   "ec2-instance.svg": `Resource-Icons_${iconRelease}/Res_Compute/Res_Amazon-EC2_Instance_48.svg`,
   "transit-gateway.svg": `Architecture-Service-Icons_${iconRelease}/Arch_Networking-Content-Delivery/48/Arch_AWS-Transit-Gateway_48.svg`,
   // Milestone 2 (decision C17): Group icon where AWS defines one, else Resource, else Service.

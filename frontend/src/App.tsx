@@ -8,9 +8,9 @@ import {
   CalciteShell,
   CalciteShellPanel,
 } from "@esri/calcite-components-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-import type { Scan } from "@aws-diagrammer/shared";
+import { withDeclaredDependencies, type Scan } from "@aws-diagrammer/shared";
 
 import type { ApiClient } from "./api/client.js";
 import AccountForm, { type ConfirmedAccount } from "./features/account/AccountForm.js";
@@ -20,7 +20,7 @@ import ArchitectureCanvas from "./diagram/ArchitectureCanvas.js";
 import CoverageBanner from "./features/coverage/CoverageBanner.js";
 import SidePanel from "./features/details/SidePanel.js";
 import RulesNotice from "./features/rules/RulesNotice.js";
-import { useRules } from "./features/rules/useRules.js";
+import { readyRules, useRules } from "./features/rules/useRules.js";
 
 export type AppProps = Readonly<{
   error?: string;
@@ -35,8 +35,21 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
   const [account, setAccount] = useState<ConfirmedAccount | undefined>();
   const [scan, setScan] = useState<Scan | undefined>();
   const [selectedId, setSelectedId] = useState<string | undefined>();
+  const [centerRequest, setCenterRequest] = useState<Readonly<{ nodeId: string }> | undefined>();
   const rules = useRules(client);
-  const selected = scan?.graph.nodes.find((node) => node.id === selectedId);
+  const activeRules = readyRules(rules)?.rules;
+  // Declared dependencies are computed at view time and never cached (decision D2).
+  const view = useMemo(
+    () =>
+      scan === undefined
+        ? undefined
+        : activeRules === undefined
+          ? { graph: scan.graph, resolutions: undefined }
+          : withDeclaredDependencies(scan.graph, activeRules),
+    [scan, activeRules],
+  );
+  const selected = view?.graph.nodes.find((node) => node.id === selectedId);
+  const nameOf = (nodeId: string): string => view?.graph.nodes.find((node) => node.id === nodeId)?.name ?? nodeId;
   const closeDetails = (): void => {
     const nodeId = selectedId;
     setSelectedId(undefined);
@@ -91,7 +104,7 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
               <ScanControls client={client} account={account} onScanLoaded={(loaded) => setScan(loaded)} />
             ) : null}
             {scan === undefined ? null : <CoverageBanner warnings={scan.warnings} />}
-            {!loading && error === undefined && scan !== undefined ? <ArchitectureCanvas graph={scan.graph} onSelectNode={setSelectedId} /> : null}
+            {!loading && error === undefined && scan !== undefined ? <ArchitectureCanvas graph={view?.graph ?? scan.graph} onSelectNode={setSelectedId} {...(centerRequest === undefined ? {} : { centerRequest })} /> : null}
             {!loading && error === undefined && scan === undefined ? (
               <section aria-label="Diagram workspace" className="canvas-placeholder">
                 <p>Choose an account and regions to begin.</p>
@@ -101,7 +114,19 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
         </CalcitePanel>
         {selected === undefined ? null : (
           <CalciteShellPanel slot="panel-end" position="end" widthScale="m">
-            <SidePanel node={selected} onClose={closeDetails} />
+            <SidePanel
+              node={selected}
+              onClose={closeDetails}
+              {...(view?.resolutions === undefined
+                ? {}
+                : {
+                    connections: {
+                      resolutions: view.resolutions,
+                      nameOf,
+                      onShowNode: (nodeId: string) => setCenterRequest({ nodeId }),
+                    },
+                  })}
+            />
           </CalciteShellPanel>
         )}
       </CalciteShell>

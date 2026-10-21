@@ -147,6 +147,16 @@ calcite-shell {
   background: rgb(0 164 166 / 8%);
 }
 
+.diagram-container--container-external {
+  --diagram-group-color: #7d8998;
+  border-style: dashed;
+}
+
+/* Declared (ConnectsTo) edges are dashed; discovered edges stay solid. */
+.diagram-edge--declared .react-flow__edge-path {
+  stroke-dasharray: 6 4;
+}
+
 .diagram-resource {
   display: flex;
   align-items: center;
@@ -310,4 +320,9 @@ calcite-shell {
 .coverage-banner ul {
   margin: 0;
   padding-inline-start: var(--calcite-spacing-lg);
+}
+
+/* After .diagram-resource so the dashed outline wins. */
+.diagram-resource--external-declared {
+  border-style: dashed;
 }

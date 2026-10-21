@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, test } from "@jest/globals";
-import type { Graph, Node } from "@aws-diagrammer/shared";
+import type { Graph, Node, ReferenceResolution } from "@aws-diagrammer/shared";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ElkNode } from "elkjs";
 
 import ArchitectureCanvas from "../../diagram/ArchitectureCanvas.js";
 import type { ElkLayout } from "../../diagram/layout.js";
 import { installReactFlowEnvironment } from "../../test/reactFlowEnvironment.js";
-import SidePanel, { attributeText } from "./SidePanel.js";
+import SidePanel, { attributeText, type PanelConnections } from "./SidePanel.js";
 
 const region = "us-gov-west-1";
 const base = (overrides: Partial<Node>): Node => ({
@@ -125,5 +125,54 @@ describe("canvas selection", () => {
     fireEvent.keyDown(node, { key: "Enter" });
 
     expect(selected).toEqual(["arn:web", "arn:web"]);
+  });
+});
+
+describe("SidePanel declared dependencies", () => {
+  const resolutions: ReferenceResolution[] = [
+    { sourceId: "arn:web", reference: "portal-01", status: "resolved", targetIds: ["arn:portal"], matchedTypes: ["ec2:instance"] },
+    { sourceId: "arn:web", reference: "egis-db", status: "ambiguous", targetIds: [], matchedTypes: ["ec2:instance", "rds:db-instance"] },
+    { sourceId: "arn:web", reference: "license-server", status: "unresolved", targetIds: [], matchedTypes: [] },
+    { sourceId: "arn:web", reference: "elb", status: "malformed", targetIds: [], matchedTypes: [] },
+    { sourceId: "arn:other", reference: "license-server", status: "unresolved", targetIds: [], matchedTypes: [] },
+  ];
+  const names: Record<string, string> = {
+    "arn:portal": "fixture-portal-01",
+    "arn:web": "fixture-web-01",
+    "arn:other": "fixture-other",
+    "external:declared:license-server": "license-server",
+  };
+  const connections = (shown: string[]): PanelConnections => ({
+    resolutions,
+    nameOf: (id) => names[id] ?? id,
+    onShowNode: (id) => shown.push(id),
+  });
+
+  test("lists each reference with its status, and a resolved target centers its node", () => {
+    const shown: string[] = [];
+    render(<SidePanel node={base({})} onClose={() => undefined} connections={connections(shown)} />);
+    const section = screen.getByRole("region", { name: "Connects to" });
+    expect(section.textContent).toContain("portal-01 (resolved)");
+    expect(section.textContent).toContain("egis-db (ambiguous: add a type prefix such as rds: or ec2:; matches ec2:instance, rds:db-instance)");
+    expect(section.textContent).toContain("license-server (not found in this account; drawn outside it)");
+    expect(section.textContent).toContain("elb (malformed)");
+    fireEvent.click(screen.getByText("fixture-portal-01"));
+    expect(shown).toEqual(["arn:portal"]);
+    expect(screen.queryByRole("region", { name: "Declared references to review" })).toBeNull();
+  });
+
+  test("a stub lists every unresolved reference with its callers for review", () => {
+    const shown: string[] = [];
+    const stub = base({ id: "external:declared:license-server", type: "external:declared", name: "license-server", attrs: {} });
+    render(<SidePanel node={stub} onClose={() => undefined} connections={connections(shown)} />);
+    const review = screen.getByRole("region", { name: "Declared references to review" });
+    expect(review.textContent).toBe("Declared references to reviewlicense-server from fixture-web-01fixture-other");
+    fireEvent.click(screen.getByText("fixture-other"));
+    expect(shown).toEqual(["arn:other"]);
+  });
+
+  test("omits both sections without rules", () => {
+    render(<SidePanel node={base({})} onClose={() => undefined} />);
+    expect(screen.queryByRole("region", { name: "Connects to" })).toBeNull();
   });
 });

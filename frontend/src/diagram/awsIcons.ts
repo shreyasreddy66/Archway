@@ -25,6 +25,8 @@ const iconFileByType: Readonly<Record<string, string>> = {
   "external:transit-gateway": "transit-gateway.svg",
   "external:local-gateway": "router.svg",
   "external:gateway": "router.svg",
+  // Milestone 3: declared references outside the account (decision D5).
+  "external:declared": "generic-application.svg",
   // Milestone 2 (decision C17).
   "ec2:instance": "ec2-instance.svg",
   "ec2:transit-gateway": "transit-gateway.svg",
@@ -61,15 +63,20 @@ function elastiCacheIcon(engine: unknown): string {
   return engine === "memcached" ? "elasticache-memcached.svg" : "elasticache-node.svg";
 }
 
-/** Every node type Milestones 1 and 2 can produce. AZs and the regional band have no icon by design. */
+/** Every node type Milestones 1–3 can produce. AZs, the regional band, and the external box have no icon by design. */
 export const supportedNodeTypes: readonly string[] = [
   "container:availability-zone",
+  "container:external",
   "ec2:subnet",
   ...Object.keys(iconFileByType),
   ...Object.keys(variantIcons),
 ];
 
-export const iconlessContainerTypes: readonly string[] = ["container:availability-zone", "container:regional-services"];
+export const iconlessContainerTypes: readonly string[] = [
+  "container:availability-zone",
+  "container:regional-services",
+  "container:external",
+];
 
 /**
  * The bundled icon for a node, or undefined for containers drawn without one
@@ -80,7 +87,7 @@ export const iconFileFor = (node: Pick<Node, "type" | "attrs">): string | undefi
   if (node.type === "ec2:subnet") {
     return node.attrs.mapPublicIpOnLaunch === true ? "public-subnet.svg" : "private-subnet.svg";
   }
-  if (node.type === "container:availability-zone" || node.type === "container:regional-services") {
+  if (iconlessContainerTypes.includes(node.type)) {
     return undefined;
   }
   const variant = variantIcons[node.type];

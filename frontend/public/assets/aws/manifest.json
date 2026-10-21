@@ -15,6 +15,7 @@
     "elasticache-memcached.svg": "Resource-Icons_07312026/Res_Databases/Res_Amazon-ElastiCache_ElastiCache-for-Memcached_48.svg",
     "elasticache-node.svg": "Resource-Icons_07312026/Res_Databases/Res_Amazon-ElastiCache_Cache-Node_48.svg",
     "elasticache-redis.svg": "Resource-Icons_07312026/Res_Databases/Res_Amazon-ElastiCache_ElastiCache-for-Redis_48.svg",
+    "generic-application.svg": "Resource-Icons_07312026/Res_General-Icons/Res_48_Light/Res_Generic-Application_48_Light.svg",
     "internet-gateway.svg": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-VPC_Internet-Gateway_48.svg",
     "lambda-function.svg": "Resource-Icons_07312026/Res_Compute/Res_AWS-Lambda_Lambda-Function_48.svg",
     "nat-gateway.svg": "Resource-Icons_07312026/Res_Networking-Content-Delivery/Res_Amazon-VPC_NAT-Gateway_48.svg",

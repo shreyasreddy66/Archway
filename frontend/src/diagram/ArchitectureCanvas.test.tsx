@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, jest, test } from "@jest/globals";
-import { graphSchema, type Graph, type Node } from "@aws-diagrammer/shared";
+import { graphSchema, withDeclaredDependencies, type Graph, type Node } from "@aws-diagrammer/shared";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ElkNode } from "elkjs";
 import { existsSync } from "node:fs";
@@ -8,6 +8,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { installReactFlowEnvironment } from "../test/reactFlowEnvironment.js";
+import { fixtureRules } from "../test/rulesFixture.js";
 import ArchitectureCanvas from "./ArchitectureCanvas.js";
 import {
   awsIconBase,
@@ -108,6 +109,65 @@ describe("flow model", () => {
       label: "0.0.0.0/0",
       markerEnd: { type: "arrowclosed" },
     });
+  });
+});
+
+/** The golden graph plus a gateway whose ConnectsTo tag names it and an unknown host. */
+const withDeclared = async (): Promise<Graph> => {
+  const routed = withRouting(await loadGoldenGraph());
+  const nodes = routed.nodes.map((node) =>
+    node.type === "ec2:internet-gateway"
+      ? { ...node, tagReadState: "known" as const, tags: { "Fixture.ConnectsTo": "fixture-vpc:license-server" } }
+      : node,
+  );
+  return withDeclaredDependencies({ ...routed, nodes }, fixtureRules).graph;
+};
+
+describe("declared dependencies on the canvas", () => {
+  test("styles declared edges apart from discovered ones and names them", async () => {
+    const edges = toFlowEdges(await withDeclared());
+    const declared = edges.filter((edge) => edge.className?.includes("diagram-edge--declared"));
+    const discovered = edges.filter((edge) => edge.className?.includes("diagram-edge--discovered"));
+    expect(declared).toHaveLength(2);
+    expect(discovered).toHaveLength(1);
+    expect(declared.every((edge) => edge.ariaLabel?.startsWith("declared connects-to from ") === true)).toBe(true);
+    expect(declared.every((edge) => (edge.markerEnd as { type: string }).type === "arrowclosed")).toBe(true);
+  });
+
+  test("draws the external stub in an Outside-this-account container", async () => {
+    const graph = await withDeclared();
+    const nodes = toFlowNodes(graph, await layoutNetworkGraph(graph, deterministicLayout));
+    const outside = nodes.find((node) => node.id === "outside-account");
+    const stub = nodes.find((node) => node.id === "external:declared:license-server");
+    expect(outside).toMatchObject({ type: "container", ariaLabel: "Outside this account Outside this account" });
+    expect(stub).toMatchObject({ type: "resource", parentId: "outside-account", ariaLabel: "External reference license-server" });
+    expect(stub?.data.variant).toBe("external-declared");
+    expect(stub?.data.icon).toBe(`${awsIconBase}generic-application.svg`);
+  });
+
+  test("centers and selects on request without remounting the canvas", async () => {
+    const graph = await withDeclared();
+    const selected: string[] = [];
+    const { container, rerender } = render(
+      <ArchitectureCanvas graph={graph} layout={deterministicLayout} onSelectNode={(id) => selected.push(id)} />,
+    );
+    await screen.findByText("license-server");
+    const flow = container.querySelector(".react-flow");
+    rerender(
+      <ArchitectureCanvas
+        graph={graph}
+        layout={deterministicLayout}
+        onSelectNode={(id) => selected.push(id)}
+        centerRequest={{ nodeId: "external:declared:license-server" }}
+      />,
+    );
+    await waitFor(() => expect(selected).toEqual(["external:declared:license-server"]));
+    await waitFor(() =>
+      expect(
+        container.querySelector('[data-id="external:declared:license-server"]')?.classList.contains("diagram-node--highlight"),
+      ).toBe(true),
+    );
+    expect(container.querySelector(".react-flow")).toBe(flow);
   });
 });
 

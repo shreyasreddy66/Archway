@@ -260,7 +260,7 @@ Tests to add:
 - Layout is deterministic, and the external container does not overlap any
   Region.
 
-#### [ ] Task 2.4 — Declared edges on the canvas and in the side panel (55 min)
+#### [x] Task 2.4 — Declared edges on the canvas and in the side panel (55 min)
 
 The canvas renders `withDeclaredDependencies(scan.graph, rules)`. Declared
 edges are dashed, with arrowheads in the direction of traffic. The side panel

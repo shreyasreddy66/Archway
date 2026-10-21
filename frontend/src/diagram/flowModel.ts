@@ -23,6 +23,7 @@ export type GroupState = Readonly<{
 const containerTypes = new Set([
   "container:region",
   "container:regional-services",
+  "container:external",
   "ec2:vpc",
   "container:availability-zone",
   "ec2:subnet",
@@ -32,6 +33,8 @@ const typeLabels: Readonly<Record<string, string>> = {
   "container:region": "Region",
   "container:availability-zone": "Availability Zone",
   "container:regional-services": "Regional services",
+  "container:external": "Outside this account",
+  "external:declared": "External reference",
   "ec2:vpc": "VPC",
   "ec2:subnet": "Subnet",
   "ec2:route-table": "Route table",
@@ -140,8 +143,8 @@ export const toFlowEdges = (graph: Graph): FlowEdge[] =>
     source: edge.source,
     target: edge.target,
     ...(edge.label === undefined ? {} : { label: edge.label }),
-    className: `diagram-edge diagram-edge--${edge.kind}`,
+    className: `diagram-edge diagram-edge--${edge.kind} diagram-edge--${edge.origin}`,
     markerEnd: { type: MarkerType.ArrowClosed },
     focusable: true,
-    ariaLabel: `${edge.kind} from ${edge.source} to ${edge.target}${edge.label === undefined ? "" : ` (${edge.label})`}`,
+    ariaLabel: `${edge.origin === "declared" ? "declared " : ""}${edge.kind} from ${edge.source} to ${edge.target}${edge.label === undefined ? "" : ` (${edge.label})`}`,
   }));

@@ -1,13 +1,103 @@
-import { reachabilitySchema, type JsonValue, type Node, type ReachabilityEntry } from "@aws-diagrammer/shared";
+import {
+  declaredStubId,
+  declaredStubType,
+  externalContainerType,
+  reachabilitySchema,
+  type JsonValue,
+  type Node,
+  type ReachabilityEntry,
+  type ReferenceResolution,
+} from "@aws-diagrammer/shared";
 import { CalciteButton } from "@esri/calcite-components-react";
 import { useEffect, useRef } from "react";
 
 import { typeLabelFor } from "../../diagram/flowModel.js";
 
+/** Declared-dependency context for the panel; omitted when the rules are unusable. */
+export type PanelConnections = Readonly<{
+  resolutions: readonly ReferenceResolution[];
+  nameOf: (nodeId: string) => string;
+  /** Centers and selects a node on the canvas. */
+  onShowNode: (nodeId: string) => void;
+}>;
+
 export type SidePanelProps = Readonly<{
   node: Node;
   onClose: () => void;
+  connections?: PanelConnections;
 }>;
+
+const statusText: Readonly<Record<ReferenceResolution["status"], string>> = {
+  resolved: "resolved",
+  ambiguous: "ambiguous: add a type prefix such as rds: or ec2:",
+  unresolved: "not found in this account; drawn outside it",
+  malformed: "malformed",
+};
+
+const NodeLink = ({ nodeId, connections }: Readonly<{ nodeId: string; connections: PanelConnections }>) => (
+  <CalciteButton appearance="transparent" kind="neutral" scale="s" onClick={() => connections.onShowNode(nodeId)}>
+    {connections.nameOf(nodeId)}
+  </CalciteButton>
+);
+
+/** The selected resource's ConnectsTo references and how each resolved. */
+const ConnectsToSection = ({ node, connections }: Readonly<{ node: Node; connections: PanelConnections }>) => {
+  const own = connections.resolutions.filter((resolution) => resolution.sourceId === node.id);
+  if (own.length === 0) {
+    return null;
+  }
+  return (
+    <section aria-label="Connects to">
+      <h3>Connects to</h3>
+      <ul className="details-references">
+        {own.map((resolution) => (
+          <li key={resolution.reference}>
+            <span>{resolution.reference}</span>{" "}
+            <span className={`details-references__status details-references__status--${resolution.status}`}>
+              ({statusText[resolution.status]}
+              {resolution.status === "ambiguous" ? `; matches ${resolution.matchedTypes.join(", ")}` : ""})
+            </span>
+            {resolution.targetIds.length === 0 ? null : (
+              <span className="details-references__targets">
+                {resolution.targetIds.map((targetId) => (
+                  <NodeLink key={targetId} nodeId={targetId} connections={connections} />
+                ))}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
+/** Every unresolved reference with its callers: typos look the same as real external systems. */
+const ReviewSection = ({ connections }: Readonly<{ connections: PanelConnections }>) => {
+  const unresolved = connections.resolutions.filter((resolution) => resolution.status === "unresolved");
+  const references = [...new Set(unresolved.map((resolution) => resolution.reference))].sort();
+  return (
+    <section aria-label="Declared references to review">
+      <h3>Declared references to review</h3>
+      {references.length === 0 ? (
+        <p>None</p>
+      ) : (
+        <ul className="details-references">
+          {references.map((reference) => (
+            <li key={reference}>
+              <NodeLink nodeId={declaredStubId(reference)} connections={connections} />
+              {" from "}
+              {unresolved
+                .filter((resolution) => resolution.reference === reference)
+                .map((resolution) => (
+                  <NodeLink key={resolution.sourceId} nodeId={resolution.sourceId} connections={connections} />
+                ))}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+};
 
 /** Attributes shown in their own sections or too structured for the list. */
 const sectionAttrs = new Set(["reachability", "blackholeRoutes", "securityGroupIds"]);
@@ -64,7 +154,7 @@ const ReachabilityTable = ({ caption, entries }: Readonly<{ caption: string; ent
   );
 
 /** Details for the selected node: attributes, tags, reachability, and routes. */
-const SidePanel = ({ node, onClose }: SidePanelProps) => {
+const SidePanel = ({ node, onClose, connections }: SidePanelProps) => {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -135,6 +225,11 @@ const SidePanel = ({ node, onClose }: SidePanelProps) => {
           </dl>
         )}
       </section>
+
+      {connections === undefined ? null : <ConnectsToSection node={node} connections={connections} />}
+      {connections !== undefined && (node.type === declaredStubType || node.type === externalContainerType) ? (
+        <ReviewSection connections={connections} />
+      ) : null}
 
       {node.attrs.reachability === undefined ? null : (
         <section aria-label="Security group reachability">

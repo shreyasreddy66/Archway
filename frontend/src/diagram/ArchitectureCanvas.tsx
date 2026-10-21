@@ -32,6 +32,8 @@ export type ArchitectureCanvasProps = Readonly<{
   onSelectNode?: (nodeId: string) => void;
   /** Called after the canvas centers on a searched node. */
   onCentered?: (nodeId: string) => void;
+  /** A request (new object each time) to center on and select a node, e.g. from the side panel. */
+  centerRequest?: Readonly<{ nodeId: string }>;
 }>;
 
 const FitButton = ({ onFitView }: Readonly<{ onFitView: (() => void) | undefined }>) => {
@@ -70,7 +72,7 @@ const CenterOn = ({
   return null;
 };
 
-const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered }: ArchitectureCanvasProps) => {
+const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered, centerRequest }: ArchitectureCanvasProps) => {
   const [geometry, setGeometry] = useState<LayoutNode[] | undefined>();
   const [failed, setFailed] = useState(false);
   // Groups start collapsed (decision C8); this holds the ones the user expanded.
@@ -85,6 +87,12 @@ const CanvasBody = ({ graph, layout, onFitView, onSelectNode, onCentered }: Arch
     setHighlighted(nodeId);
     onSelectNode?.(nodeId);
   };
+  useEffect(() => {
+    if (centerRequest !== undefined) {
+      showResult(centerRequest.nodeId);
+    }
+    // Only a new request object re-centers; showResult changes on every render.
+  }, [centerRequest]);
   const visible = useMemo(() => collapseGroups(graph, expanded), [graph, expanded]);
   const memberCounts = useMemo(
     () =>
