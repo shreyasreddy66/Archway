@@ -1,5 +1,5 @@
 import { groupNodeTypes, type ComplianceResult, type EdgeKind, type Graph, type ViewEntry } from "@aws-diagrammer/shared";
-import { CalciteButton, CalciteLoader, CalciteNotice } from "@esri/calcite-components-react";
+import { CalciteButton, CalciteCheckbox, CalciteLabel, CalciteLoader, CalciteNotice } from "@esri/calcite-components-react";
 import {
   Background,
   Controls,
@@ -112,6 +112,8 @@ const CanvasBody = ({
   const [highlighted, setHighlighted] = useState<string | undefined>();
   // Hidden edge kinds persist across views for the session; layout ignores them.
   const [hiddenKinds, setHiddenKinds] = useState<ReadonlySet<EdgeKind>>(new Set());
+  // The tag overlay outlines non-compliant resources on any view (Task 2.3).
+  const [overlay, setOverlay] = useState(false);
   const showResult = (nodeId: string): void => {
     // A match hidden inside a collapsed group expands that group first.
     const groupId = graph.nodes.find((node) => node.id === nodeId)?.groupId;
@@ -215,12 +217,24 @@ const CanvasBody = ({
   }, [graph, compliance]);
   const displayedNodes = useMemo(
     () =>
-      nodes.map((node) =>
-        node.id === highlighted
-          ? { ...node, className: [node.className, "diagram-node--highlight"].filter(Boolean).join(" "), selected: true }
-          : node,
-      ),
-    [nodes, highlighted],
+      nodes.map((node) => {
+        const flagged = overlay && compliance?.get(node.id)?.state === "non-compliant";
+        const isHighlighted = node.id === highlighted;
+        if (!flagged && !isHighlighted) {
+          return node;
+        }
+        // Role, overlay, and highlight classes combine; none replaces another.
+        const className = [node.className, flagged ? "diagram-node--non-compliant" : "", isHighlighted ? "diagram-node--highlight" : ""]
+          .filter(Boolean)
+          .join(" ");
+        return {
+          ...node,
+          className,
+          ...(flagged ? { ariaLabel: `${node.ariaLabel ?? node.id}, non-compliant` } : {}),
+          ...(isHighlighted ? { selected: true } : {}),
+        };
+      }),
+    [nodes, highlighted, overlay, compliance],
   );
 
   if (failed) {
@@ -244,7 +258,24 @@ const CanvasBody = ({
           }
         />
         {complianceCounts === undefined ? null : (
-          <ComplianceChip nonCompliant={complianceCounts.nonCompliant} unknown={complianceCounts.unknown} />
+          <>
+            <ComplianceChip
+              nonCompliant={complianceCounts.nonCompliant}
+              unknown={complianceCounts.unknown}
+              onActivate={() => setOverlay(true)}
+            />
+            <CalciteLabel layout="inline">
+              <CalciteCheckbox
+                label="Tag overlay"
+                checked={overlay}
+                onCalciteCheckboxChange={(event: Event) => {
+                  const target = event.target;
+                  setOverlay(target !== null && "checked" in target && target.checked === true);
+                }}
+              />
+              Tag overlay
+            </CalciteLabel>
+          </>
         )}
         <EdgeLegend
           kinds={kinds}

@@ -374,3 +374,10 @@ calcite-shell {
   background: none;
   cursor: pointer;
 }
+
+/* Tag overlay (Task 2.3): non-compliant resources are outlined in the warning color. */
+.diagram-node--non-compliant .diagram-resource,
+.diagram-node--non-compliant .diagram-group {
+  outline: 3px solid var(--calcite-color-status-warning);
+  outline-offset: 2px;
+}

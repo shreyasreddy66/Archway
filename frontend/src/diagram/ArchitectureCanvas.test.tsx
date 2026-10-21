@@ -265,9 +265,56 @@ describe("sub-system views on the canvas", () => {
       [appId, result(appId, "unknown")],
     ]);
     const { rerender } = render(<ArchitectureCanvas graph={graph} layout={deterministicLayout} compliance={compliance} />);
-    expect((await screen.findByRole("status", { name: "" })).textContent).toBe("2 non-compliant, 1 unknown");
+    expect((await screen.findByRole("button", { name: "2 non-compliant, 1 unknown: show the tag overlay" })).textContent).toBe(
+      "2 non-compliant, 1 unknown",
+    );
     rerender(<ArchitectureCanvas graph={view.graph} layout={deterministicLayout} compliance={compliance} />);
     await waitFor(() => expect(screen.getByText("1 non-compliant, 1 unknown")).not.toBeNull());
+  });
+
+  test("the tag overlay outlines non-compliant resources on both views, combined with role and highlight classes", async () => {
+    const graph = await withSubsystems();
+    const view = subsystemView(graph, keys, "Maritime");
+    const roles = new Map(view.entries.map((entry) => [entry.id, entry]));
+    const webId = "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-web";
+    const dbId = "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-fixture-db";
+    const compliance = new Map([
+      [webId, { nodeId: webId, state: "non-compliant" as const, violations: [], review: [] }],
+      [dbId, { nodeId: dbId, state: "compliant" as const, violations: [], review: [] }],
+    ]);
+    const { container, rerender } = render(<ArchitectureCanvas graph={graph} layout={deterministicLayout} compliance={compliance} />);
+    await screen.findByText("web");
+    const flow = container.querySelector(".react-flow");
+    const webNode = () => container.querySelector(`[data-id="${webId}"]`);
+    const position = webNode()?.getAttribute("style");
+    expect(webNode()?.classList.contains("diagram-node--non-compliant")).toBe(false);
+
+    fireEvent.click(screen.getByRole("button", { name: "1 non-compliant: show the tag overlay" }));
+    await waitFor(() => expect(webNode()?.classList.contains("diagram-node--non-compliant")).toBe(true));
+    expect(webNode()?.getAttribute("aria-label")).toBe("EC2 instance web, non-compliant");
+    expect(container.querySelector(`[data-id="${dbId}"]`)?.classList.contains("diagram-node--non-compliant")).toBe(false);
+    expect(webNode()?.getAttribute("style")).toBe(position);
+
+    rerender(
+      <ArchitectureCanvas
+        graph={view.graph}
+        layout={deterministicLayout}
+        roles={roles}
+        compliance={compliance}
+        centerRequest={{ nodeId: webId }}
+      />,
+    );
+    await waitFor(() =>
+      expect([...(webNode()?.classList ?? [])].filter((name) => name.startsWith("diagram-node--")).sort()).toEqual([
+        "diagram-node--highlight",
+        "diagram-node--member",
+        "diagram-node--non-compliant",
+      ]),
+    );
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Tag overlay" }));
+    await waitFor(() => expect(webNode()?.classList.contains("diagram-node--non-compliant")).toBe(false));
+    expect(container.querySelector(".react-flow")).toBe(flow);
   });
 
   test("lays the same view out identically twice", async () => {

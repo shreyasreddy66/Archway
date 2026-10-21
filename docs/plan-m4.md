@@ -296,7 +296,7 @@ Files to create:
 
 - `frontend/src/features/compliance/ComplianceChip.tsx` (+ test)
 
-#### [ ] Task 2.3 — Tag overlay (40 min)
+#### [x] Task 2.3 — Tag overlay (40 min)
 
 A "Tag overlay" checkbox outlines non-compliant resources in the Calcite
 warning color, on "All resources" and on any sub-system view. Accessible

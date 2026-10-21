@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 2.3 Tag overlay
+NEXT: 3.1 Orphaned and Untagged
 
 ## Run summary
 
@@ -243,5 +243,28 @@ NEXT: 2.3 Tag overlay
     Maritime view after switching.
 
   822 tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 2.3 — Tag overlay
+
+- Summary: The canvas toolbar has a "Tag overlay" Calcite checkbox, and the
+  compliance chip is now a button that turns the overlay on (E4). With the
+  overlay on:
+  - non-compliant resources get `diagram-node--non-compliant`, outlined in
+    `--calcite-color-status-warning`, on "All resources" and on sub-system
+    views;
+  - their accessible names gain ", non-compliant";
+  - role, overlay, and highlight classes are combined, never replaced;
+  - node positions do not change, and the canvas element is kept.
+- Files: `frontend/src/diagram/ArchitectureCanvas.tsx` (+ test),
+  `frontend/src/styles.css`. `flowModel.ts`, listed in the plan, did not
+  need changes: the overlay is applied where the highlight already was.
+- Tests: the chip click turns the overlay on; outline class and accessible
+  name; a compliant node is unaffected; positions are unchanged; on the
+  Maritime view the classes combine (member, non-compliant, highlight); the
+  checkbox turns it off; the same `.react-flow` element is kept. The Task 2.2
+  chip test now finds the chip as a button, the intended change of this
+  task. 823 tests pass.
 - New dependencies: none.
 - Golden files: none.
