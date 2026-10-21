@@ -22,10 +22,13 @@ export {
   isConnectsToTagKey,
   parseRulesConfigYaml,
   rulesConfigSchema,
+  rulesFileEntrySchema,
+  rulesFileIdSchema,
+  rulesFilesResponseSchema,
   rulesResponseSchema,
   rulesSourceSchema,
 } from "./schema/rulesConfig.js";
-export type { RulesConfig, RulesResponse, RulesSource } from "./schema/rulesConfig.js";
+export type { RulesConfig, RulesFileEntry, RulesResponse, RulesSource } from "./schema/rulesConfig.js";
 export {
   awsIdentitySchema,
   awsPartitionSchema,

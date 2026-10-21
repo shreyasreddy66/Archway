@@ -805,3 +805,20 @@ golden diffs and readable in a spreadsheet.
 created dates sort last in both directions. Ties break by node ID.
 
 **Reason:** Deterministic order keeps the CSV export and tests stable.
+
+## 2026-10-21 — Milestone 4 autonomous run
+
+### E1a — Rules file IDs and name collisions (PROVISIONAL – review)
+
+**Decision:**
+- A rules file's ID is its file name, matching
+  `^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.ya?ml$`. Other names in the rules
+  directory are skipped, including hidden files and names with spaces.
+- When names collide, a file in `~/.aws-diagrammer/rules/` wins over the
+  legacy `~/.aws-diagrammer/tag-rules.yaml`, which wins over the bundled
+  `tag-rules.example.yaml`.
+- Files that cannot be read are listed as invalid with the fixed reason "The
+  file could not be read". Missing files are left out.
+
+**Reason:** IDs that can never contain a path separator make path traversal
+impossible by construction, and file names stay unique within one listing.

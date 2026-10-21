@@ -13,6 +13,7 @@ import type { ScanCache } from "../cache/scanCache.js";
 import { registerProfileRoutes, type ProfileRouteDependencies } from "./routes/profiles.js";
 import type { ScanJobs } from "../scan/runScan.js";
 import { registerRulesRoute, type RulesRouteDependencies } from "./routes/rules.js";
+import { registerRulesFilesRoute, type RulesFilesRouteDependencies } from "./routes/rulesFiles.js";
 import { registerRunScanRoutes } from "./routes/runScan.js";
 import { registerScanCacheRoutes } from "./routes/scans.js";
 import { registerTargetRoutes, type TargetRouteDependencies } from "./routes/targets.js";
@@ -28,6 +29,7 @@ export type AppOptions = Readonly<{
   scanCache?: ScanCache;
   scanJobs?: ScanJobs;
   rules?: RulesRouteDependencies;
+  rulesFiles?: RulesFilesRouteDependencies;
 }>;
 
 const singleHeader = (value: string | string[] | undefined): string | undefined =>
@@ -87,6 +89,9 @@ export const createApp = async (
   }
   if (options.rules !== undefined) {
     registerRulesRoute(app, options.rules);
+  }
+  if (options.rulesFiles !== undefined) {
+    registerRulesFilesRoute(app, options.rulesFiles);
   }
   if (options.scanJobs !== undefined) {
     registerRunScanRoutes(app, options.scanJobs);

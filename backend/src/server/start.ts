@@ -11,6 +11,7 @@ import {
 import { loadEndpointOverrides } from "../aws/endpoints.js";
 import { discoverProfiles } from "../aws/profiles.js";
 import { buildRegionCatalog, loadSdkPartitionMetadata } from "../aws/regions.js";
+import { getDefaultRulesDirectory, listRulesFiles } from "../rules/rulesDirectory.js";
 import { bundledExampleRulesPath, getDefaultRulesPath, loadRules } from "../rules/rulesFile.js";
 import { readSavedTargets, writeSavedTargets } from "../targets/targetStore.js";
 import { createScanCache } from "../cache/scanCache.js";
@@ -59,6 +60,14 @@ export const startServer = async (
     scanCache,
     rules: {
       loadRules: () => loadRules({ userPath: getDefaultRulesPath(), examplePath: bundledExampleRulesPath }),
+    },
+    rulesFiles: {
+      listRulesFiles: () =>
+        listRulesFiles({
+          rulesDirectory: getDefaultRulesDirectory(),
+          legacyPath: getDefaultRulesPath(),
+          examplePath: bundledExampleRulesPath,
+        }),
     },
     scanJobs: createScanJobs({
       confirmIdentity: confirm,

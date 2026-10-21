@@ -114,4 +114,24 @@ export const rulesResponseSchema = z.discriminatedUnion("status", [
 ]);
 
 export type RulesSource = z.infer<typeof rulesSourceSchema>;
+
+/** File names a rules file may have; IDs are file names, never paths (decision E1). */
+export const rulesFileIdSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.ya?ml$/u);
+
+/** `GET /api/rules/files`: every rules file the app can use, valid or not. */
+export const rulesFileEntrySchema = z
+  .object({
+    id: rulesFileIdSchema,
+    fileName: rulesFileIdSchema,
+    source: rulesSourceSchema,
+    status: z.enum(["ok", "invalid"]),
+    systemName: nonEmptyStringSchema.optional(),
+    tagPrefix: nonEmptyStringSchema.optional(),
+    error: nonEmptyStringSchema.optional(),
+  })
+  .strict();
+
+export const rulesFilesResponseSchema = z.object({ files: z.array(rulesFileEntrySchema) }).strict();
+
+export type RulesFileEntry = z.infer<typeof rulesFileEntrySchema>;
 export type RulesResponse = z.infer<typeof rulesResponseSchema>;

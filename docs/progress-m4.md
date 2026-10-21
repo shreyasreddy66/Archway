@@ -1,6 +1,6 @@
 # Milestone 4 Progress
 
-NEXT: 1.1 Rules directory and listing
+NEXT: 1.2 Per-account rules selection
 
 ## Run summary
 
@@ -76,3 +76,35 @@ NEXT: 1.1 Rules directory and listing
     unchanged, contrary to the plan's estimate: that golden is built from
     the scan fixture's nodes, not through the collector.
 - New dependencies: none.
+
+### Task 1.1 — Rules directory and listing
+
+- Summary: `listRulesFiles` reads every `*.yaml`/`*.yml` in
+  `~/.aws-diagrammer/rules/`, plus the legacy `tag-rules.yaml` and the
+  bundled example. Each is validated with `evaluateRulesText`, and the list
+  is sorted by file name. `GET /api/rules/files` serves it: ID, file name,
+  source, status, system name and prefix, or a sanitized error.
+  `loadRulesFileById` loads only a listed ID, ready for Task 1.2. Shared
+  gained `rulesFileIdSchema`, `rulesFileEntrySchema`, and
+  `rulesFilesResponseSchema`. New provisional decision **E1a** covers the ID
+  pattern and collision precedence.
+- Files: `backend/src/rules/rulesDirectory.ts` (+ test),
+  `backend/src/server/routes/rulesFiles.ts` (+ test),
+  `backend/src/server/app.ts`, `backend/src/server/start.ts`,
+  `shared/src/schema/rulesConfig.ts`, `shared/src/index.ts`,
+  `docs/DECISIONS.md`.
+- Tests:
+  - a missing directory lists only the example;
+  - valid, invalid, `.yml`, non-YAML, and hidden files, plus the legacy file,
+    sorted;
+  - no values or paths leak;
+  - directory files beat the legacy file;
+  - load by ID refuses `../`, absolute paths, and unlisted names;
+  - unreadable files show a fixed reason;
+  - directory errors propagate;
+  - the route needs the session and Origin;
+  - a sanitized 500.
+
+  795 tests pass.
+- New dependencies: none.
+- Golden files: none.

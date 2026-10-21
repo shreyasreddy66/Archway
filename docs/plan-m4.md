@@ -150,7 +150,7 @@ Tests to add:
 
 ### 1. Rules files per account
 
-#### [ ] Task 1.1 — Rules directory and listing (45 min)
+#### [x] Task 1.1 — Rules directory and listing (45 min)
 
 Read every `*.yaml` in `~/.aws-diagrammer/rules/`, plus the legacy
 `~/.aws-diagrammer/tag-rules.yaml` and the bundled example, each validated
