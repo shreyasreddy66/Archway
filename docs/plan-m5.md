@@ -276,7 +276,7 @@ Tests to add:
 - Labels are escaped.
 - Declared edges are dashed.
 
-#### [ ] Task 3.5 — draw.io markings and coverage note (40 min)
+#### [x] Task 3.5 — draw.io markings and coverage note (40 min)
 
 (Adjusted during the run: the marking and coverage-note cells were built in
 Task 3.2, because the Task 1.0 registry guard refuses an exporter that is not

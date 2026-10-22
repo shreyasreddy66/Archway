@@ -1,6 +1,6 @@
 # Milestone 5 Progress
 
-NEXT: 3.5 draw.io markings and coverage note
+NEXT: 4.1 PPTX with pptxgenjs
 
 ## Run summary
 
@@ -309,3 +309,31 @@ NEXT: 3.5 draw.io markings and coverage note
   921 tests pass.
 - New dependencies: none.
 - Golden files: none.
+
+### Task 3.5 — draw.io markings and coverage note
+
+- Summary: Verification for the stamp cells (built in 3.2) and the whole
+  draw.io export:
+  - marking cells at the top and bottom are full page width, filled with
+    the marking color, with contrast-picked text, locked
+    (`locked=1;editable=0;movable=0;deletable=0;…`), and HTML- and
+    XML-escaped;
+  - the coverage note sits just below the top marking, before any diagram
+    cell, and the bottom marking comes after every resource;
+  - no `http(s)` URL appears anywhere.
+
+  New frontend test: the ArcGIS fixture's Maritime view (rules from
+  `fixtures/config/tag-rules.egis.yaml`) laid out with the real ELK and
+  exported to draw.io:
+  - parses with `DOMParser` without errors;
+  - has unique cell IDs, with every parent, source, and target present;
+  - has one edge cell per view edge, and one vertex per view node plus the
+    three stamp cells;
+  - contains no `http(s)` URL and no `image=` or `data:image`;
+  - is byte-identical for shuffled input.
+- Files: `shared/src/export/drawio.test.ts`,
+  `frontend/src/features/export/drawioExport.test.ts`.
+- Tests: as listed. The registry sentinel test for `toDrawio` was already
+  passing. 927 tests pass.
+- New dependencies: none.
+- Golden files: none (the draw.io golden comes in Task 6.1).

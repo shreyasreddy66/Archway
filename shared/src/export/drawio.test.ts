@@ -159,3 +159,37 @@ describe("toDrawio edges", () => {
     expect(plain).toContain('<mxGeometry relative="1" as="geometry"></mxGeometry>');
   });
 });
+
+describe("toDrawio markings and coverage note", () => {
+  const stamp = exportStamp(
+    { ...rulesWith(), markings: { enabled: true, text: "SECRET//REL <TEST>", color: "#c8102e" } },
+    [{ service: "es", region: "us-gov-west-1", code: "access-denied", message: "denied" }],
+  );
+
+  test("adds locked marking cells at the top and bottom of the page in the marking color, with contrasting text", () => {
+    const xml = toDrawio(input({ stamp }));
+    const top = cellFor(xml, "marking-top") ?? "";
+    const bottom = cellFor(xml, "marking-bottom") ?? "";
+    for (const cell of [top, bottom]) {
+      expect(cell).toContain("fillColor=#c8102e;fontColor=#ffffff;");
+      expect(cell).toContain("locked=1;");
+      expect(cell).toContain("editable=0;");
+      expect(cell).toContain('value="SECRET//REL &amp;lt;TEST&amp;gt;"');
+    }
+    expect(top).toContain('<mxGeometry x="0" y="0" width="932" height="28" as="geometry"/>');
+    expect(bottom).toContain(`<mxGeometry x="0" y="${28 + 22 + 16 + 600 + 16}" width="932" height="28" as="geometry"/>`);
+  });
+
+  test("puts the coverage note just below the top marking, before any diagram cell", () => {
+    const xml = toDrawio(input({ stamp }));
+    const note = cellFor(xml, "coverage-note") ?? "";
+    expect(note).toContain("Partial scan. Not scanned: es: us-gov-west-1 (access denied)");
+    expect(note).toContain('<mxGeometry x="16" y="28"');
+    expect(xml.indexOf('id="coverage-note"')).toBeLessThan(xml.indexOf(`id="${region}"`));
+    expect(xml.lastIndexOf('id="marking-bottom"')).toBeGreaterThan(xml.indexOf(`id="${web}"`));
+  });
+
+  test("contains no http(s) URL anywhere", () => {
+    expect(toDrawio(input({ stamp }))).not.toMatch(/https?:/u);
+  });
+});
