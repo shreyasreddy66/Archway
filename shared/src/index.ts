@@ -74,3 +74,5 @@ export { exportStamp } from "./export/exportStamp.js";
 export type { ExportStamp } from "./export/exportStamp.js";
 export { csvCell, toCsv } from "./export/csv.js";
 export { complianceText, inventoryCsv, inventoryHeader, inventoryRows, tagsText } from "./export/inventory.js";
+export { sharedExporters } from "./export/exporters.js";
+export type { ExporterSample, RegisteredExporter } from "./export/exporters.js";

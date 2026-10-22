@@ -46,6 +46,6 @@ describe("CSV", () => {
   });
 
   test("an unstamped CSV is just the header and rows", () => {
-    expect(toCsv(["a"], [["1"], ["2"]], {})).toBe("a\r\n1\r\n2\r\n");
+    expect(toCsv(["a"], [["1"], ["2"]], exportStamp(undefined, []))).toBe("a\r\n1\r\n2\r\n");
   });
 });

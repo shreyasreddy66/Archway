@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
-import type { UnassignedRow } from "@aws-diagrammer/shared";
+import { exportStamp, type UnassignedRow } from "@aws-diagrammer/shared";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 
+import { fixtureRules } from "../../test/rulesFixture.js";
 import UnassignedList from "./UnassignedList.js";
 
 const rows: UnassignedRow[] = [
@@ -25,7 +26,7 @@ const readBlob = (blob: Blob): Promise<string> =>
     reader.readAsText(blob);
   });
 
-const stamp = { marking: { text: "UNCLASSIFIED", color: "#007a33" } };
+const stamp = exportStamp({ ...fixtureRules, markings: { enabled: true, text: "UNCLASSIFIED", color: "#007a33" } }, []);
 
 afterEach(() => {
   Reflect.deleteProperty(URL, "createObjectURL");

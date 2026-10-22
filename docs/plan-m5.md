@@ -91,7 +91,7 @@ Aligned with the Milestone 5 run brief on 2026-10-21, before any task started:
 
 ### 1. Decoration, markings, and geometry
 
-#### [ ] Task 1.0 — One decorate-export function, enforced (45 min)
+#### [x] Task 1.0 — One decorate-export function, enforced (45 min)
 
 `exportStamp(rules, warnings)` from Milestone 4 is the decorate-export
 function. Make it the only way to produce an `ExportStamp`: a branded type

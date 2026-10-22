@@ -1,7 +1,9 @@
 import { describe, expect, test } from "@jest/globals";
 
 import type { Graph } from "../schema/scan.js";
+import { exportStamp } from "../export/exportStamp.js";
 import { ec2Arn, node, rdsArn } from "../test/graphFixture.js";
+import { rulesWith } from "../test/rulesFixture.js";
 import { sortUnassignedRows, unassignedCsv, unassignedRows } from "./unassignedRows.js";
 
 const a = ec2Arn("instance/i-a");
@@ -49,7 +51,10 @@ describe("unassignedRows", () => {
 describe("unassignedCsv", () => {
   test("writes rows in the given order with unknown dates and the stamp", () => {
     const rows = sortUnassignedRows(unassignedRows(graph, result, "both"), "name", "descending");
-    const csv = unassignedCsv(rows, { marking: { text: "UNCLASSIFIED", color: "#007a33" } });
+    const csv = unassignedCsv(
+      rows,
+      exportStamp({ ...rulesWith(), markings: { enabled: true, text: "UNCLASSIFIED", color: "#007a33" } }, []),
+    );
     expect(csv.split("\r\n")).toEqual([
       "UNCLASSIFIED",
       "type,id,name,region,created,category",
