@@ -1,7 +1,7 @@
 import type { ViewEntry } from "../subsystems/subsystemView.js";
 import { drawioContainerTypes, drawioStyleFor } from "./drawioShapes.js";
 import type { ExportStamp } from "./exportStamp.js";
-import type { ExportBox, ExportGeometry } from "./geometry.js";
+import type { ExportBox, ExportEdge, ExportGeometry } from "./geometry.js";
 import { markingTextColor } from "./markingColors.js";
 import { escapeXml } from "./svg.js";
 
@@ -111,6 +111,26 @@ const stampCells = (stamp: ExportStamp, width: number, bottomY: number): Readonl
   };
 };
 
+/** Edge cell IDs derive from the edge's own key, so they are stable too (F9). */
+export const drawioEdgeId = (edge: Pick<ExportEdge, "id">): string => `edge:${edge.id}`;
+
+/**
+ * An orthogonal, labelled edge from source cell to target cell. Its bend
+ * points become draw.io waypoints in page coordinates; declared (ConnectsTo)
+ * edges are dashed, as on the canvas.
+ */
+const edgeCell = (edge: ExportEdge, origin: Readonly<{ x: number; y: number }>): string => {
+  const style = `edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=block;endFill=1;strokeColor=#7D8998;fontSize=10;fontColor=#4A4A4A;${
+    edge.origin === "declared" ? "dashed=1;" : ""
+  }`;
+  const bends = edge.points.slice(1, -1);
+  const waypoints =
+    bends.length === 0
+      ? ""
+      : `<Array as="points">${bends.map((point) => `<mxPoint x="${n(origin.x + point.x)}" y="${n(origin.y + point.y)}"/>`).join("")}</Array>`;
+  return `<mxCell id="${escapeXml(drawioEdgeId(edge))}" value="${escapeXml(escapeXml(edge.label ?? ""))}" style="${escapeXml(style)}" edge="1" parent="1" source="${escapeXml(drawioCellId(edge.source))}" target="${escapeXml(drawioCellId(edge.target))}"><mxGeometry relative="1" as="geometry">${waypoints}</mxGeometry></mxCell>`;
+};
+
 /** Container boxes in parent-first order, as `exportGeometry` sorts them. */
 export const containerBoxes = (geometry: ExportGeometry): ExportBox[] =>
   geometry.boxes.filter((box) => drawioContainerTypes.includes(box.node.type));
@@ -140,6 +160,8 @@ export const toDrawio = (input: DrawioExportInput): string => {
       placedCell(box, resourceLabel(input, box), roleStyle(drawioStyleFor(box.node), input.roles?.get(box.node.id)), origin, placed),
     );
   }
+  // Edges last, so draw.io paints them over the boxes they connect.
+  cells.push(...input.geometry.edges.map((edge) => edgeCell(edge, origin)));
   return [
     '<mxfile host="aws-diagrammer" type="device">',
     '<diagram id="aws-architecture" name="AWS architecture">',

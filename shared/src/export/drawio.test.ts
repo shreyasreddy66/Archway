@@ -5,7 +5,7 @@ import { ec2Arn, node, shuffledGraph } from "../test/graphFixture.js";
 import { rulesWith } from "../test/rulesFixture.js";
 import { toDrawio, type DrawioExportInput } from "./drawio.js";
 import { exportStamp } from "./exportStamp.js";
-import { exportGeometry, type LayoutBox } from "./geometry.js";
+import { edgeLayoutId, exportGeometry, type LayoutBox } from "./geometry.js";
 
 /** Minimal well-formedness: every start tag is closed in order (DOMParser checks run in the frontend suite). */
 export const balancedXml = (xml: string): boolean => {
@@ -119,5 +119,43 @@ describe("toDrawio resources", () => {
     expect(cellFor(xml, web)).toContain("Shared: Imagery &amp;amp; Co");
     expect(cellFor(xml, subnet)).toContain("opacity=55;");
     expect(balancedXml(xml)).toBe(true);
+  });
+});
+
+describe("toDrawio edges", () => {
+  const db = ec2Arn("instance/i-db");
+  const declared = { source: web, target: db, kind: "connects-to" as const, origin: "declared" as const, label: "5432 <pg>" };
+  const route = { source: subnet, target: web, kind: "route" as const, origin: "discovered" as const };
+  const graph: Graph = {
+    nodes: [...drawioView.nodes, node({ id: db, type: "ec2:instance", name: "db", parentId: subnet })],
+    edges: [declared, route],
+  };
+  const boxes = [...drawioBoxes, { id: db, x: 220, y: 40, width: 60, height: 60, parentId: subnet }];
+  const routes = [
+    { id: edgeLayoutId(declared), points: [{ x: 248, y: 196 }, { x: 260, y: 196 }, { x: 260, y: 230 }, { x: 280, y: 230 }] },
+  ];
+  const edgeCells = (xml: string): string[] => [...xml.matchAll(/<mxCell [^>]*edge="1"[^>]*>.*?<\/mxCell>/gu)].map((m) => m[0]);
+
+  test("every view edge has one cell whose source and target cells exist", () => {
+    const xml = toDrawio(input({ geometry: exportGeometry(graph, boxes, routes) }));
+    const ids = new Set(cells(xml).map((cell) => attribute(cell, "id")));
+    expect(edgeCells(xml)).toHaveLength(2);
+    for (const cell of edgeCells(xml)) {
+      expect(ids.has(attribute(cell, "source"))).toBe(true);
+      expect(ids.has(attribute(cell, "target"))).toBe(true);
+      expect(cell).toContain("edgeStyle=orthogonalEdgeStyle;");
+    }
+    expect(balancedXml(xml)).toBe(true);
+  });
+
+  test("declared edges are dashed, with escaped labels and waypoints in page coordinates", () => {
+    const xml = toDrawio(input({ geometry: exportGeometry(graph, boxes, routes) }));
+    const cell = edgeCells(xml).find((entry) => entry.includes("connects-to")) ?? "";
+    expect(cell).toContain("dashed=1;");
+    expect(cell).toContain('value="5432 &amp;lt;pg&amp;gt;"');
+    expect(cell).toContain('<Array as="points"><mxPoint x="276" y="212"/><mxPoint x="276" y="246"/></Array>');
+    const plain = edgeCells(xml).find((entry) => entry.includes("|route|")) ?? "";
+    expect(plain).not.toContain("dashed=1;");
+    expect(plain).toContain('<mxGeometry relative="1" as="geometry"></mxGeometry>');
   });
 });

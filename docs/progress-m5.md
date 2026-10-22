@@ -1,6 +1,6 @@
 # Milestone 5 Progress
 
-NEXT: 3.4 draw.io edges and labels
+NEXT: 3.5 draw.io markings and coverage note
 
 ## Run summary
 
@@ -281,5 +281,31 @@ NEXT: 3.4 draw.io edges and labels
   - the container-label assertion updated for the intended HTML escaping.
 
   919 tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 3.4 — draw.io edges and labels
+
+- Summary: Each view edge becomes a draw.io edge cell after all vertices
+  (painted on top). It has:
+  - `source` and `target` set to the node cells;
+  - an orthogonal style with a block arrow;
+  - the ELK bend points (route minus its endpoints) as `<Array as="points">`
+    waypoints in page coordinates;
+  - the label (ports or CIDR), HTML-escaped and then XML-escaped;
+  - `dashed=1` for declared (ConnectsTo) edges.
+
+  Edge cell IDs are `edge:` plus the canvas edge key: stable, and never
+  clashing with node IDs.
+- Files: `shared/src/export/drawio.ts` (+ test), `shared/src/index.ts`.
+- Tests:
+  - one cell per view edge, with existing source and target cells;
+  - orthogonal style;
+  - balanced XML;
+  - a dashed declared edge with escaped label and exact page-coordinate
+    waypoints;
+  - a discovered edge without waypoints is not dashed.
+
+  921 tests pass.
 - New dependencies: none.
 - Golden files: none.

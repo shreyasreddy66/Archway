@@ -263,7 +263,7 @@ Tests to add:
 - Every view node has exactly one cell, with the right parent and style.
 - Roles are styled.
 
-#### [ ] Task 3.4 — draw.io edges and labels (45 min)
+#### [x] Task 3.4 — draw.io edges and labels (45 min)
 
 Add edge cells with source and target, orthogonal style, ELK waypoints,
 labels (ports and CIDRs), and dashed style for declared edges. Edge IDs are
