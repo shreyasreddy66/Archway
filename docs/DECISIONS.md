@@ -1015,3 +1015,15 @@ completion gate's manual draw.io check verifies the names.
 
 **Reason:** The spec names pptxgenjs. Data-URI images keep exports offline
 and standalone. The 4.x line is current and needs no native modules.
+
+### F1a — Exports use default group and legend state (PROVISIONAL – review)
+
+**Decision:** An export contains the current view's nodes and roles (the
+whole account, a sub-system, or Unassigned), but with Auto Scaling and EKS
+groups collapsed and every edge kind shown. The canvas's own expand and
+legend toggles are not carried over. This narrows F1 ("as drawn").
+
+**Reason:** Those toggles are transient canvas state. Carrying them would
+mean lifting them out of the canvas, and would make the same view export
+differently depending on clicks. Collapsed groups and all edges are the
+canvas defaults, so a fresh view exports exactly as first drawn.

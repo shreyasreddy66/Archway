@@ -1,5 +1,7 @@
 import { CalciteButton } from "@esri/calcite-components-react";
 
+import { saveFile } from "./saveFile.js";
+
 export type ExportCsvButtonProps = Readonly<{
   label: string;
   fileName: string;
@@ -7,15 +9,9 @@ export type ExportCsvButtonProps = Readonly<{
   getCsv: () => string;
 }>;
 
-/** Saves a CSV through a local Blob URL; nothing leaves the machine. */
-export const saveCsvFile = (fileName: string, csv: string): void => {
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = fileName;
-  anchor.click();
-  URL.revokeObjectURL(url);
-};
+/** Saves already-stamped CSV text as a local file. */
+export const saveCsvFile = (fileName: string, csv: string): void =>
+  saveFile(fileName, new Blob([csv], { type: "text/csv;charset=utf-8" }));
 
 const ExportCsvButton = ({ label, fileName, getCsv }: ExportCsvButtonProps) => (
   <CalciteButton appearance="outline" iconStart="file-csv" onClick={() => saveCsvFile(fileName, getCsv())}>

@@ -1,6 +1,6 @@
 # Milestone 5 Progress
 
-NEXT: 5.1 Export menu
+NEXT: 6.1 Goldens for every format from one fixture scan
 
 ## Run summary
 
@@ -380,3 +380,51 @@ NEXT: 5.1 Export menu
 
   932 tests pass.
 - Golden files: none yet (slide-XML golden in Task 6.1, F12).
+
+### Task 5.1 — Export menu
+
+- Summary: Added `ExportMenu`, a group with a labelled Calcite "Export
+  format" select (CSV inventory, SVG, PNG 1x, PNG 2x, draw.io, PowerPoint)
+  and an "Export view" button. It replaces Milestone 4's inventory CSV
+  button; the Unassigned list keeps its own CSV button.
+  - It exports the current view (whole account, sub-system, or
+    Unassigned) and saves the file locally through a Blob URL (`saveFile`).
+  - It shows a fixed error on failure and disables the button while busy.
+  - `buildExport` (`exportView.ts`) orchestrates every format with injected
+    dependencies (layout, icons, rasterizer, data-URL reader). Every path
+    is decorated by `exportStamp`: CSV directly, SVG and draw.io from the
+    stamp, PNG and PowerPoint from the stamped SVG.
+  - File names follow F7 (`<account>-<view>-<YYYYMMDD-HHmm>.<ext>`, scan
+    time). The PowerPoint blob gets the real PowerPoint MIME type
+    (pptxgenjs labels it `application/zip`).
+  - New provisional decision **F1a**: exports use collapsed groups and all
+    edge kinds, not the canvas's transient toggles.
+- Built-app check (stub server, ArcGIS fixture, Maritime view, rules with
+  markings):
+  - all six formats saved with F7 names;
+  - CSV, SVG, and draw.io each contain the marking twice and the coverage
+    note once, with no non-namespace `http(s)`;
+  - PNG decoded at 2623×1109 (1x) and 5246×2219 (2x) through the real
+    canvas, and visually shows the markings, coverage note, AWS icons,
+    shared outlines, the flag, and routed edges;
+  - the PowerPoint file is a valid zip;
+  - no console errors, no non-local requests, and the same canvas element.
+
+  The MIME fix came from this check.
+- Files: `frontend/src/features/export/ExportMenu.tsx` (+ test),
+  `frontend/src/features/export/exportView.ts`,
+  `frontend/src/features/export/saveFile.ts`,
+  `frontend/src/features/export/ExportCsvButton.tsx` (uses `saveFile`),
+  `frontend/src/App.tsx`, `docs/DECISIONS.md` (F1a).
+- Tests:
+  - all six options;
+  - F7 names with sanitizing;
+  - CSV, SVG, and draw.io each saved stamped with the right MIME type;
+  - PNG 1x and 2x rasterize the stamped SVG at the right width;
+  - the PowerPoint deck has the PowerPoint MIME type and a slide with the
+    marking twice, the coverage note, and the title;
+  - a failure shows an alert and saves nothing.
+
+  941 tests pass.
+- New dependencies: none.
+- Golden files: none.

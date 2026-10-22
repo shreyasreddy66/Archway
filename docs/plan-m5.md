@@ -321,7 +321,7 @@ Tests to add:
 
 ### 5. Export menu
 
-#### [ ] Task 5.1 — Export menu (45 min)
+#### [x] Task 5.1 — Export menu (45 min)
 
 A Calcite "Export" control lists every format (CSV, SVG, PNG 1x, PNG 2x,
 draw.io, PowerPoint) for the current view and saves the file locally with F7

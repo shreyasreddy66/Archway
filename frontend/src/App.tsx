@@ -13,7 +13,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   evaluateCompliance,
   exportStamp,
-  inventoryCsv,
   subsystemIndex,
   subsystemView,
   unassigned,
@@ -33,7 +32,7 @@ import CoverageBanner from "./features/coverage/CoverageBanner.js";
 import SidePanel from "./features/details/SidePanel.js";
 import UnassignedList from "./features/unassigned/UnassignedList.js";
 import MarkingBanner from "./features/markings/MarkingBanner.js";
-import ExportCsvButton from "./features/export/ExportCsvButton.js";
+import ExportMenu from "./features/export/ExportMenu.js";
 import RulesNotice from "./features/rules/RulesNotice.js";
 import RulesPicker from "./features/rules/RulesPicker.js";
 import { readyRules, useRules } from "./features/rules/useRules.js";
@@ -211,10 +210,18 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
                 {...(compliance === undefined ? {} : { compliance })}
               /> : null}
             {scan === undefined || view === undefined || activeRules === undefined ? null : (
-              <ExportCsvButton
-                label="Export CSV"
-                fileName={`inventory-${scan.identity.accountId}.csv`}
-                getCsv={() => inventoryCsv(selection?.graph ?? view.graph, activeRules, scan.warnings)}
+              <ExportMenu
+                context={{
+                  graph: selection?.graph ?? view.graph,
+                  ...(roles === undefined ? {} : { roles }),
+                  rules: activeRules,
+                  warnings: scan.warnings,
+                  accountId: scan.identity.accountId,
+                  scannedAt: scan.scannedAt,
+                  viewName: subsystem === allResources ? "all" : subsystem === unassignedValue ? "unassigned" : subsystem,
+                  viewTitle: subsystem === allResources ? "All resources" : subsystem === unassignedValue ? "Unassigned" : subsystem,
+                  rulesFileName: ready?.fileName ?? "rules",
+                }}
               />
             )}
             {unassignedList === undefined ? null : (
