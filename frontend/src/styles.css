@@ -396,3 +396,11 @@ calcite-shell {
   color: var(--calcite-color-brand);
   text-decoration: underline;
 }
+
+/* Classification markings (Task 1.1): colors come from the rules file, set inline. */
+.marking-banner {
+  padding: var(--calcite-spacing-xxs) var(--calcite-spacing-md);
+  font-weight: var(--calcite-font-weight-bold);
+  letter-spacing: 0.05em;
+  text-align: center;
+}

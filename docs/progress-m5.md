@@ -1,6 +1,6 @@
 # Milestone 5 Progress
 
-NEXT: 1.1 Classification banners on the canvas
+NEXT: 1.2 Absolute export geometry and edge routes
 
 ## Run summary
 
@@ -50,5 +50,31 @@ NEXT: 1.1 Classification banners on the canvas
 - Tests: the sentinel test and the empty-stamp test for each of the 3
   exporters; the registry guard; a `@ts-expect-error` forgery check. 878
   tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 1.1 — Classification banners on the canvas
+
+- Summary: `MarkingBanner` shows the active rules file's marking above and
+  below the canvas when `markings.enabled`.
+  - The background is the configured color; the text is black or white,
+    chosen by WCAG contrast (F4) through shared `markingTextColor`, which
+    always reaches at least 4.5:1.
+  - The banners are regions named "Classification marking, top" and
+    "Classification marking, bottom".
+  - They follow rules-file switches without a rescan.
+- Files: `shared/src/export/markingColors.ts` (+ test), `shared/src/index.ts`,
+  `frontend/src/features/markings/MarkingBanner.tsx` (+ test),
+  `frontend/src/App.tsx` (+ test), `frontend/src/styles.css`.
+- Tests:
+  - luminance and contrast;
+  - text color for green, yellow, and purple markings;
+  - a sweep across the color space showing at least 4.5:1;
+  - banner text, colors, region names, and the hidden states;
+  - in the app, no banner under rules with markings off, then both banners
+    after switching to a file with markings on, with no scan request and
+    the same canvas.
+
+  884 tests pass.
 - New dependencies: none.
 - Golden files: none.

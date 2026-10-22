@@ -32,6 +32,7 @@ import ArchitectureCanvas from "./diagram/ArchitectureCanvas.js";
 import CoverageBanner from "./features/coverage/CoverageBanner.js";
 import SidePanel from "./features/details/SidePanel.js";
 import UnassignedList from "./features/unassigned/UnassignedList.js";
+import MarkingBanner from "./features/markings/MarkingBanner.js";
 import ExportCsvButton from "./features/export/ExportCsvButton.js";
 import RulesNotice from "./features/rules/RulesNotice.js";
 import RulesPicker from "./features/rules/RulesPicker.js";
@@ -164,6 +165,7 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
 
         <CalcitePanel heading="Architecture canvas">
           <main className="app-main">
+            <MarkingBanner markings={activeRules?.markings} position="top" />
             {loading ? (
               <CalciteLoader label="Loading architecture" scale="l" />
             ) : null}
@@ -228,6 +230,7 @@ const App = ({ error, loading = false, client, now = () => new Date() }: AppProp
                 <p>Choose an account and regions to begin.</p>
               </section>
             ) : null}
+            <MarkingBanner markings={activeRules?.markings} position="bottom" />
           </main>
         </CalcitePanel>
         {selected === undefined ? null : (

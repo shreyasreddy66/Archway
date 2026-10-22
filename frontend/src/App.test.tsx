@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import type { ApiClient } from "./api/client.js";
 import App from "./App.js";
 import { installReactFlowEnvironment } from "./test/reactFlowEnvironment.js";
-import { fixtureRulesResponse } from "./test/rulesFixture.js";
+import { fixtureRules, fixtureRulesResponse } from "./test/rulesFixture.js";
 import { calciteAssetPath, configureCalciteAssets } from "./calcite.js";
 
 const currentDirectory = dirname(fileURLToPath(import.meta.url));
@@ -161,7 +161,11 @@ describe("offline Calcite application shell", () => {
       },
       getRules: (accountId) => {
         calls.rules.push(accountId);
-        return Promise.resolve(fixtureRulesResponse(calls.chosen.length === 0 ? "example" : "user"));
+        if (calls.chosen.length === 0) {
+          return Promise.resolve(fixtureRulesResponse("example"));
+        }
+        // The chosen file enables markings, so the banners must appear without a rescan.
+        return Promise.resolve({ ...fixtureRulesResponse("user"), rules: { ...fixtureRules, markings: { ...fixtureRules.markings, enabled: true } } });
       },
       getRulesFiles: () =>
         Promise.resolve([
@@ -185,6 +189,7 @@ describe("offline Calcite application shell", () => {
     const select = await screen.findByRole("combobox", { name: "Rules file" });
     await screen.findByRole("option", { name: "tag-rules.yaml (Fixture)" });
     const latestBefore = calls.latest;
+    expect(screen.queryByRole("region", { name: "Classification marking, top" })).toBeNull();
 
     fireEvent.change(select, { target: { value: "tag-rules.yaml" } });
     await screen.findByText("Scanned 5 minutes ago");
@@ -193,6 +198,8 @@ describe("offline Calcite application shell", () => {
     await waitFor(() => expect(calls.rules.filter((accountId) => accountId === identity.accountId).length).toBe(3));
 
     expect(calls.chosen).toEqual(["tag-rules.yaml"]);
+    expect((await screen.findByRole("region", { name: "Classification marking, top" })).textContent).toBe("UNCLASSIFIED");
+    expect(screen.getByRole("region", { name: "Classification marking, bottom" }).textContent).toBe("UNCLASSIFIED");
     expect(calls.start).toBe(0);
     expect(calls.latest).toBe(latestBefore);
     expect(container.querySelector(".react-flow")).toBe(flow);

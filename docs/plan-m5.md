@@ -126,7 +126,7 @@ Tests to add:
 - The registry guard.
 - An empty stamp adds nothing.
 
-#### [ ] Task 1.1 — Classification banners on the canvas (45 min)
+#### [x] Task 1.1 — Classification banners on the canvas (45 min)
 
 When the active rules file enables markings, show a banner row above and
 below the canvas with the marking text, colored with the configured color
