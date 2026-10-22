@@ -83,21 +83,60 @@ Task 1.1.
 
 ## Build plan
 
-### 1. Markings and geometry
+Aligned with the Milestone 5 run brief on 2026-10-21, before any task started:
+- the decorate-export guard is Task 1.0;
+- draw.io is split into containers, resources, edges, and markings;
+- the export menu follows PowerPoint;
+- every format gets a golden from one fixture scan (Task 6.1).
+
+### 1. Decoration, markings, and geometry
+
+#### [ ] Task 1.0 — One decorate-export function, enforced (45 min)
+
+`exportStamp(rules, warnings)` from Milestone 4 is the decorate-export
+function. Make it the only way to produce an `ExportStamp`: a branded type
+whose brand is private to `exportStamp.ts` (decision F10). Every exporter
+takes the branded stamp, so skipping decoration fails to type-check. Add:
+
+- an exporter registry (`shared/src/export/exporters.ts`) listing every
+  exporter with a function that runs it on a fixed sample view;
+- a test that runs each registered exporter with a sentinel stamp and fails
+  unless the marking text (top and bottom, where the format has both) and
+  the coverage note appear;
+- a guard test that fails if any `export const` exporter in
+  `shared/src/export/` or `frontend/src/features/export/` is missing from
+  the registry.
+
+The existing CSV exporters (inventory and Unassigned) are wired through it.
+
+Files to create:
+
+- `shared/src/export/exporters.ts` (+ test)
+
+Files to update:
+
+- `shared/src/export/exportStamp.ts` (+ test)
+- the CSV callers
+
+Tests to add:
+
+- The brand cannot be constructed outside `exportStamp`
+  (`@ts-expect-error` check).
+- The sentinel test.
+- The registry guard.
+- An empty stamp adds nothing.
 
 #### [ ] Task 1.1 — Classification banners on the canvas (45 min)
 
 When the active rules file enables markings, show a banner row above and
 below the canvas with the marking text, colored with the configured color
-and a contrast-checked text color (decision F4). The coverage banner stays
-where it is. Banners are landmarks with accessible names ("Classification
-marking, top" and "…, bottom").
+and a contrast-checked text color (decision F4). Banners are landmarks with
+accessible names ("Classification marking, top" and "…, bottom").
 
 Files to create:
 
 - `frontend/src/features/markings/MarkingBanner.tsx` (+ test)
-- `shared/src/export/markingColors.ts` (+ test): the text color for a
-  background color, by WCAG contrast
+- `shared/src/export/markingColors.ts` (+ test)
 
 Files to update:
 
@@ -108,70 +147,62 @@ Tests to add:
 
 - Shown and hidden with `markings.enabled`.
 - Text and color come from the rules.
-- Contrast is at least 4.5:1 for black or white text.
+- Contrast is at least 4.5:1.
 - Switching rules files updates the banners without remounting the canvas.
 
 #### [ ] Task 1.2 — Absolute export geometry and edge routes (55 min)
 
-Extend the layout output with ELK edge sections (start, bend points, end)
-and add a pure `exportGeometry(view, layout)`:
+Keep ELK edge sections in the layout result and add a pure
+`exportGeometry(view, layout)`:
 
-- absolute node boxes (ELK coordinates are relative to the parent);
+- absolute node boxes;
 - z-order: parents before children;
 - edge polylines in absolute coordinates;
 - the diagram's bounding box.
 
-Collapsed groups and hidden edge kinds export as drawn (decision F1).
+The existing layout golden must stay byte-identical.
 
 Files to update:
 
-- `frontend/src/diagram/layout.ts` (+ test): keep edge sections; the
-  existing layout golden must stay byte-identical
+- `frontend/src/diagram/layout.ts` (+ test)
+
+Files to create:
+
 - `shared/src/export/geometry.ts` (+ test)
-
-Tests to add:
-
-- Absolute coordinates for nested containers.
-- Z-order.
-- Edge polylines.
-- Determinism.
-- The `minimal-network-layout.json` golden is unchanged.
 
 ### 2. SVG and PNG
 
-#### [ ] Task 2.1 — SVG exporter (55 min)
+#### [ ] Task 2.1 — SVG exporter with inlined icons (55 min)
 
-Add a pure `toSvg(view, geometry, roles, stamp, icons)`. It draws:
+Add a pure `toSvg(view, geometry, roles, stamp, icons)`:
 
-- AWS-style containers (stroke colors and dash styles as on the canvas);
-- resource boxes with inlined icons (data URIs from the bundled SVGs,
-  decision F2) and labels;
-- orthogonal edges with labels and arrowheads, dashed for declared edges;
-- shared and context styling.
+- containers, resources with icons inlined as `data:image/svg+xml` URIs
+  (decision F2), orthogonal labelled edges, and shared and context styling;
+- marking rows at the top and bottom, and the coverage note just below the
+  top marking (F8);
+- XML-escaped text.
 
-Marking rows go at the top and bottom, and the coverage note just below the
-top marking (decision F8). Text is XML-escaped.
+The frontend loads icons from the app's own `/assets/aws/` (same origin) at
+export time. Tests read them from `frontend/public/assets/aws/`.
 
 Files to create:
 
 - `shared/src/export/svg.ts` (+ test)
-- `fixtures/golden/arcgis-enterprise-maritime.svg` (LF line ends)
+- `frontend/src/features/export/icons.ts` (+ test)
 
 Tests to add:
 
-- Well-formed XML (parsed with the platform `DOMParser` in a frontend test,
-  or a minimal checker).
+- Well-formed XML.
 - Exactly the stamp's text.
-- Escaping of `<&"`.
-- Icons are inlined, with no `http` URLs.
-- The golden matches byte for byte.
+- Escaping.
+- Icons are inlined, with no `http(s)` or external `href`.
+- Deterministic.
 
-#### [ ] Task 2.2 — PNG at 1x and 2x (45 min)
+#### [ ] Task 2.2 — PNG at 1x and 2x in the browser (45 min)
 
-The frontend renders the SVG string to a canvas at 1x or 2x through an
-`Image` loaded from a Blob URL, then calls `canvas.toBlob`. The rasterizer is
-injected so tests run without a real canvas. Fonts are system fonts, and
-nothing is fetched.
+Render the SVG string to a canvas through an `Image` loaded from a Blob URL,
+at 1x or 2x, then call `canvas.toBlob("image/png")`. No headless browser and
+no native image library. The rasterizer is injected for tests.
 
 Files to create:
 
@@ -179,21 +210,18 @@ Files to create:
 
 Tests to add:
 
-- Pixel dimensions at 1x and 2x from the geometry.
-- The SVG passed in is the `toSvg` output (so it is stamped).
+- Pixel dimensions.
+- The input is the stamped SVG.
 - Blob URLs are revoked.
 - No network.
 
-Built-app check: export a PNG of the Maritime view and confirm the marking
-rows are visible.
-
 ### 3. draw.io
 
-#### [ ] Task 3.1 — AWS shape mapping for draw.io (45 min)
+#### [ ] Task 3.1 — AWS 4 shape mapping (45 min)
 
-A table maps every `supportedNodeTypes` entry to a draw.io built-in AWS 4
-style (`mxgraph.aws4.*` resource icons and group shapes for Region, VPC, AZ,
-and subnets), with a generic fallback for external stubs (decision F3).
+Map every `supportedNodeTypes` entry to a draw.io built-in `mxgraph.aws4.*`
+style, including group shapes for Region, VPC, AZ, and subnets, with a
+generic fallback (F3).
 
 Files to create:
 
@@ -201,72 +229,78 @@ Files to create:
 
 Tests to add:
 
-- Every supported node type maps.
-- Containers map to group shapes.
-- Styles contain no URLs.
+- Every supported type maps.
+- Containers map to group styles.
+- Styles contain no URLs or `image=`.
 
-#### [ ] Task 3.2 — draw.io XML exporter (55 min)
+#### [ ] Task 3.2 — draw.io containers (45 min)
 
-Add a pure `toDrawio(view, geometry, roles, stamp)`, producing uncompressed
-`mxfile` / `diagram` / `mxGraphModel` XML:
-
-- containers are parent cells, so they move as groups in draw.io;
-- vertices use the Task 3.1 styles;
-- edges use orthogonal style with ELK waypoints and labels, dashed for
-  declared edges;
-- marking and coverage-note text cells sit outside the diagram bounds,
-  locked from editing;
-- cell IDs are stable and derived from node IDs (decision F9).
+Add the `toDrawio(...)` skeleton: an uncompressed `mxfile` / `diagram` /
+`mxGraphModel` with root cells and nested container cells (Region > VPC >
+AZ > subnet, plus the regional band and the external box). Children use
+parent-relative geometry, and cell IDs are stable (F9).
 
 Files to create:
 
 - `shared/src/export/drawio.ts` (+ test)
-- `fixtures/golden/arcgis-enterprise-maritime.drawio` (LF line ends)
 
 Tests to add:
 
 - Well-formed XML.
-- Every view node has exactly one cell, with the right parent.
-- Every edge has a source and a target cell.
-- Exactly the stamp's text.
-- Escaping.
-- The golden matches byte for byte.
-- Determinism under shuffled input.
+- Container nesting mirrors the view.
+- Relative coordinates.
+- Stable IDs.
 
-#### [ ] Task 3.3 — Export menu (45 min)
+#### [ ] Task 3.3 — draw.io resources and icons (45 min)
 
-An "Export" control groups CSV (moved here from Milestone 4's button), SVG,
-PNG 1x, PNG 2x, and draw.io. File names follow decision F7. Every path calls
-the shared exporters with `exportStamp(activeRules, scan.warnings)`.
-
-Files to create:
-
-- `frontend/src/features/export/ExportMenu.tsx` (+ test)
-
-Files to update:
-
-- `frontend/src/App.tsx`
-- `frontend/src/calciteComponents.ts` (any new Calcite component is
-  registered and mocked in the same task)
+Add resource vertices inside their containers with the Task 3.1 AWS 4
+styles and labels (name plus type). Group nodes become containers of their
+members. Shared and context roles are styled (dashed, muted) as on the
+canvas.
 
 Tests to add:
 
-- Each format downloads with the right name and MIME type.
-- The stamp is passed to every exporter.
-- The canvas element is kept.
+- Every view node has exactly one cell, with the right parent and style.
+- Roles are styled.
+
+#### [ ] Task 3.4 — draw.io edges and labels (45 min)
+
+Add edge cells with source and target, orthogonal style, ELK waypoints,
+labels (ports and CIDRs), and dashed style for declared edges. Edge IDs are
+stable.
+
+Tests to add:
+
+- Every view edge has one cell with existing source and target.
+- Waypoints are present.
+- Labels are escaped.
+- Declared edges are dashed.
+
+#### [ ] Task 3.5 — draw.io markings and coverage note (40 min)
+
+Add marking text cells above and below the diagram, filled with the marking
+color and locked, and the coverage note below the top marking, all from the
+stamp. Register the exporter (Task 1.0).
+
+Tests to add:
+
+- The sentinel stamp test passes for draw.io.
+- The XML parses with `DOMParser`.
+- The XML contains no `http://` or `https://` anywhere.
+- Determinism under shuffled input.
 
 ### 4. PowerPoint
 
 #### [ ] Task 4.1 — PPTX with pptxgenjs (55 min)
 
-Add `pptxgenjs` (new dependency: the spec names it, it is MIT licensed, it
-needs no network at runtime, and it bundles JSZip). Generate:
+Add `pptxgenjs` (new dependency: the spec names it, it is MIT licensed, and
+it works offline once installed). Generate one 16:9 slide per exported view.
+The current view is the default, and optional per-sub-system slides each use
+`subsystemView`. Each slide has:
 
-- one 16:9 slide with the current view as an image (SVG, with PNG fallback,
-  decision F6), the marking as banner shapes top and bottom, and the
-  coverage note;
-- optionally, one slide per sub-system (each rendered with
-  `subsystemView`).
+- the diagram as an embedded PNG image (from Task 2.2's rasterizer; F6);
+- the marking as a header and footer bar;
+- the coverage note when present.
 
 Speaker notes list the scan time, account, and rules file.
 
@@ -276,28 +310,61 @@ Files to create:
 
 Tests to add:
 
-- The generated PPTX (a zip) is unpacked with JSZip, already present through
-  pptxgenjs, and the slide XML is checked for the marking, the coverage
-  note, the slide count with and without per-sub-system slides, and no
-  external relationships (`TargetMode="External"`).
+- The PPTX zip is unpacked with JSZip (bundled with pptxgenjs). Check the
+  slide XML for the marking header and footer, the coverage note, the slide
+  count, an embedded image, and no external relationship targets.
 
-### 5. End-to-end
+### 5. Export menu
 
-#### [ ] Task 5.1 — Export goldens for the ArcGIS Maritime view (50 min)
+#### [ ] Task 5.1 — Export menu (45 min)
 
-The backend end-to-end test builds the Maritime view from the mocked scan,
-lays it out with the real ELK in Node (as `layout.test.ts` does), and checks
-SVG, draw.io, and CSV goldens with markings and the coverage note.
+A Calcite "Export" control lists every format (CSV, SVG, PNG 1x, PNG 2x,
+draw.io, PowerPoint) for the current view and saves the file locally with F7
+names. It replaces the Milestone 4 CSV button. Every path goes through the
+registered exporters with `exportStamp(activeRules, scan.warnings)`.
+
+Files to create:
+
+- `frontend/src/features/export/ExportMenu.tsx` (+ test)
+
+Files to update:
+
+- `frontend/src/App.tsx`
+- `frontend/src/calciteComponents.ts` and its mock (any new component)
 
 Tests to add:
 
-- All three goldens match byte for byte.
-- The draw.io cells' parents mirror the view's containers.
-- The same exports under the Acme rules carry "CONTROLLED".
+- Each format saves the right name and MIME type.
+- The stamp is passed everywhere.
+- The canvas element is kept.
+
+### 6. Goldens
+
+#### [ ] Task 6.1 — Goldens for every format from one fixture scan (55 min)
+
+From the ArcGIS fixture graph (`fixtures/golden/arcgis-enterprise-graph.json`)
+and the example rules, the frontend Jest suite builds the Maritime view,
+lays it out with the real ELK, and checks goldens:
+
+- `arcgis-enterprise-maritime.svg` (LF line ends);
+- `arcgis-enterprise-maritime.drawio` (LF line ends);
+- `arcgis-enterprise-maritime.csv` (CRLF, `-text`);
+- `arcgis-enterprise-maritime.pptx-slide1.xml`: slide XML, because the zip
+  itself embeds timestamps (decision F12).
+
+PNG is checked by dimensions and a valid signature, because pixels depend on
+the browser (F12).
+
+Tests to add:
+
+- Every golden matches byte for byte.
+- The draw.io XML parses and has no `http(s)` URL.
+- The registry sentinel test covers every format.
+- Acme rules produce "CONTROLLED" in every format.
 
 ## Milestone 5 completion gate
 
-After Task 5.1, but not as a separate feature change:
+After Task 6.1, but not as a separate feature change:
 
 - `npm run typecheck`, `npm run lint`, and `npm test` pass offline.
 - `npm run build` succeeds. In the built app (stub server, ArcGIS fixture),

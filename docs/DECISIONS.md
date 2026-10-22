@@ -954,3 +954,30 @@ empty.
 
 **Reason:** AGENTS.md requires one shared function for markings and the
 coverage note across all exports.
+
+### F11 — Where exporters run (PROVISIONAL – review)
+
+**Decision:** Every exporter is a pure function in `shared` (CSV, SVG,
+draw.io) or a frontend module (PNG rasterizing and the PowerPoint
+assembly, which need browser APIs and pptxgenjs). All of them run in the
+browser on the drawn view, using the ELK geometry the canvas already
+computed. The backend never exports: it has no layout, and exports must
+match what the user sees (F1). Golden tests run in the frontend Jest suite,
+with the real bundled ELK on the fixture graph.
+
+**Reason:** Layout lives in the frontend, and moving ELK to the backend
+would duplicate it. Pure exporters in `shared` keep them testable and
+reusable by a future CLI.
+
+### F12 — Golden strategy for binary formats (PROVISIONAL – review)
+
+**Decision:** PowerPoint goldens compare the slide XML extracted from the
+zip, not the zip bytes, because the zip and `docProps` carry creation
+timestamps. PNG output is checked by its signature and pixel dimensions, not
+by bytes, because rasterization depends on the browser's fonts and
+antialiasing. SVG and draw.io goldens are byte-exact with LF line ends; CSV
+goldens are byte-exact with CRLF (`-text`).
+
+**Reason:** Byte goldens must be deterministic on every machine. Comparing
+the parts that carry meaning still catches regressions in markings, the
+coverage note, and structure.
