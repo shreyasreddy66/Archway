@@ -345,7 +345,7 @@ Tests to add:
 
 ### 6. Goldens
 
-#### [ ] Task 6.1 — Goldens for every format from one fixture scan (55 min)
+#### [x] Task 6.1 — Goldens for every format from one fixture scan (55 min)
 
 From the ArcGIS fixture graph (`fixtures/golden/arcgis-enterprise-graph.json`)
 and the example rules, the frontend Jest suite builds the Maritime view,

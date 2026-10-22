@@ -1,6 +1,6 @@
 # Milestone 5 Progress
 
-NEXT: 6.1 Goldens for every format from one fixture scan
+NEXT: Milestone 5 completion gate, then plan-m6.md
 
 ## Run summary
 
@@ -428,3 +428,33 @@ NEXT: 6.1 Goldens for every format from one fixture scan
   941 tests pass.
 - New dependencies: none.
 - Golden files: none.
+
+### Task 6.1 — Goldens for every format from one fixture scan
+
+- Summary: The new frontend suite `exportGoldens.test.ts` takes one fixture
+  scan: the ArcGIS graph golden, OpenSearch denied, and
+  `fixtures/config/tag-rules.egis.yaml`. It builds the Maritime view and
+  runs `buildExport` for every format with the real ELK layout and the real
+  bundled icons; only rasterizing is stood in for, per F12.
+  - **Byte-exact goldens:** SVG, draw.io, CSV, and the PowerPoint
+    `slide1.xml`. The deck zip carries timestamps, but the slide XML proved
+    deterministic across runs.
+  - **PNG:** the rasterizer receives exactly the stamped SVG at 1x and 2x
+    of its size.
+  - The draw.io output parses with `DOMParser` and contains no `http(s)`.
+  - Under the second rules file, "CONTROLLED" appears in the SVG, draw.io,
+    CSV, the SVG behind the PNG, and the slide.
+  - The decorate-function enforcement (sentinel and empty-stamp tests plus
+    guards in `shared` and the frontend) already covers all 7 exporters.
+  - Cross-check: the browser export in Task 5.1 produced files of exactly
+    the golden sizes (SVG 97,064 bytes, draw.io 44,154, CSV 3,990), so the
+    goldens are what users get.
+- Files: `frontend/src/features/export/exportGoldens.test.ts`, four goldens.
+- Tests: 7 new (3 byte goldens, slide XML, PNG sizes, draw.io parse and URL
+  check, Acme marking in every format). 948 tests pass.
+- Golden files (all **new**):
+  - `fixtures/golden/arcgis-enterprise-maritime.svg` (LF);
+  - `fixtures/golden/arcgis-enterprise-maritime.drawio` (LF);
+  - `fixtures/golden/arcgis-enterprise-maritime.csv` (CRLF, `-text`);
+  - `fixtures/golden/arcgis-enterprise-maritime.pptx-slide1.xml` (LF).
+- New dependencies: none.
