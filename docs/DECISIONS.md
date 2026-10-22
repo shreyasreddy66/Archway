@@ -1027,3 +1027,98 @@ legend toggles are not carried over. This narrows F1 ("as drawn").
 mean lifting them out of the canvas, and would make the same view export
 differently depending on clicks. Collapsed groups and all edges are the
 canvas defaults, so a fresh view exports exactly as first drawn.
+
+## 2026-10-21 — Milestone 6 open questions (recommended answers)
+
+All entries below are PROVISIONAL – review. Confirm or amend before Milestone 6
+Task 1.1.
+
+### G1 — Where pins live (PROVISIONAL – review)
+
+**Decision:** Pins are stored in `~/.aws-diagrammer/pins.json`, keyed by
+account and view (`all`, the sub-system value, or `unassigned`). They are
+served by the backend, which is the only process with file access.
+
+**Reason:** The spec pins per account and view. The browser has no file
+access, and `localStorage` would not survive a different port or profile.
+
+### G2 — Pin mechanism (PROVISIONAL – review)
+
+**Decision:** First try ELK's interactive layout with fixed positions for
+pinned nodes. If that cannot keep both determinism and nesting, fall back to
+a post-layout overlay that places pinned nodes and shifts overlapping new
+nodes.
+
+**Reason:** ELK-native pinning keeps edges routed around fixed nodes, and
+the fallback keeps the milestone unblocked.
+
+### G3 — What can be dragged (PROVISIONAL – review)
+
+**Decision:** Only resources and group nodes are draggable, inside their
+container. Regions, VPCs, AZs, and subnets are not. Keyboard users move a
+focused node with the arrow keys plus Alt.
+
+**Reason:** Dragging containers would fight the nested layout. Arrow-key
+moves meet the accessibility rule.
+
+### G4 — Scrubbing names and tags (PROVISIONAL – review)
+
+**Decision:** Names and tag values are replaced with stable synthetic
+values, such as `name-0042`. Tag keys are kept, and sub-system values map to
+synthetic values consistently, so views still work. `ConnectsTo` values are
+rewritten with the same name mapping.
+
+**Reason:** Names and tags can be sensitive, and relationships must survive
+for the fixture to be useful.
+
+### G5 — The recorder is owner-run only (PROVISIONAL – review)
+
+**Decision:** The recorder ships and is tested with mocks. The agent never
+runs it, and recorded output is committed only after the built-in audit
+passes.
+
+**Reason:** This follows AGENTS.md hard rules 2 and 5.
+
+### G6 — Playwright browser download (PROVISIONAL – review)
+
+**Decision:** `@playwright/test` is a dev dependency only. Its Chromium
+download happens at install time from the npm registry's postinstall (or a
+pre-seeded cache), never at test time, and it is not part of the release
+bundle.
+
+**Reason:** The spec includes Playwright end-to-end tests, and the app
+itself must stay offline. Development machines install from the registry.
+
+### G7 — Visual snapshot tolerance (PROVISIONAL – review)
+
+**Decision:** Snapshots allow a 1% pixel difference with a 0.2 color
+threshold and are stored per platform.
+
+**Reason:** Font rendering differs between machines, while layout
+regressions still exceed the threshold.
+
+### G8 — Release bundle format (PROVISIONAL – review)
+
+**Decision:** The release is a folder (and a zip of it) holding the built
+workspaces, production `node_modules`, `config/`, and `start.mjs`. The
+`start` script skips the build step when `dist/` exists, and nothing is
+fetched.
+
+**Reason:** The spec has Node preinstalled, dependencies bundled, and
+`npm start` as the entry point.
+
+### G9 — Per-sub-system slides are opt-in (PROVISIONAL – review)
+
+**Decision:** "One slide per sub-system" is a separate PowerPoint option,
+off by default.
+
+**Reason:** This follows F6 and the spec's "if chosen".
+
+### G10 — Scan-time target check (PROVISIONAL – review)
+
+**Decision:** The "500 resources, one region, under 60 s" target is checked
+with a mocked-latency benchmark (fixtures replayed with a delay that
+simulates the API), not against a real account.
+
+**Reason:** The agent may not use real AWS. A mocked benchmark still guards
+concurrency and pagination regressions.

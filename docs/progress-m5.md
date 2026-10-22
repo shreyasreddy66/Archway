@@ -1,10 +1,83 @@
 # Milestone 5 Progress
 
-NEXT: Milestone 5 completion gate, then plan-m6.md
+NEXT: Owner draw.io check (F3a); review F1a, F11, F12, F3a, F6a, and G1–G10; then Milestone 6 Task 1.1 (docs/plan-m6.md)
 
 ## Run summary
 
-(Written at the end of the run.)
+Milestone 5 is complete: all 13 tasks (1.0–6.1) and the completion gate are
+done, except the owner's manual draw.io check, and `docs/plan-m6.md` is
+written. Branch `m5-exports`, from `m4-tags` (Milestones 1–4), not pushed.
+
+- **Completed:** 1.0, 1.1, 1.2, 2.1, 2.2, 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 5.1,
+  6.1.
+- **Blocked:** none, so there are no `blocked/*` branches.
+- **Completion gate (2026-10-21):**
+  - typecheck, lint, and test pass (595 backend, 186 frontend, 167 shared =
+    948), and `npm run build` succeeds with pptxgenjs bundled.
+  - Built app (stub server, ArcGIS fixture scan with OpenSearch denied,
+    rules with markings), Maritime view:
+    - the canvas shows both "UNCLASSIFIED" banners;
+    - every format saved with F7 names;
+    - CSV, SVG, and draw.io each carry the marking twice and the coverage
+      note once;
+    - PNG decoded at 2623×1109 (1x) and 5246×2219 (2x), and the 1x PNG was
+      inspected visually;
+    - the deck has the PowerPoint MIME type;
+    - no console errors and no non-local requests.
+  - The exported files' sizes match the Jest goldens exactly.
+  - **Owner action still open:** open
+    `fixtures/golden/arcgis-enterprise-maritime.drawio` offline in draw.io
+    desktop, confirm it stays editable, and confirm the AWS 4 shape names
+    render (F3a). The agent cannot run draw.io.
+- **New dependencies:**
+  - `pptxgenjs@4.0.1` (frontend, exact; the spec names it; MIT; offline once
+    installed; its only network code, the path-image loader, is never used,
+    F6a);
+  - `jszip@3.10.2` (frontend dev dependency, exact; already present through
+    pptxgenjs; used by tests to unpack decks).
+- **Provisional decisions to review** (DECISIONS.md, "PROVISIONAL –
+  review"):
+  - Planned before the run: **F1–F10**.
+  - Added during the run:
+    - **F11:** exporters run in the browser; goldens run in frontend Jest.
+    - **F12:** binary-format golden strategy.
+    - **F3a:** AWS 4 shape names are unverified until opened in draw.io.
+    - **F6a:** the pptxgenjs offline audit and test setup.
+    - **F1a:** exports use collapsed groups and all edge kinds, not the
+      canvas toggles.
+  - Planned for Milestone 6: **G1–G10**.
+  - **Note on F9:** draw.io cell IDs are the node IDs themselves (stable
+    and unique), not hashes as F9 proposed.
+- **Golden files:**
+  - **New:**
+    - `arcgis-enterprise-maritime.svg` (LF);
+    - `arcgis-enterprise-maritime.drawio` (LF);
+    - `arcgis-enterprise-maritime.csv` (CRLF, `-text`);
+    - `arcgis-enterprise-maritime.pptx-slide1.xml` (LF).
+  - No existing golden changed (`minimal-network-layout.json` was verified
+    unchanged after the edge-route work).
+- **Remaining:** none in the Milestone 5 plan. Carried to Milestone 6:
+  - optional per-sub-system PowerPoint slides (G9);
+  - exports following canvas toggles, only if F1a is overturned;
+  - the owner's draw.io check.
+- **Review first:**
+  1. **F1a:** exports do not follow the canvas's group expansion or legend
+     toggles. Decide whether that is acceptable.
+  2. **F3a:** open the draw.io golden in draw.io. Any blank shape means a
+     wrong `mxgraph.aws4.*` name in `shared/src/export/drawioShapes.ts`.
+  3. The decorate-export enforcement:
+     - `ExportStamp` is now branded, so only `exportStamp` can make one;
+     - both registries (`shared/src/export/exporters.ts`,
+       `frontend/src/features/export/exporters.ts`) have sentinel tests;
+     - naming-rule guards fail on any unregistered exporter. The rule made
+       me rename the save helper `downloadCsv` to `saveCsvFile`.
+  4. Task 3.2 order change: the draw.io marking cells were built before
+     Task 3.5, because the guard refuses an undecorated exporter even
+     between tasks.
+  5. The pptxgenjs dependency and its audit (F6a).
+  6. Process: escape-handling mistakes recurred twice in tests and were
+     fixed before committing. Plan-m6 makes "write escapes with the file
+     tool" a hard rule.
 
 ## Task log
 
