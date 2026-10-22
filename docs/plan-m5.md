@@ -198,7 +198,7 @@ Tests to add:
 - Icons are inlined, with no `http(s)` or external `href`.
 - Deterministic.
 
-#### [ ] Task 2.2 — PNG at 1x and 2x in the browser (45 min)
+#### [x] Task 2.2 — PNG at 1x and 2x in the browser (45 min)
 
 Render the SVG string to a canvas through an `Image` loaded from a Blob URL,
 at 1x or 2x, then call `canvas.toBlob("image/png")`. No headless browser and

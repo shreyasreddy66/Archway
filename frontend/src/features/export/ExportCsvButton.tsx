@@ -8,7 +8,7 @@ export type ExportCsvButtonProps = Readonly<{
 }>;
 
 /** Saves a CSV through a local Blob URL; nothing leaves the machine. */
-export const downloadCsv = (fileName: string, csv: string): void => {
+export const saveCsvFile = (fileName: string, csv: string): void => {
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const anchor = document.createElement("a");
   anchor.href = url;
@@ -18,7 +18,7 @@ export const downloadCsv = (fileName: string, csv: string): void => {
 };
 
 const ExportCsvButton = ({ label, fileName, getCsv }: ExportCsvButtonProps) => (
-  <CalciteButton appearance="outline" iconStart="file-csv" onClick={() => downloadCsv(fileName, getCsv())}>
+  <CalciteButton appearance="outline" iconStart="file-csv" onClick={() => saveCsvFile(fileName, getCsv())}>
     {label}
   </CalciteButton>
 );

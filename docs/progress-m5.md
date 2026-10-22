@@ -1,6 +1,6 @@
 # Milestone 5 Progress
 
-NEXT: 2.2 PNG at 1x and 2x in the browser
+NEXT: 3.1 AWS 4 shape mapping
 
 ## Run summary
 
@@ -152,3 +152,35 @@ NEXT: 2.2 PNG at 1x and 2x in the browser
   900 tests pass.
 - New dependencies: none.
 - Golden files: none yet (the SVG golden comes in Task 6.1).
+
+### Task 2.2 — PNG at 1x and 2x in the browser
+
+- Summary: Added `toPng(svg, scale, rasterize?)`, which reads the stamped
+  SVG's size and renders it at 1x or 2x (pixel sizes rounded).
+  `createRasterizer` is browser-only: it loads the SVG from a local Blob URL
+  into an `Image`, draws it on a `<canvas>`, calls `toBlob("image/png")`,
+  and always revokes the URL. Its dependencies (image, canvas, object URLs)
+  are injected for tests. No headless browser, no native image library, and
+  nothing fetched.
+  - Added the frontend exporter registry `frontendExporters` with a sentinel
+    test and a guard test (as in Task 1.0), so PNG must carry the marking
+    and the coverage note from `exportStamp`, through `toSvg`.
+  - Renamed the Milestone 4 save helper `downloadCsv` to `saveCsvFile`. It
+    only saves already-stamped CSV text, so it is not an exporter, and the
+    guard's naming rule flagged it.
+- Files: `frontend/src/features/export/png.ts` (+ test),
+  `frontend/src/features/export/exporters.ts` (+ test),
+  `frontend/src/features/export/ExportCsvButton.tsx` (+ test, rename only).
+- Tests:
+  - SVG size parsing;
+  - 1x and 2x canvas and draw sizes;
+  - the blob URL is revoked on success and on failure;
+  - the stamped SVG is passed through unchanged;
+  - a load failure gives a fixed error;
+  - the sentinel test, empty-stamp test, and guard for frontend exporters.
+
+  906 tests pass.
+- Built-app check: deferred to Task 5.1 and the completion gate, because the
+  export menu is what triggers PNG in the app.
+- New dependencies: none.
+- Golden files: none (F12: PNG is checked by signature and dimensions).
