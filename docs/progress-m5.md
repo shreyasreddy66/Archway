@@ -1,6 +1,6 @@
 # Milestone 5 Progress
 
-NEXT: 3.3 draw.io resources and icons
+NEXT: 3.4 draw.io edges and labels
 
 ## Run summary
 
@@ -250,5 +250,36 @@ NEXT: 3.3 draw.io resources and icons
   - the sentinel and empty-stamp registry tests for `toDrawio`.
 
   917 tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 3.3 — draw.io resources and icons
+
+- Summary: Every non-container box becomes an AWS 4 icon vertex (Task 3.1
+  styles), nested in the container the layout placed it in, with
+  parent-relative geometry (or at the page root, offset). It is written
+  after all containers so parents always precede children.
+  - Labels are HTML (`html=1`): name, type label, and a role line ("Shared:
+    <sub-system>", "Needs a sub-system tag", or "Tags unreadable"), each
+    HTML-escaped and then XML-escaped.
+  - Container labels and the stamp cells are now HTML-escaped too. Without
+    that, a name such as `egis <vpc>` would have rendered as markup in
+    draw.io.
+  - `roleStyle`: context is muted with `opacity=55`; shared gets a dashed
+    `#4A4A4A` outline at width 2, replacing the icon's `strokeColor=none`.
+  - Group nodes (Auto Scaling, EKS) are container-styled cells. Their
+    members keep their layout parent (the subnet), exactly as the canvas
+    draws them, so they are not reparented into the group.
+- Files: `shared/src/export/drawio.ts` (+ test).
+- Tests:
+  - exactly one cell per view node;
+  - resource parent and relative geometry;
+  - AWS 4 shape and HTML label;
+  - shared and context styles;
+  - a shared label with `&` double-escaped;
+  - balanced XML;
+  - the container-label assertion updated for the intended HTML escaping.
+
+  919 tests pass.
 - New dependencies: none.
 - Golden files: none.

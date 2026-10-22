@@ -251,7 +251,7 @@ Tests to add:
 - Relative coordinates.
 - Stable IDs.
 
-#### [ ] Task 3.3 — draw.io resources and icons (45 min)
+#### [x] Task 3.3 — draw.io resources and icons (45 min)
 
 Add resource vertices inside their containers with the Task 3.1 AWS 4
 styles and labels (name plus type). Group nodes become containers of their

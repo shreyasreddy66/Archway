@@ -31,19 +31,57 @@ export const diagramOrigin = (stamp: ExportStamp): Readonly<{ x: number; y: numb
     drawioPage.padding,
 });
 
+/**
+ * A vertex cell. Every style sets `html=1`, so `value` must already be
+ * HTML-escaped; it is XML-escaped again here as an attribute.
+ */
 const vertex = (id: string, value: string, style: string, parent: string, x: number, y: number, width: number, height: number): string =>
   `<mxCell id="${escapeXml(id)}" value="${escapeXml(value)}" style="${escapeXml(style)}" vertex="1" parent="${escapeXml(parent)}"><mxGeometry x="${n(x)}" y="${n(y)}" width="${n(width)}" height="${n(height)}" as="geometry"/></mxCell>`;
 
 /**
- * A container cell: nested inside its parent container with parent-relative
- * geometry, or at the page root offset by the marking rows.
+ * View roles in draw.io terms, matching the canvas: context is muted, shared
+ * resources get a dashed dark outline (decision F1).
  */
-const containerCell = (box: ExportBox, origin: Readonly<{ x: number; y: number }>, placed: ReadonlySet<string>): string => {
+export const roleStyle = (style: string, entry: ViewEntry | undefined): string => {
+  if (entry?.role === "context") {
+    return `${style}opacity=55;`;
+  }
+  if (entry?.role === "shared") {
+    return `${style.replace("strokeColor=none;", "")}strokeColor=#4A4A4A;strokeWidth=2;dashed=1;`;
+  }
+  return style;
+};
+
+/** An HTML label (the styles set `html=1`): escaped name, type, and any role line. */
+const resourceLabel = (input: DrawioExportInput, box: ExportBox): string => {
+  const entry = input.roles?.get(box.node.id);
+  const extra =
+    entry?.role === "shared" && entry.subsystem !== undefined
+      ? `Shared: ${entry.subsystem}`
+      : entry?.flag === "needs-subsystem-tag"
+        ? "Needs a sub-system tag"
+        : entry?.flag === "tags-unreadable"
+          ? "Tags unreadable"
+          : undefined;
+  return [box.node.name, input.typeLabel(box.node.type), ...(extra === undefined ? [] : [extra])].map(escapeXml).join("<br>");
+};
+
+/**
+ * A cell nested inside its parent container with parent-relative geometry,
+ * or at the page root offset by the marking rows.
+ */
+const placedCell = (
+  box: ExportBox,
+  value: string,
+  style: string,
+  origin: Readonly<{ x: number; y: number }>,
+  placed: ReadonlySet<string>,
+): string => {
   const nested = box.parentId !== undefined && placed.has(box.parentId);
   return vertex(
     drawioCellId(box.node.id),
-    box.node.name,
-    drawioStyleFor(box.node),
+    value,
+    style,
     nested && box.parentId !== undefined ? drawioCellId(box.parentId) : "1",
     nested ? box.relativeX : origin.x + box.x,
     nested ? box.relativeY : origin.y + box.y,
@@ -64,12 +102,12 @@ const stampCells = (stamp: ExportStamp, width: number, bottomY: number): Readonl
   const noteY = marking === undefined ? 0 : drawioPage.markingHeight;
   return {
     top: [
-      ...(marking === undefined ? [] : [vertex("marking-top", marking.text, markingStyle, "1", 0, 0, width, drawioPage.markingHeight)]),
+      ...(marking === undefined ? [] : [vertex("marking-top", escapeXml(marking.text), markingStyle, "1", 0, 0, width, drawioPage.markingHeight)]),
       ...(stamp.coverageNote === undefined
         ? []
-        : [vertex("coverage-note", stamp.coverageNote, noteStyle, "1", drawioPage.padding, noteY, width - 2 * drawioPage.padding, drawioPage.noteHeight)]),
+        : [vertex("coverage-note", escapeXml(stamp.coverageNote), noteStyle, "1", drawioPage.padding, noteY, width - 2 * drawioPage.padding, drawioPage.noteHeight)]),
     ],
-    bottom: marking === undefined ? [] : [vertex("marking-bottom", marking.text, markingStyle, "1", 0, bottomY, width, drawioPage.markingHeight)],
+    bottom: marking === undefined ? [] : [vertex("marking-bottom", escapeXml(marking.text), markingStyle, "1", 0, bottomY, width, drawioPage.markingHeight)],
   };
 };
 
@@ -92,8 +130,15 @@ export const toDrawio = (input: DrawioExportInput): string => {
   const placed = new Set<string>();
   const cells: string[] = [];
   for (const box of containers) {
-    cells.push(containerCell(box, origin, placed));
+    cells.push(placedCell(box, escapeXml(box.node.name), roleStyle(drawioStyleFor(box.node), input.roles?.get(box.node.id)), origin, placed));
     placed.add(box.node.id);
+  }
+  // Resources after every container, inside the container the layout placed them in.
+  const resources = input.geometry.boxes.filter((box) => !drawioContainerTypes.includes(box.node.type));
+  for (const box of resources) {
+    cells.push(
+      placedCell(box, resourceLabel(input, box), roleStyle(drawioStyleFor(box.node), input.roles?.get(box.node.id)), origin, placed),
+    );
   }
   return [
     '<mxfile host="aws-diagrammer" type="device">',

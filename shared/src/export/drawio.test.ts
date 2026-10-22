@@ -76,7 +76,8 @@ describe("toDrawio containers", () => {
     const xml = toDrawio(input());
     expect([region, vpc, az, subnet].map((id) => attribute(cellFor(xml, id) ?? "", "parent"))).toEqual(["1", region, vpc, az]);
     expect(cellFor(xml, subnet)).toContain('<mxGeometry x="10" y="50" width="300" height="200" as="geometry"/>');
-    expect(cellFor(xml, vpc)).toContain('value="egis &lt;vpc&gt;"');
+    // Labels are HTML (html=1): escaped once for HTML, then again for the XML attribute.
+    expect(cellFor(xml, vpc)).toContain('value="egis &amp;lt;vpc&amp;gt;"');
     expect([region, vpc, az, subnet].every((id) => (cellFor(xml, id) ?? "").includes("container=1;"))).toBe(true);
   });
 
@@ -91,5 +92,32 @@ describe("toDrawio containers", () => {
     const shuffled = exportGeometry(shuffledGraph(drawioView), [...drawioBoxes].reverse(), []);
     expect(toDrawio(input({ geometry: shuffled }))).toBe(toDrawio(input()));
     expect(cellFor(toDrawio(input()), region)).toBeDefined();
+  });
+});
+
+describe("toDrawio resources", () => {
+  const roles = new Map([
+    [web, { id: web, role: "shared" as const, subsystem: "Imagery & Co" }],
+    [subnet, { id: subnet, role: "context" as const }],
+  ]);
+
+  test("every view node has exactly one cell, resources inside their container", () => {
+    const xml = toDrawio(input());
+    for (const entry of drawioView.nodes) {
+      expect(cells(xml).filter((cell) => attribute(cell, "id") === entry.id)).toHaveLength(1);
+    }
+    expect(attribute(cellFor(xml, web) ?? "", "parent")).toBe(subnet);
+    expect(cellFor(xml, web)).toContain('<mxGeometry x="20" y="40" width="168" height="72" as="geometry"/>');
+    expect(cellFor(xml, web)).toContain("shape=mxgraph.aws4.instance2;");
+    expect(cellFor(xml, web)).toContain('value="web&lt;br&gt;ec2:instance"');
+  });
+
+  test("styles shared and context roles and labels the shared sub-system, escaped", () => {
+    const xml = toDrawio(input({ roles }));
+    expect(cellFor(xml, web)).toContain("strokeColor=#4A4A4A;strokeWidth=2;dashed=1;");
+    expect(cellFor(xml, web)).not.toContain("strokeColor=none;");
+    expect(cellFor(xml, web)).toContain("Shared: Imagery &amp;amp; Co");
+    expect(cellFor(xml, subnet)).toContain("opacity=55;");
+    expect(balancedXml(xml)).toBe(true);
   });
 });
