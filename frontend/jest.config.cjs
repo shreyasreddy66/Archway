@@ -14,6 +14,8 @@ module.exports = {
     // Jest loads the equivalent .mjs builds instead.
     "^@xyflow/react$": "<rootDir>/../node_modules/@xyflow/react/dist/esm/index.mjs",
     "^@xyflow/system$": "<rootDir>/../node_modules/@xyflow/system/dist/esm/index.mjs",
+    // pptxgenjs's ESM build has the same problem; its CommonJS build is equivalent.
+    "^pptxgenjs$": "<rootDir>/../node_modules/pptxgenjs/dist/pptxgen.cjs.js",
   },
   rootDir: ".",
   setupFilesAfterEnv: ["<rootDir>/src/test/setup.ts"],

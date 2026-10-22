@@ -296,7 +296,7 @@ Tests to add:
 
 ### 4. PowerPoint
 
-#### [ ] Task 4.1 — PPTX with pptxgenjs (55 min)
+#### [x] Task 4.1 — PPTX with pptxgenjs (55 min)
 
 Add `pptxgenjs` (new dependency: the spec names it, it is MIT licensed, and
 it works offline once installed). Generate one 16:9 slide per exported view.

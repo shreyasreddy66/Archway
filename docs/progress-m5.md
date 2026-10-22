@@ -1,6 +1,6 @@
 # Milestone 5 Progress
 
-NEXT: 4.1 PPTX with pptxgenjs
+NEXT: 5.1 Export menu
 
 ## Run summary
 
@@ -337,3 +337,46 @@ NEXT: 4.1 PPTX with pptxgenjs
   passing. 927 tests pass.
 - New dependencies: none.
 - Golden files: none (the draw.io golden comes in Task 6.1).
+
+### Task 4.1 — PPTX with pptxgenjs
+
+- Summary: Added `toPptx({ slides, stamp, notes })` (frontend), a 16:9 deck
+  with one slide per exported view. Each slide has:
+  - the marking as header and footer bars (configured fill,
+    contrast-picked text);
+  - the coverage note under the header when the scan was partial;
+  - the view title;
+  - the diagram as an embedded PNG (from `toPng`), fitted between header
+    and footer with its aspect ratio kept;
+  - speaker notes.
+
+  Images are always `data:` URIs, so pptxgenjs never loads a path or URL.
+  `toPptx` is registered in `frontendExporters`; the registry test unpacks
+  the deck and checks every slide's XML for the sentinel marking and
+  coverage note. The test helpers (`blobBytes`, `unpack`, a runtime-resolved
+  `JSZip`) live in `pptxTestSupport.ts`, which only tests import.
+- New dependencies:
+  - **`pptxgenjs@4.0.1`** (frontend, exact): the spec names it for
+    PowerPoint export. MIT licensed, works offline, no native modules.
+    Audited: its only network code is the browser path-image loader, which
+    this exporter never uses (F6a).
+  - **`jszip@3.10.2`** (frontend dev dependency, exact): already installed
+    by pptxgenjs; declared so tests can unpack decks.
+- Files: `frontend/src/features/export/pptx.ts` (+ test),
+  `frontend/src/features/export/pptxTestSupport.ts`,
+  `frontend/src/features/export/exporters.ts` (+ test),
+  `frontend/jest.config.cjs` (maps `pptxgenjs` to its CJS build),
+  `frontend/package.json`, `package-lock.json`, `docs/DECISIONS.md` (F6a).
+- Tests:
+  - two views give two slides, each with the marking twice, the coverage
+    note, the title, a picture, and the configured color;
+  - the PNG is embedded under `ppt/media`;
+  - no relationship has `TargetMode="External"`;
+  - speaker notes are present;
+  - an empty stamp adds nothing;
+  - generation runs with `XMLHttpRequest` and `fetch` replaced by throwing
+    stubs;
+  - the registry sentinel and empty-stamp tests for `toPptx`.
+
+  932 tests pass.
+- Golden files: none yet (slide-XML golden in Task 6.1, F12).

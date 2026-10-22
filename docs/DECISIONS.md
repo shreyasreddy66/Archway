@@ -998,3 +998,20 @@ as a router). Declared stubs use the plain fallback box.
 **Reason:** The spec requires draw.io's built-in AWS library, and nothing
 may load from the network. A wrong shape name degrades only the icon. The
 completion gate's manual draw.io check verifies the names.
+
+### F6a — pptxgenjs 4.0.1 and how it is kept offline (PROVISIONAL – review)
+
+**Decision:**
+- `pptxgenjs@4.0.1` (MIT, exact pin) is a frontend dependency.
+- Its only network code is the browser `XMLHttpRequest` path that loads
+  images given by `path`. The exporter passes every image as a `data:` URI,
+  and a test replaces `XMLHttpRequest` and `fetch` with throwing stubs while
+  generating decks.
+- `jszip@3.10.2`, already installed by pptxgenjs, is declared as a frontend
+  dev dependency for tests that unpack decks.
+- Jest maps `pptxgenjs` to its CommonJS build, as for React Flow, because
+  its ESM build uses `.js` without `"type": "module"`.
+- Slides use the 16:9 wide layout with the diagram as a PNG (F6).
+
+**Reason:** The spec names pptxgenjs. Data-URI images keep exports offline
+and standalone. The 4.x line is current and needs no native modules.
