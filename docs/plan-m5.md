@@ -172,7 +172,7 @@ Files to create:
 
 ### 2. SVG and PNG
 
-#### [ ] Task 2.1 — SVG exporter with inlined icons (55 min)
+#### [x] Task 2.1 — SVG exporter with inlined icons (55 min)
 
 Add a pure `toSvg(view, geometry, roles, stamp, icons)`:
 

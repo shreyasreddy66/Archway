@@ -1,6 +1,6 @@
 # Milestone 5 Progress
 
-NEXT: 2.1 SVG exporter with inlined icons
+NEXT: 2.2 PNG at 1x and 2x in the browser
 
 ## Run summary
 
@@ -111,3 +111,44 @@ NEXT: 2.1 SVG exporter with inlined icons
   890 tests pass.
 - New dependencies: none.
 - Golden files: none (`minimal-network-layout.json` still matches).
+
+### Task 2.1 — SVG exporter with inlined icons
+
+- Summary: Added shared `toSvg({ geometry, roles, stamp, icons, iconFor,
+  typeLabel })`, which returns a standalone SVG document:
+  - containers with the canvas's stroke colors and dash styles;
+  - resources with inlined icons (each bundled icon once as a
+    `data:image/svg+xml` image in `<defs>`, referenced with `<use>`, F2),
+    names, type labels, the shared sub-system label, and flag text;
+  - edges as polylines from the ELK routes, with arrowheads, labels, and
+    dashes for declared edges;
+  - context resources at 0.55 opacity;
+  - the marking as top and bottom rows in the configured color with
+    contrast-picked text (F4), and the coverage note below the top marking
+    (F8);
+  - XML-escaped text, a system font stack (F5), and deterministic output.
+
+  The icon file and type-label functions are injected, so `shared` stays
+  free of frontend code. The frontend `loadIcons` fetches the needed icons
+  from the app's own `/assets/aws/` and skips responses that are not SVG.
+  `toSvg` is registered and passes the decorate-export sentinel test.
+- Files: `shared/src/export/svg.ts` (+ test),
+  `shared/src/export/exporters.ts` (adds `sampleGeometry` and the `toSvg`
+  entry), `shared/src/index.ts`,
+  `frontend/src/features/export/icons.ts` (+ test),
+  `frontend/src/features/export/svgExport.test.ts`.
+- Tests:
+  - stamp placement and order;
+  - nothing added for an empty stamp;
+  - escaping;
+  - one inlined copy per icon;
+  - no URLs other than the `w3.org` namespace, and no external `href`;
+  - dashed declared edges with exact points, roles, and flags;
+  - deterministic under shuffled input;
+  - the icon loader requests only same-origin files and skips non-SVG;
+  - the ArcGIS fixture laid out with the real ELK and the real bundled
+    icons gives an SVG that parses with `DOMParser`, without errors.
+
+  900 tests pass.
+- New dependencies: none.
+- Golden files: none yet (the SVG golden comes in Task 6.1).

@@ -1,0 +1,91 @@
+import { describe, expect, test } from "@jest/globals";
+
+import type { Graph } from "../schema/scan.js";
+import type { ViewEntry } from "../subsystems/subsystemView.js";
+import { ec2Arn, edge, node, shuffledGraph } from "../test/graphFixture.js";
+import { rulesWith } from "../test/rulesFixture.js";
+import { exportStamp } from "./exportStamp.js";
+import { edgeLayoutId, exportGeometry, type LayoutBox } from "./geometry.js";
+import { escapeXml, toSvg, type SvgExportInput } from "./svg.js";
+
+const region = "region:aws-us-gov:us-gov-west-1";
+const subnet = ec2Arn("subnet/subnet-a");
+const web = ec2Arn("instance/i-web");
+const db = ec2Arn("instance/i-db");
+const view: Graph = {
+  nodes: [
+    node({ id: region, type: "container:region", name: "us-gov-west-1" }),
+    node({ id: subnet, type: "ec2:subnet", name: "app <subnet>", parentId: region, attrs: { mapPublicIpOnLaunch: false } }),
+    node({ id: web, type: "ec2:instance", name: 'web "01" & co', parentId: subnet }),
+    node({ id: db, type: "ec2:instance", name: "db", parentId: subnet }),
+  ],
+  edges: [edge(web, db, "connects-to", "declared"), { ...edge(subnet, db, "route"), label: "0.0.0.0/0" }],
+};
+const boxes: LayoutBox[] = [
+  { id: region, x: 0, y: 0, width: 600, height: 300 },
+  { id: subnet, x: 20, y: 40, width: 500, height: 200, parentId: region },
+  { id: web, x: 10, y: 40, width: 168, height: 72, parentId: subnet },
+  { id: db, x: 300, y: 40, width: 168, height: 72, parentId: subnet },
+];
+const routes = [
+  { id: edgeLayoutId(edge(web, db, "connects-to", "declared")), points: [{ x: 198, y: 156 }, { x: 330, y: 156 }] },
+];
+const icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M0 0h48v48H0z" fill="#ed7100"/></svg>';
+const marked = { ...rulesWith(), markings: { enabled: true, text: "UNCLASSIFIED//FOUO", color: "#007a33" } };
+const denied = [{ service: "lambda", region: "us-gov-west-1", code: "access-denied" as const, message: "denied" }];
+
+const input = (overrides: Partial<SvgExportInput> = {}): SvgExportInput => ({
+  geometry: exportGeometry(view, boxes, routes),
+  stamp: exportStamp(marked, denied),
+  icons: new Map([["ec2-instance.svg", icon]]),
+  iconFor: (entry) => (entry.type === "ec2:instance" ? "ec2-instance.svg" : undefined),
+  typeLabel: (type) => (type === "ec2:instance" ? "EC2 instance" : type),
+  ...overrides,
+});
+
+describe("toSvg", () => {
+  test("stamps the marking top and bottom and the coverage note below the top marking", () => {
+    const svg = toSvg(input());
+    expect(svg.split("UNCLASSIFIED//FOUO")).toHaveLength(3);
+    expect(svg.indexOf("marking-top")).toBeLessThan(svg.indexOf("coverage-note"));
+    expect(svg.indexOf("coverage-note")).toBeLessThan(svg.indexOf('class="diagram"'));
+    expect(svg).toContain("Partial scan. Not scanned: lambda: us-gov-west-1 (access denied)");
+    expect(svg).toContain('fill="#ffffff" font-size="14" font-weight="bold"');
+  });
+
+  test("an empty stamp adds no marking or note", () => {
+    const svg = toSvg(input({ stamp: exportStamp(rulesWith(), []) }));
+    expect(svg).not.toContain("marking");
+    expect(svg).not.toContain("coverage-note");
+  });
+
+  test("escapes names and inlines each icon once, with no remote references", () => {
+    const svg = toSvg(input());
+    expect(svg).toContain("web &quot;01&quot; &amp; co");
+    expect(svg).toContain("app &lt;subnet&gt;");
+    expect(svg.split("data:image/svg+xml").length - 1).toBe(1);
+    expect(svg.split('href="#icon-ec2-instance-svg"').length - 1).toBe(2);
+    expect((svg.match(/https?:\/\/[^"\s]+/gu) ?? []).filter((url) => !url.startsWith("http://www.w3.org/"))).toEqual([]);
+    expect(svg).not.toMatch(/href="(?!data:|#)/u);
+  });
+
+  test("draws declared edges dashed with an arrow, labels, and roles", () => {
+    const roles = new Map<string, ViewEntry>([
+      [web, { id: web, role: "member", flag: "needs-subsystem-tag" }],
+      [db, { id: db, role: "shared", subsystem: "Imagery" }],
+      [subnet, { id: subnet, role: "context" }],
+    ]);
+    const svg = toSvg(input({ roles }));
+    // Points are in diagram coordinates; the diagram group carries the page offset.
+    expect(svg).toMatch(/<polyline points="198,156 330,156" fill="none" stroke="#7d8998" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url\(#arrow\)"\/>/u);
+    expect(svg).toContain("Needs a sub-system tag");
+    expect(svg).toContain(">Imagery</text>");
+    expect(svg).toMatch(/class="container" data-id="[^"]*subnet-a" opacity="0.55"/u);
+  });
+
+  test("is deterministic", () => {
+    const shuffled = exportGeometry(shuffledGraph(view), [...boxes].reverse(), routes);
+    expect(toSvg(input({ geometry: shuffled }))).toBe(toSvg(input()));
+    expect(escapeXml(`a<b>&"c'`)).toBe("a&lt;b&gt;&amp;&quot;c&apos;");
+  });
+});

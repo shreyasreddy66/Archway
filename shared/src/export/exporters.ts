@@ -5,7 +5,9 @@ import { unassigned } from "../subsystems/unassigned.js";
 import { deriveTagKeys } from "../schema/rulesConfig.js";
 import { toCsv } from "./csv.js";
 import { exportStamp } from "./exportStamp.js";
+import { exportGeometry, type ExportGeometry } from "./geometry.js";
 import { inventoryCsv } from "./inventory.js";
+import { toSvg } from "./svg.js";
 
 /** What every registered exporter is run against in the decoration tests. */
 export type ExporterSample = Readonly<{
@@ -23,6 +25,14 @@ export type RegisteredExporter = Readonly<{
   /** Runs the exporter on a sample, decorating through `exportStamp` as production code does. */
   run: (sample: ExporterSample) => string;
 }>;
+
+/** A simple stacked geometry for the sample graph: enough for diagram exporters to draw it. */
+export const sampleGeometry = (graph: Graph): ExportGeometry =>
+  exportGeometry(
+    graph,
+    graph.nodes.map((node, index) => ({ id: node.id, x: 0, y: index * 90, width: 200, height: 72 })),
+    [],
+  );
 
 /**
  * Every exporter in `shared`. A test runs each one with sentinel markings and
@@ -51,5 +61,18 @@ export const sharedExporters: readonly RegisteredExporter[] = [
         sortUnassignedRows(unassignedRows(graph, unassigned(graph, deriveTagKeys(rules), rules), "both")),
         exportStamp(rules, warnings),
       ),
+  },
+  {
+    name: "toSvg",
+    format: "svg",
+    markingTopAndBottom: true,
+    run: ({ graph, rules, warnings }) =>
+      toSvg({
+        geometry: sampleGeometry(graph),
+        stamp: exportStamp(rules, warnings),
+        icons: new Map(),
+        iconFor: () => undefined,
+        typeLabel: (type) => type,
+      }),
   },
 ];
