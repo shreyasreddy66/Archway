@@ -150,7 +150,7 @@ Tests to add:
 - Contrast is at least 4.5:1.
 - Switching rules files updates the banners without remounting the canvas.
 
-#### [ ] Task 1.2 — Absolute export geometry and edge routes (55 min)
+#### [x] Task 1.2 — Absolute export geometry and edge routes (55 min)
 
 Keep ELK edge sections in the layout result and add a pure
 `exportGeometry(view, layout)`:

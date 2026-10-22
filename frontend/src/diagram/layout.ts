@@ -149,6 +149,39 @@ const flattenLayout = (
 // The bundled build runs in-thread, so there is no worker to terminate.
 const defaultLayout: ElkLayout = (graph) => new ELK().layout(graph);
 
+export type LayoutEdgeRoute = Readonly<{ id: string; points: ReadonlyArray<Readonly<{ x: number; y: number }>> }>;
+
+/** Every edge route in the laid-out tree, start point, bend points, then end point. */
+const collectRoutes = (node: ElkNode): LayoutEdgeRoute[] => [
+  ...(node.edges ?? []).flatMap((edge): LayoutEdgeRoute[] =>
+    (edge.sections ?? []).slice(0, 1).map((section) => ({
+      id: edge.id,
+      points: [section.startPoint, ...(section.bendPoints ?? []), section.endPoint].map((point) => ({
+        x: round(point.x),
+        y: round(point.y),
+      })),
+    })),
+  ),
+  ...(node.children ?? []).flatMap(collectRoutes),
+];
+
+/**
+ * The layout plus edge routes in absolute (root) coordinates, for exports
+ * (Milestone 5 Task 1.2). Node positions are the same as
+ * `layoutNetworkGraph`'s; only the JSON edge-coordinate mode differs.
+ */
+export const layoutForExport = async (
+  graph: Graph,
+  layout: ElkLayout = defaultLayout,
+): Promise<Readonly<{ nodes: LayoutNode[]; routes: LayoutEdgeRoute[] }>> => {
+  const elkGraph = toElkGraph(graph);
+  const result = await layout({ ...elkGraph, layoutOptions: { ...elkGraph.layoutOptions, "elk.json.edgeCoords": "ROOT" } });
+  return {
+    nodes: flattenLayout(result, undefined).sort((left, right) => left.id.localeCompare(right.id)),
+    routes: collectRoutes(result).sort((left, right) => left.id.localeCompare(right.id)),
+  };
+};
+
 export const layoutNetworkGraph = async (
   graph: Graph,
   layout: ElkLayout = defaultLayout,

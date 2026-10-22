@@ -77,3 +77,5 @@ export { complianceText, inventoryCsv, inventoryHeader, inventoryRows, tagsText 
 export { sharedExporters } from "./export/exporters.js";
 export type { ExporterSample, RegisteredExporter } from "./export/exporters.js";
 export { contrastRatio, markingTextColor, relativeLuminance } from "./export/markingColors.js";
+export { edgeLayoutId, exportGeometry } from "./export/geometry.js";
+export type { ExportBox, ExportEdge, ExportGeometry, LayoutBox, LayoutRoute, Point } from "./export/geometry.js";

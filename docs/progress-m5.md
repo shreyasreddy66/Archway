@@ -1,6 +1,6 @@
 # Milestone 5 Progress
 
-NEXT: 1.2 Absolute export geometry and edge routes
+NEXT: 2.1 SVG exporter with inlined icons
 
 ## Run summary
 
@@ -78,3 +78,36 @@ NEXT: 1.2 Absolute export geometry and edge routes
   884 tests pass.
 - New dependencies: none.
 - Golden files: none.
+
+### Task 1.2 — Absolute export geometry and edge routes
+
+- Summary:
+  - `layoutForExport(graph)` in `frontend/src/diagram/layout.ts` runs the
+    same ELK graph with `elk.json.edgeCoords: ROOT` and returns the node
+    boxes (identical to `layoutNetworkGraph`) plus each edge's route (start,
+    bend points, end), rounded like the node geometry. It is keyed by the
+    canvas edge ID.
+  - Shared `exportGeometry(view, boxes, routes)` gives:
+    - absolute boxes, with the parent-relative position kept for nesting
+      formats;
+    - depth and z-order (parents first, then by ID);
+    - edge polylines;
+    - the diagram's width and height.
+
+    Nodes without a box, such as hidden group members, are left out, as on
+    the canvas (F1).
+  - `layoutNetworkGraph`, `toElkGraph`, and the layout golden are unchanged.
+- Files: `shared/src/export/geometry.ts` (+ test), `shared/src/index.ts`,
+  `frontend/src/diagram/layout.ts` (+ test).
+- Tests:
+  - absolute positions through three levels, plus relative positions;
+  - z-order and dropping unplaced nodes;
+  - routes attached by edge ID, and empty points without a route;
+  - the bounding box;
+  - deterministic under shuffling;
+  - with the real ELK, the export layout matches the canvas layout, and a
+    route starts on the source box and ends on the target box.
+
+  890 tests pass.
+- New dependencies: none.
+- Golden files: none (`minimal-network-layout.json` still matches).

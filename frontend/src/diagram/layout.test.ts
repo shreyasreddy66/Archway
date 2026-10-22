@@ -1,12 +1,12 @@
 import { describe, expect, test } from "@jest/globals";
-import { externalContainerId, scanSchema, withDeclaredDependencies, type Graph } from "@aws-diagrammer/shared";
+import { edgeLayoutId, exportGeometry, externalContainerId, scanSchema, withDeclaredDependencies, type Graph } from "@aws-diagrammer/shared";
 import type { ElkNode } from "elkjs";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { fixtureRules } from "../test/rulesFixture.js";
-import { layoutNetworkGraph, toElkGraph, type ElkLayout } from "./layout.js";
+import { layoutForExport, layoutNetworkGraph, toElkGraph, type ElkLayout } from "./layout.js";
 
 const currentDirectory = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = resolve(currentDirectory, "../../..");
@@ -213,5 +213,39 @@ describe("deterministic ELK layout adapter", () => {
 
   test("keeps the Milestone 1 root options when there is no external container", async () => {
     expect(toElkGraph(await loadGraph()).layoutOptions?.["elk.partitioning.activate"]).toBeUndefined();
+  });
+
+  test("export layout keeps the canvas positions and adds absolute edge routes that touch both ends", async () => {
+    const base = await loadGraph();
+    const subnet = base.nodes.find((node) => node.type === "ec2:subnet");
+    const vpc = base.nodes.find((node) => node.type === "ec2:vpc");
+    if (subnet === undefined || vpc === undefined) {
+      throw new Error("fixture lacks a subnet or VPC");
+    }
+    const gateway = { ...subnet, id: "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:internet-gateway/igw-x", type: "ec2:internet-gateway", name: "igw-x", parentId: vpc.id };
+    const edge = { source: subnet.id, target: gateway.id, kind: "route" as const, origin: "discovered" as const, label: "0.0.0.0/0" };
+    const graph: Graph = { nodes: [...base.nodes, gateway], edges: [edge] };
+
+    const exported = await layoutForExport(graph);
+    expect(exported.nodes).toEqual(await layoutNetworkGraph(graph));
+    const route = exported.routes.find((entry) => entry.id === edgeLayoutId(edge));
+    expect(route?.points.length).toBeGreaterThanOrEqual(2);
+
+    const geometry = exportGeometry(graph, exported.nodes, exported.routes);
+    const box = (id: string) => geometry.boxes.find((entry) => entry.node.id === id);
+    const touches = (point: { x: number; y: number } | undefined, id: string): boolean => {
+      const target = box(id);
+      return (
+        point !== undefined &&
+        target !== undefined &&
+        point.x >= target.x - 1 &&
+        point.x <= target.x + target.width + 1 &&
+        point.y >= target.y - 1 &&
+        point.y <= target.y + target.height + 1
+      );
+    };
+    expect(touches(route?.points[0], subnet.id)).toBe(true);
+    expect(touches(route?.points.at(-1), gateway.id)).toBe(true);
+    expect(await layoutForExport({ nodes: [...graph.nodes].reverse(), edges: graph.edges })).toEqual(exported);
   });
 });
