@@ -1,6 +1,6 @@
 # Milestone 5 Progress
 
-NEXT: 3.1 AWS 4 shape mapping
+NEXT: 3.2 draw.io containers
 
 ## Run summary
 
@@ -184,3 +184,36 @@ NEXT: 3.1 AWS 4 shape mapping
   export menu is what triggers PNG in the app.
 - New dependencies: none.
 - Golden files: none (F12: PNG is checked by signature and dimensions).
+
+### Task 3.1 — AWS 4 shape mapping
+
+- Summary: Added shared `drawioStyleFor(node)` with draw.io's built-in
+  AWS 4 styles:
+  - group shapes (`shape=mxgraph.aws4.group`, `grIcon=…`,
+    `container=1`) for Region, VPC, and public and private subnets
+    (security-group style in AWS green or teal), plus Auto Scaling and EKS
+    node groups;
+  - dashed plain groups for AZs, the regional band, and the external box;
+  - AWS 4 resource and service icon styles (`shape=mxgraph.aws4.*`,
+    `resourceIcon` / `resIcon`) for every resource type, with category
+    fill colors, and the network load balancer variant;
+  - a plain dashed fallback for declared stubs.
+
+  `drawioContainerTypes` lists the types drawn as containers. No style holds
+  a URL, `image=`, or `data:`. New provisional decision **F3a**: the shape
+  names are unverified until opened in draw.io.
+- Files: `shared/src/export/drawioShapes.ts` (+ test), `shared/src/index.ts`,
+  `frontend/src/features/export/drawioCoverage.test.ts`,
+  `docs/DECISIONS.md` (F3a).
+- Tests:
+  - every container type is a container style;
+  - region and VPC group icons;
+  - the public/private subnet split and the network load balancer variant;
+  - resource and service shapes and the fallback;
+  - no URLs or images, and well-formed `key=value;` pairs;
+  - in the frontend, every canvas-supported type has an AWS 4 style except
+    `external:declared`.
+
+  911 tests pass.
+- New dependencies: none.
+- Golden files: none.

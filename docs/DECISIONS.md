@@ -981,3 +981,20 @@ goldens are byte-exact with CRLF (`-text`).
 **Reason:** Byte goldens must be deterministic on every machine. Comparing
 the parts that carry meaning still catches regressions in markings, the
 coverage note, and structure.
+
+## 2026-10-21 — Milestone 5 autonomous run
+
+### F3a — AWS 4 shape names are unverified until opened in draw.io (PROVISIONAL – review)
+
+**Decision:** The draw.io style table (`shared/src/export/drawioShapes.ts`)
+uses AWS 4 library shape names as they appear in draw.io's sidebar, for
+example `instance2`, `application_load_balancer`, `resourceIcon` with
+`resIcon=eks`, and `group_vpc2`. The agent could not open draw.io, so
+shapes the library does not have would show as blank boxes, but would still
+be editable and still labelled. External route stubs reuse the nearest AWS 4
+shape (a carrier gateway is drawn as an internet gateway, and local gateways
+as a router). Declared stubs use the plain fallback box.
+
+**Reason:** The spec requires draw.io's built-in AWS library, and nothing
+may load from the network. A wrong shape name degrades only the icon. The
+completion gate's manual draw.io check verifies the names.

@@ -217,7 +217,7 @@ Tests to add:
 
 ### 3. draw.io
 
-#### [ ] Task 3.1 — AWS 4 shape mapping (45 min)
+#### [x] Task 3.1 — AWS 4 shape mapping (45 min)
 
 Map every `supportedNodeTypes` entry to a draw.io built-in `mxgraph.aws4.*`
 style, including group shapes for Region, VPC, AZ, and subnets, with a

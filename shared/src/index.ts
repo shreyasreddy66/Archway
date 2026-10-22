@@ -81,3 +81,4 @@ export { edgeLayoutId, exportGeometry } from "./export/geometry.js";
 export type { ExportBox, ExportEdge, ExportGeometry, LayoutBox, LayoutRoute, Point } from "./export/geometry.js";
 export { escapeXml, toSvg } from "./export/svg.js";
 export type { SvgExportInput } from "./export/svg.js";
+export { drawioContainerTypes, drawioStyleFor, drawioStyledTypes, fallbackStyle } from "./export/drawioShapes.js";
