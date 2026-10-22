@@ -2,3 +2,5 @@
 fixtures/** text eol=lf
 # CSV goldens are byte-exact with CRLF line ends (decision E7); never convert them.
 fixtures/golden/*.csv -text
+# PowerPoint slide-XML goldens keep pptxgenjs's CRLF after the XML declaration; store them byte-exact.
+fixtures/golden/*.pptx-slide*.xml -text

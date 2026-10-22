@@ -78,18 +78,10 @@ multi-account aggregation, and Kubernetes internals.
 | 5. Exports and markings | Canvas markings, SVG, PNG, draw.io, PowerPoint, export menu, goldens for every format | ✅ Done, on fixtures (manual draw.io check pending) |
 | 6. Hardening and release | Layout pinning, fixture recorder, Playwright, offline release bundle | ⬜ Planned in [`docs/plan-m6.md`](docs/plan-m6.md), not started |
 
-**Branches** (nothing is pushed to a remote):
-
-```
-master          Milestones 1–3, plus the pre-M4 decision review
-m4-tags         master + Milestone 4
-m5-exports      m4-tags + Milestone 5   ← the latest code; start here
-```
-
-`m4-tags` and `m5-exports` are **stacked** and not yet merged into
-`master`. `m5-exports` contains everything. The older `m1-skeleton`,
-`m2-inventory`, and `m3-subsystems` branches are already in `master` and can
-be deleted.
+**Branches** (nothing is pushed to a remote): **`master` has everything**
+(Milestones 1–5 and this README); start there. The milestone branches
+(`m1-skeleton` … `m5-exports`) are fully merged into `master` and kept only
+as history. They are safe to delete.
 
 ---
 
@@ -413,7 +405,9 @@ the owner confirms it.
 
 - **Windows line endings.** `core.autocrlf` rewrites text files, and
   `.gitattributes` pins `fixtures/**` to LF. CSV goldens are `-text` because
-  CSV uses CRLF by design (decision E7). If a golden test fails right after a
+  CSV uses CRLF by design (decision E7). PowerPoint slide-XML goldens are
+  `-text` too, because pptxgenjs writes a CRLF after the XML declaration.
+  Any new golden with CRLF bytes needs the same treatment. If a golden test fails right after a
   fresh clone, check line endings first.
 - **Jest runs in jsdom, which has no `Blob.text()`, `Blob.arrayBuffer()`,
   `TextDecoder`, `ResizeObserver`, or canvas.** Use `FileReader`, the React
@@ -443,24 +437,23 @@ the owner confirms it.
 
 1. Read [`AGENTS.md`](AGENTS.md), then the spec's "Diagram rendering" section
    in [`docs/SPEC.md`](docs/SPEC.md).
-2. `git checkout m5-exports`, then `npm install` and `npm test`. Everything
+2. On `master`, run `npm install` and then `npm test`. Everything
    should be green offline.
 3. Skim the latest [`docs/progress-m5.md`](docs/progress-m5.md) run summary
    and the open `PROVISIONAL – review` items in
    [`docs/DECISIONS.md`](docs/DECISIONS.md).
 4. **Recommended next work, in order:**
-   1. **Merge** `m4-tags` and `m5-exports` into `master` once reviewed.
-   2. **Open the draw.io golden in draw.io** and fix any blank AWS 4 shapes
+   1. **Open the draw.io golden in draw.io** and fix any blank AWS 4 shapes
       (decision F3a).
-   3. **Run a real scan** of a non-production account with the
+   2. **Run a real scan** of a non-production account with the
       least-privilege policy, then compare the result with the fixtures.
       This is the biggest unknown.
-   4. **Layout clean-up:** tune ELK options, add edge routing and label
+   3. **Layout clean-up:** tune ELK options, add edge routing and label
       improvements, and pin the band to one side. Expect to regenerate every
       layout and export golden deliberately.
-   5. **Milestone 6** as planned: pinning, recorder, Playwright, release
+   4. **Milestone 6** as planned: pinning, recorder, Playwright, release
       bundle. Commit the stub server as part of the Playwright setup.
-   6. **Add a NACL collector** if NACLs stay in v1 scope.
+   5. **Add a NACL collector** if NACLs stay in v1 scope.
 
 ---
 
