@@ -7,6 +7,7 @@ import { toCsv } from "./csv.js";
 import { exportStamp } from "./exportStamp.js";
 import { exportGeometry, type ExportGeometry } from "./geometry.js";
 import { inventoryCsv } from "./inventory.js";
+import { toDrawio } from "./drawio.js";
 import { toSvg } from "./svg.js";
 
 /** What every registered exporter is run against in the decoration tests. */
@@ -74,5 +75,12 @@ export const sharedExporters: readonly RegisteredExporter[] = [
         iconFor: () => undefined,
         typeLabel: (type) => type,
       }),
+  },
+  {
+    name: "toDrawio",
+    format: "drawio",
+    markingTopAndBottom: true,
+    run: ({ graph, rules, warnings }) =>
+      toDrawio({ geometry: sampleGeometry(graph), stamp: exportStamp(rules, warnings), typeLabel: (type) => type }),
   },
 ];

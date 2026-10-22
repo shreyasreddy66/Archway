@@ -82,3 +82,5 @@ export type { ExportBox, ExportEdge, ExportGeometry, LayoutBox, LayoutRoute, Poi
 export { escapeXml, toSvg } from "./export/svg.js";
 export type { SvgExportInput } from "./export/svg.js";
 export { drawioContainerTypes, drawioStyleFor, drawioStyledTypes, fallbackStyle } from "./export/drawioShapes.js";
+export { containerBoxes, diagramOrigin, drawioCellId, drawioPage, toDrawio } from "./export/drawio.js";
+export type { DrawioExportInput } from "./export/drawio.js";

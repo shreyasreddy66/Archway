@@ -233,7 +233,7 @@ Tests to add:
 - Containers map to group styles.
 - Styles contain no URLs or `image=`.
 
-#### [ ] Task 3.2 — draw.io containers (45 min)
+#### [x] Task 3.2 — draw.io containers (45 min)
 
 Add the `toDrawio(...)` skeleton: an uncompressed `mxfile` / `diagram` /
 `mxGraphModel` with root cells and nested container cells (Region > VPC >
@@ -277,6 +277,11 @@ Tests to add:
 - Declared edges are dashed.
 
 #### [ ] Task 3.5 — draw.io markings and coverage note (40 min)
+
+(Adjusted during the run: the marking and coverage-note cells were built in
+Task 3.2, because the Task 1.0 registry guard refuses an exporter that is not
+registered and decorated, even between tasks. This task keeps locking and
+styling checks, `DOMParser` parsing, the no-URL test, and the shuffle test.)
 
 Add marking text cells above and below the diagram, filled with the marking
 color and locked, and the coverage note below the top marking, all from the

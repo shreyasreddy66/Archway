@@ -1,6 +1,6 @@
 # Milestone 5 Progress
 
-NEXT: 3.2 draw.io containers
+NEXT: 3.3 draw.io resources and icons
 
 ## Run summary
 
@@ -215,5 +215,40 @@ NEXT: 3.2 draw.io containers
     `external:declared`.
 
   911 tests pass.
+- New dependencies: none.
+- Golden files: none.
+
+### Task 3.2 — draw.io containers
+
+- Summary: Added shared `toDrawio({ geometry, roles, stamp, typeLabel })`, an
+  uncompressed `mxfile` / `diagram` / `mxGraphModel` document with root
+  cells `0` and `1`.
+  - Container nodes (Region, VPC, AZ, subnet, band, external box, and
+    Auto Scaling / EKS groups) become AWS 4 group cells (`container=1`).
+    Each is nested under its parent container with parent-relative geometry,
+    so moving a VPC in draw.io moves its contents. Root containers are
+    offset below the marking rows and coverage note.
+  - Cell IDs are the node IDs themselves (escaped): stable and unique. This
+    is simpler than the hash F9 proposed, and is noted for review.
+  - **Ahead of plan:** the marking (locked, colored top and bottom text
+    cells with contrast-picked text) and coverage-note cells, taken from the
+    stamp only, were added here. The Task 1.0 registry guard rejects an
+    unregistered or undecorated exporter, so `toDrawio` had to be registered
+    and pass the sentinel test as soon as it existed. The plan notes this;
+    Task 3.5 keeps the verification work.
+- Files: `shared/src/export/drawio.ts` (+ test),
+  `shared/src/export/exporters.ts` (registers `toDrawio`),
+  `shared/src/index.ts`, `docs/plan-m5.md` (note on 3.5).
+- Tests:
+  - uncompressed, balanced XML with the root cells;
+  - nesting Region > VPC > AZ > subnet with parent attributes and relative
+    geometry;
+  - escaping;
+  - every container is a container style;
+  - root offset with and without the stamp;
+  - stable IDs and deterministic output under shuffling;
+  - the sentinel and empty-stamp registry tests for `toDrawio`.
+
+  917 tests pass.
 - New dependencies: none.
 - Golden files: none.
