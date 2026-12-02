@@ -11,3 +11,5 @@ frontend/public/assets/calcite/
 
 # Vendored upstream packages (copied subsets live in frontend assets)
 vendor/
+# Internal stakeholder feedback; keep local
+docs/user-stories-se-feedback.md

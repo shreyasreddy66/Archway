@@ -1122,3 +1122,32 @@ simulates the API), not against a real account.
 
 **Reason:** The agent may not use real AWS. A mocked benchmark still guards
 concurrency and pagination regressions.
+
+## 2026-11-09 — Systems engineer feedback: scope changes
+
+Source: systems engineer feedback on the prototype. Decided by the project
+owner on 2026-11-09. `docs/SPEC.md` is not edited by agents, so these entries record
+the deviation until the owner updates the spec.
+
+### H1 — SQS, SNS, and EventBridge move into v1
+
+**Decision:** SQS queues, SNS topics, and EventBridge (event buses and rules)
+are in v1 scope, not phase 2. They are collected and drawn when in use.
+"In use" still needs a definition from the owner (see US-3.2); route tables
+do not reference these services, so the link has to come from another source,
+such as tags, resource policies, or targets.
+
+**Reason:** The systems engineer asked for messaging paths on the diagram.
+
+**Deviation from spec:** the "Scope" table lists these as phase 2. Each new
+collector needs its read-only commands added to `allowedCommands.ts`, its IAM
+actions declared, and `backend/policies/least-privilege.json` regenerated.
+
+### H2 — Kubernetes/EKS flows stay in phase 2
+
+**Decision:** EKS clusters and node groups stay drawn as a single box, as in
+v1. Ingress, web-tier, and namespace-level flows need the Kubernetes API and
+remain phase 2.
+
+**Reason:** Matches the spec. The systems engineer needs this as the
+migration progresses, not now.
