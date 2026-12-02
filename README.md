@@ -409,6 +409,12 @@ the owner confirms it.
   `-text` too, because pptxgenjs writes a CRLF after the XML declaration.
   Any new golden with CRLF bytes needs the same treatment. If a golden test fails right after a
   fresh clone, check line endings first.
+- **Lowercase drive letters on Windows.** A build started from `c:\…`
+  instead of `C:\…` used to bundle React twice, and the app went blank with
+  "Cannot read properties of null (reading 'useRef')".
+  `frontend/vite.config.ts` now sets `resolve.dedupe` for React, and a test
+  guards it. If you ever see that error, rebuild and check for duplicate
+  packages first.
 - **Jest runs in jsdom, which has no `Blob.text()`, `Blob.arrayBuffer()`,
   `TextDecoder`, `ResizeObserver`, or canvas.** Use `FileReader`, the React
   Flow test environment (`frontend/src/test/reactFlowEnvironment.ts`), and the
@@ -462,6 +468,7 @@ the owner confirms it.
 | Document | Use it for |
 | --- | --- |
 | [`docs/SPEC.md`](docs/SPEC.md) | What v1 must do. The source of truth. |
+| [`docs/SETUP.md`](docs/SETUP.md) | Step-by-step local setup against a real AWS account, with troubleshooting. |
 | [`AGENTS.md`](AGENTS.md) | Hard rules, stack, architecture rules, definition of done. |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Why things are the way they are (A1…G10), with status. |
 | `docs/plan-m1.md` … `docs/plan-m6.md` | Task-level plans; `[x]` marks done tasks. |
