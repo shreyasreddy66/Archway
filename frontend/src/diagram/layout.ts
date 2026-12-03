@@ -56,12 +56,17 @@ const rootPartition = (node: Node): Pick<ElkNode, "layoutOptions"> => ({
   layoutOptions: { "elk.partitioning.partition": node.type === externalContainerType ? "1" : "0" },
 });
 
+const subnetPadding = "[top=36,left=12,bottom=12,right=12]";
 /**
  * Region containers partition their children so the regional-services band
  * is always laid out last: along the Region's right edge in this left-to-right
  * layered layout (decision C5a).
  */
 const layoutOptionsFor = (node: Node, parentType: string | undefined): Pick<ElkNode, "layoutOptions"> => {
+  if (node.type === "ec2:subnet") {
+    // Room for the header (name and Public/Private badge) above the children (decision H3).
+    return { layoutOptions: { "elk.padding": subnetPadding } };
+  }
   if (node.type === "container:region") {
     return { layoutOptions: { "elk.partitioning.activate": "true" } };
   }

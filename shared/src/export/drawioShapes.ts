@@ -1,3 +1,4 @@
+import { subnetAccess } from "../nodeLabels.js";
 import type { Node } from "../schema/node.js";
 
 /**
@@ -97,7 +98,7 @@ export const drawioContainerTypes: readonly string[] = [
 
 /** The style key for a node: subnets split into public and private. */
 const styleKey = (node: Pick<Node, "type" | "attrs">): string =>
-  node.type === "ec2:subnet" ? (node.attrs.mapPublicIpOnLaunch === true ? "public-subnet" : "private-subnet") : node.type;
+  subnetAccess(node) === undefined ? node.type : `${subnetAccess(node)}-subnet`;
 
 /** Network load balancers use their own AWS 4 shape. */
 const variant = (node: Pick<Node, "type" | "attrs">): string | undefined =>

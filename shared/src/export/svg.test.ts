@@ -83,6 +83,28 @@ describe("toSvg", () => {
     expect(svg).toMatch(/class="container" data-id="[^"]*subnet-a" opacity="0.55"/u);
   });
 
+  test("labels subnets Public or Private and shows the instance ID under the name", () => {
+    const publicSubnet = ec2Arn("subnet/subnet-pub");
+    const named = ec2Arn("instance/i-0abc123");
+    const cueView: Graph = {
+      nodes: [
+        ...view.nodes.filter((entry) => entry.id !== web),
+        node({ id: publicSubnet, type: "ec2:subnet", name: "web-a", parentId: region, attrs: { mapPublicIpOnLaunch: true } }),
+        node({ id: named, type: "ec2:instance", name: "web-01", parentId: publicSubnet, attrs: { resourceId: "i-0abc123" } }),
+      ],
+      edges: [],
+    };
+    const cueBoxes: LayoutBox[] = [
+      ...boxes.filter((box) => box.id !== web),
+      { id: publicSubnet, x: 20, y: 250, width: 300, height: 120, parentId: region },
+      { id: named, x: 10, y: 40, width: 168, height: 72, parentId: publicSubnet },
+    ];
+    const svg = toSvg(input({ geometry: exportGeometry(cueView, cueBoxes, []) }));
+    expect(svg).toContain("web-a \u00b7 Public</text>");
+    expect(svg).toContain("app &lt;subnet&gt; \u00b7 Private</text>");
+    expect(svg).toContain(">web-01</text>");
+    expect(svg).toContain(">i-0abc123</text>");
+  });
   test("is deterministic", () => {
     const shuffled = exportGeometry(shuffledGraph(view), [...boxes].reverse(), routes);
     expect(toSvg(input({ geometry: shuffled }))).toBe(toSvg(input()));

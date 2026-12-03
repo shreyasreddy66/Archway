@@ -118,6 +118,20 @@ calcite-shell {
   color: var(--diagram-group-color, #7d8998);
 }
 
+/* Text cue on subnets: public versus private never relies on color alone. */
+.diagram-container__cue {
+  padding: 0 var(--calcite-spacing-xs);
+  border: 1px solid var(--diagram-group-color, #7d8998);
+  border-radius: 2px;
+  font-size: var(--calcite-font-size-xs);
+  font-weight: var(--calcite-font-weight-medium);
+  white-space: nowrap;
+}
+.diagram-resource__type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .diagram-container--container-region {
   --diagram-group-color: #00a4a6;
   border-style: dashed;

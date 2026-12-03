@@ -9,7 +9,7 @@ const ResourceNode = ({ data }: NodeProps<DiagramNode>) => (
     {data.icon === undefined ? null : <img src={data.icon} alt="" width={32} height={32} />}
     <div className="diagram-resource__text">
       <span className="diagram-resource__label">{data.label}</span>
-      <span className="diagram-resource__type">{data.typeLabel}</span>
+      <span className="diagram-resource__type">{data.secondary ?? data.typeLabel}</span>
       {data.role === "shared" && data.subsystem !== undefined ? (
         <span className="diagram-resource__subsystem">{data.subsystem}</span>
       ) : null}

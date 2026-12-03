@@ -1,4 +1,4 @@
-import { groupNodeTypes, type Graph, type Node, type ViewEntry } from "@aws-diagrammer/shared";
+import { groupNodeTypes, secondaryLine, subnetAccess, subnetAccessText, type Graph, type Node, type ViewEntry } from "@aws-diagrammer/shared";
 import { MarkerType, type Edge as FlowEdge, type Node as FlowNode } from "@xyflow/react";
 
 import { iconUrlFor } from "./awsIcons.js";
@@ -7,6 +7,10 @@ import type { LayoutNode } from "./layout.js";
 export type DiagramNodeData = {
   label: string;
   typeLabel: string;
+  /** The line under the name: the instance ID for EC2 instances, else the type label. */
+  secondary?: string;
+  /** "Public" or "Private" on subnets. */
+  cue?: string;
   variant: string;
   icon: string | undefined;
   /** Sub-system view role, flag, and the shared node's own sub-system (Task 3.5). */
@@ -88,8 +92,9 @@ export const typeLabelFor = (type: string): string =>
     : type);
 
 const variantFor = (node: Node): string => {
-  if (node.type === "ec2:subnet") {
-    return node.attrs.mapPublicIpOnLaunch === true ? "public-subnet" : "private-subnet";
+  const access = subnetAccess(node);
+  if (access !== undefined) {
+    return `${access}-subnet`;
   }
   return node.type.replace(":", "-");
 };
@@ -123,6 +128,9 @@ export const toFlowNodes = (
         return [];
       }
       const typeLabel = typeLabelFor(node.type);
+      const access = subnetAccess(node);
+      const cue = access === undefined ? undefined : subnetAccessText(access);
+      const secondary = secondaryLine(node, typeLabel);
       const isGroup = groupNodeTypes.includes(node.type);
       const memberCount = groups?.memberCounts.get(node.id);
       const entry = roles?.get(node.id);
@@ -153,13 +161,22 @@ export const toFlowNodes = (
           ariaLabel: `${
             isGroup && memberCount !== undefined
               ? `${typeLabel} ${node.name}, ${memberCount} instance${memberCount === 1 ? "" : "s"}`
-              : `${typeLabel} ${node.name}`
+              : `${typeLabel} ${node.name}${cue === undefined ? "" : `, ${cue.toLowerCase()}`}${secondary === typeLabel ? "" : `, ${secondary}`}`
           }${roleDescription(entry)}`,
           ...(entry === undefined ? {} : { className: `diagram-node--${entry.role}` }),
           focusable: true,
           draggable: false,
           connectable: false,
-          data: { label: node.name, typeLabel, variant: variantFor(node), icon: iconUrlFor(node), ...roleData, ...groupData },
+          data: {
+            label: node.name,
+            typeLabel,
+            secondary,
+            ...(cue === undefined ? {} : { cue }),
+            variant: variantFor(node),
+            icon: iconUrlFor(node),
+            ...roleData,
+            ...groupData,
+          },
         },
       ];
     })

@@ -9,6 +9,7 @@ const ContainerNode = ({ data }: NodeProps<DiagramNode>) => (
     <div className="diagram-container__header">
       {data.icon === undefined ? null : <img src={data.icon} alt="" width={24} height={24} />}
       <span className="diagram-container__label">{data.label}</span>
+      {data.cue === undefined ? null : <span className="diagram-container__cue">{data.cue}</span>}
     </div>
     <Handle type="source" position={Position.Right} className="diagram-handle" isConnectable={false} />
   </div>

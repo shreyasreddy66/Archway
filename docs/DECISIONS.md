@@ -1151,3 +1151,24 @@ remain phase 2.
 
 **Reason:** Matches the spec. The systems engineer needs this as the
 migration progresses, not now.
+
+### H3 — Subnet public/private cue and instance ID on EC2 boxes (PROVISIONAL – review)
+**Decision:** Subnet containers carry a text cue, "Public" or "Private", on the canvas
+(a badge in the header) and in every export (SVG, PNG and PowerPoint through the
+SVG, and draw.io, as "name · Public" in the container label). The existing
+green/teal color and fill stay as a second cue. EC2 instance boxes show the Name
+tag (or the instance ID when untagged) on line one and the instance ID on line two.
+When the name already is the instance ID, line two keeps the type label instead
+of repeating the ID. For instances, the ID takes the place of the type label.
+The rule that classifies a subnet is the one the canvas and exports already used
+(public when `mapPublicIpOnLaunch` is true); it now lives once in
+`shared/src/nodeLabels.ts` (`subnetAccess`). It does not read route tables, so a
+subnet with an Internet-gateway route but no auto-assign public IP shows as Private.
+**CSV:** unchanged. The `id` column is the instance ARN, which ends in the instance
+ID, and `name` is the Name tag. A separate subnet public/private column would
+add a column beyond the spec's list (spec, "Caching and exports"), and subnets are
+not inventory rows, so none was added. Owner to decide if a column is wanted.
+**Reason:** Systems engineer story: tell public from private placement and find
+the instance in the console. The cue is text, so it does not rely on color alone.
+**Layout change (owner approved):** the first browser check showed instances covering the subnet header, hiding the name and the cue. Subnet containers now get `elk.padding` top=36, left/right/bottom=12 in `frontend/src/diagram/layout.ts` (`layoutOptionsFor`). Subnets are taller and boxes below them shift; layout stays deterministic. `WRITE_GOLDEN=1` regenerated `arcgis-enterprise-maritime.svg`, `.drawio` and `.pptx-slide1.xml`; the only differences beyond the label changes are shifted coordinates and sizes.
+**Deviation from spec:** none. The node box stays 168x72.

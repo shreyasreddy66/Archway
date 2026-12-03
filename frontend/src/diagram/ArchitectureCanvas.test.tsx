@@ -78,6 +78,37 @@ afterEach(() => {
 });
 
 describe("flow model", () => {
+  test("gives subnets a text cue and EC2 instances their instance ID", async () => {
+    const graph = await loadGoldenGraph();
+    const subnet = graph.nodes.find((node) => node.type === "ec2:subnet");
+    const az = graph.nodes.find((node) => node.type === "container:availability-zone");
+    if (subnet === undefined || az === undefined) {
+      throw new Error("golden graph lacks a subnet and AZ");
+    }
+    const publicSubnet: Node = { ...subnet, id: `${subnet.id}-pub`, attrs: { ...subnet.attrs, mapPublicIpOnLaunch: true } };
+    const tagged = resource("arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-0abc", "ec2:instance", subnet.id, {
+      resourceId: "i-0abc",
+    });
+    const untagged = resource("arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/i-0def", "ec2:instance", subnet.id, {
+      resourceId: "i-0def",
+    });
+    const named: Node = { ...tagged, name: "web-01" };
+    const full = graphSchema.parse({ nodes: [...graph.nodes, publicSubnet, named, untagged], edges: [] });
+    const nodes = toFlowNodes(full, await layoutNetworkGraph(full, deterministicLayout));
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+
+    expect(byId.get(subnet.id)?.data.cue).toBe("Private");
+    expect(byId.get(subnet.id)?.ariaLabel).toBe("Subnet fixture-subnet, private");
+    expect(byId.get(publicSubnet.id)?.data.cue).toBe("Public");
+    expect(byId.get(publicSubnet.id)?.data.variant).toBe("public-subnet");
+    expect(byId.get(az.id)?.data.cue).toBeUndefined();
+    expect(byId.get(named.id)?.data.label).toBe("web-01");
+    expect(byId.get(named.id)?.data.secondary).toBe("i-0abc");
+    expect(byId.get(named.id)?.ariaLabel).toBe("EC2 instance web-01, i-0abc");
+    expect(byId.get(untagged.id)?.data.label).toBe("i-0def");
+    expect(byId.get(untagged.id)?.data.secondary).toBe("EC2 instance");
+  });
+
   test("maps parent IDs and deterministic positions into React Flow nodes", async () => {
     const graph = await loadGoldenGraph();
     const geometry = await layoutNetworkGraph(graph, deterministicLayout);
@@ -453,7 +484,7 @@ describe("ArchitectureCanvas", () => {
     render(<ArchitectureCanvas graph={withRouting(await loadGoldenGraph())} layout={deterministicLayout} />);
     await screen.findByText("fixture-subnet");
 
-    const subnet = screen.getByLabelText("Subnet fixture-subnet");
+    const subnet = screen.getByLabelText("Subnet fixture-subnet, private");
     const gateway = screen.getByLabelText("Internet gateway igw-fixture");
     expect(subnet.getAttribute("tabindex")).toBe("0");
     expect(gateway.getAttribute("tabindex")).toBe("0");

@@ -112,6 +112,25 @@ describe("toDrawio resources", () => {
     expect(cellFor(xml, web)).toContain('value="web&lt;br&gt;ec2:instance"');
   });
 
+  test("labels the subnet Public or Private and the instance with its ID", () => {
+    const withId: Graph = {
+      nodes: drawioView.nodes.map((entry) =>
+        entry.id === web ? { ...entry, name: "web-01", attrs: { resourceId: "i-0abc123" } } : entry,
+      ),
+      edges: [],
+    };
+    const xml = toDrawio(input({ geometry: exportGeometry(withId, drawioBoxes, []), typeLabel: () => "EC2 instance" }));
+    expect(cellFor(xml, subnet)).toContain('value="app \u00b7 Public"');
+    expect(cellFor(xml, web)).toContain('value="web-01&lt;br&gt;i-0abc123"');
+    const privateView: Graph = {
+      nodes: drawioView.nodes.map((entry) => (entry.id === subnet ? { ...entry, attrs: {} } : entry)),
+      edges: [],
+    };
+    expect(cellFor(toDrawio(input({ geometry: exportGeometry(privateView, drawioBoxes, []) })), subnet)).toContain(
+      'value="app \u00b7 Private"',
+    );
+  });
+
   test("styles shared and context roles and labels the shared sub-system, escaped", () => {
     const xml = toDrawio(input({ roles }));
     expect(cellFor(xml, web)).toContain("strokeColor=#4A4A4A;strokeWidth=2;dashed=1;");

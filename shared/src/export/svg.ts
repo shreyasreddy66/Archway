@@ -1,3 +1,4 @@
+import { secondaryLine, subnetAccess, subnetLabel } from "../nodeLabels.js";
 import type { Node } from "../schema/node.js";
 import type { ViewEntry } from "../subsystems/subsystemView.js";
 import type { ExportStamp } from "./exportStamp.js";
@@ -49,8 +50,10 @@ export const escapeXml = (value: string): string =>
 
 const n = (value: number): string => String(Math.round(value * 100) / 100);
 
-const styleKey = (node: Node): string =>
-  node.type === "ec2:subnet" ? (node.attrs.mapPublicIpOnLaunch === true ? "public-subnet" : "private-subnet") : node.type;
+const styleKey = (node: Node): string => {
+  const access = subnetAccess(node);
+  return access === undefined ? node.type : `${access}-subnet`;
+};
 
 const iconId = (file: string): string => `icon-${file.replace(/[^a-z0-9]/giu, "-")}`;
 
@@ -81,7 +84,7 @@ const containerSvg = (input: SvgExportInput, box: ExportBox): string => {
     `<g class="container" data-id="${escapeXml(box.node.id)}"${roleAttributes(entry)}>`,
     `<rect x="${n(box.x)}" y="${n(box.y)}" width="${n(box.width)}" height="${n(box.height)}" fill="${style.fill ?? "none"}" stroke="${style.stroke}" stroke-width="2"${style.dash === undefined ? "" : ` stroke-dasharray="${style.dash}"`}/>`,
     iconUse(input, box.node, box.x + 4, box.y + 4, 24),
-    `<text x="${n(box.x + 32)}" y="${n(box.y + 20)}" fill="${style.stroke}" font-size="13">${escapeXml(box.node.name)}</text>`,
+    `<text x="${n(box.x + 32)}" y="${n(box.y + 20)}" fill="${style.stroke}" font-size="13">${escapeXml(subnetLabel(box.node))}</text>`,
     "</g>",
   ].join("");
 };
@@ -96,7 +99,7 @@ const resourceSvg = (input: SvgExportInput, box: ExportBox): string => {
   const dashed = shared || box.node.type === "external:declared";
   const lines = [
     `<text x="${n(box.x + 48)}" y="${n(box.y + 28)}" fill="#151515" font-size="13">${escapeXml(box.node.name)}</text>`,
-    `<text x="${n(box.x + 48)}" y="${n(box.y + 46)}" fill="#6a6a6a" font-size="11">${escapeXml(input.typeLabel(box.node.type))}</text>`,
+    `<text x="${n(box.x + 48)}" y="${n(box.y + 46)}" fill="#6a6a6a" font-size="11">${escapeXml(secondaryLine(box.node, input.typeLabel(box.node.type)))}</text>`,
     sharedLabel === undefined
       ? ""
       : `<text x="${n(box.x + 48)}" y="${n(box.y + 62)}" fill="#4a4a4a" font-size="10">${escapeXml(sharedLabel)}</text>`,
