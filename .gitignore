@@ -13,3 +13,5 @@ frontend/public/assets/calcite/
 vendor/
 # Internal stakeholder feedback; keep local
 docs/user-stories-se-feedback.md
+# Workflow scratch notes (investigation, verification, review)
+.agents/

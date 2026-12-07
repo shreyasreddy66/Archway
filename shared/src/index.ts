@@ -84,5 +84,5 @@ export type { SvgExportInput } from "./export/svg.js";
 export { drawioContainerTypes, drawioStyleFor, drawioStyledTypes, fallbackStyle } from "./export/drawioShapes.js";
 export { containerBoxes, diagramOrigin, drawioCellId, drawioEdgeId, drawioPage, roleStyle, toDrawio } from "./export/drawio.js";
 export type { DrawioExportInput } from "./export/drawio.js";
-export { secondaryLine, subnetAccess, subnetAccessText, subnetLabel } from "./nodeLabels.js";
+export { secondaryLine, subnetAccess, subnetAccessText, subnetAriaCue, subnetCidr, subnetLabel } from "./nodeLabels.js";
 export type { SubnetAccess } from "./nodeLabels.js";

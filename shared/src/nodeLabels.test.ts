@@ -1,4 +1,4 @@
-import { secondaryLine, subnetAccess, subnetAccessText, subnetLabel } from "./nodeLabels.js";
+import { secondaryLine, subnetAccess, subnetAccessText, subnetAriaCue, subnetCidr, subnetLabel } from "./nodeLabels.js";
 
 const subnet = (attrs: Record<string, boolean | string>) => ({ type: "ec2:subnet", name: "app-a", attrs });
 const instance = (name: string, resourceId: string | undefined) => ({
@@ -29,6 +29,39 @@ describe("subnetLabel", () => {
     expect(subnetLabel(subnet({ mapPublicIpOnLaunch: true }))).toBe("app-a \u00b7 Public");
     expect(subnetLabel(subnet({}))).toBe("app-a \u00b7 Private");
     expect(subnetLabel({ type: "ec2:vpc", name: "main", attrs: {} })).toBe("main");
+  });
+});
+
+describe("subnetCidr", () => {
+  it("returns the trimmed CIDR of a subnet", () => {
+    expect(subnetCidr(subnet({ cidr: " 10.0.1.0/24 " }))).toBe("10.0.1.0/24");
+  });
+  it("is undefined when missing, empty, or not a string", () => {
+    expect(subnetCidr(subnet({}))).toBeUndefined();
+    expect(subnetCidr(subnet({ cidr: "  " }))).toBeUndefined();
+    expect(subnetCidr(subnet({ cidr: true }))).toBeUndefined();
+  });
+  it("is undefined for anything that is not a subnet", () => {
+    expect(subnetCidr({ type: "ec2:vpc", attrs: { cidr: "10.0.0.0/16" } })).toBeUndefined();
+  });
+});
+
+describe("subnetLabel with a CIDR", () => {
+  it("puts the CIDR after the cue, and adds no separator without one", () => {
+    expect(subnetLabel(subnet({ cidr: "10.0.1.0/24" }))).toBe("app-a \u00b7 Private \u00b7 10.0.1.0/24");
+    expect(subnetLabel(subnet({ cidr: "10.0.2.0/24", mapPublicIpOnLaunch: true }))).toBe(
+      "app-a \u00b7 Public \u00b7 10.0.2.0/24",
+    );
+    expect(subnetLabel(subnet({}))).toBe("app-a \u00b7 Private");
+    expect(subnetLabel({ type: "ec2:vpc", name: "main", attrs: { cidr: "10.0.0.0/16" } })).toBe("main");
+  });
+});
+
+describe("subnetAriaCue", () => {
+  it("lists the access and the CIDR when known", () => {
+    expect(subnetAriaCue(subnet({ cidr: "10.0.1.0/24" }))).toBe("private, 10.0.1.0/24");
+    expect(subnetAriaCue(subnet({ mapPublicIpOnLaunch: true }))).toBe("public");
+    expect(subnetAriaCue({ type: "ec2:vpc", attrs: {} })).toBeUndefined();
   });
 });
 

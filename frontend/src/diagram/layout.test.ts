@@ -71,6 +71,14 @@ describe("deterministic ELK layout adapter", () => {
     );
   });
 
+  test("keeps the subnet header and its 36px top padding, and makes room for the one-line label (H3, H4)", async () => {
+    const elkGraph = toElkGraph(await loadGraph());
+    const subnet = elkGraph.children?.[0]?.children?.[0]?.children?.[0]?.children?.[0];
+    expect(subnet?.layoutOptions?.["elk.padding"]).toBe("[top=36,left=12,bottom=12,right=12]");
+    // "fixture-subnet · Private · 192.0.2.0/28" is 39 characters: 40 + ceil(39 * 7.5).
+    expect(subnet?.layoutOptions?.["elk.nodeSize.constraints"]).toBe("MINIMUM_SIZE");
+    expect(subnet?.layoutOptions?.["elk.nodeSize.minimum"]).toBe("(333,0)");
+  });
   test("produces identical coordinates from shuffled graph input", async () => {
     const graph = await loadGraph();
     const shuffled: Graph = {

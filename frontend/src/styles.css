@@ -126,6 +126,23 @@ calcite-shell {
   font-size: var(--calcite-font-size-xs);
   font-weight: var(--calcite-font-weight-medium);
   white-space: nowrap;
+  flex: 0 0 auto;
+}
+/* The name stays on one line so a narrow header never grows past the 36px padding (H3, H4). */
+.diagram-container__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Subnet CIDR beside the cue: one line, truncated before the name. */
+.diagram-container__cidr {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--calcite-font-size-xs);
 }
 .diagram-resource__type {
   overflow: hidden;

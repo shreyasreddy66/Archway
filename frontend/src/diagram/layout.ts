@@ -1,4 +1,4 @@
-import { externalContainerType, type Edge, type Graph, type Node } from "@aws-diagrammer/shared";
+import { externalContainerType, subnetLabel, type Edge, type Graph, type Node } from "@aws-diagrammer/shared";
 // The bundled build runs in the browser without a worker package; "elkjs" itself
 // optionally requires `web-worker`, which Vite leaves as an unresolvable bare import.
 import ELK, { type ElkExtendedEdge, type ElkNode } from "elkjs/lib/elk.bundled.js";
@@ -57,6 +57,8 @@ const rootPartition = (node: Node): Pick<ElkNode, "layoutOptions"> => ({
 });
 
 const subnetPadding = "[top=36,left=12,bottom=12,right=12]";
+/** Icon, margins, and about 7.5 px per label character at the exports' 13 px font. */
+const subnetMinimumWidth = (node: Node): number => 40 + Math.ceil(subnetLabel(node).length * 7.5);
 /**
  * Region containers partition their children so the regional-services band
  * is always laid out last: along the Region's right edge in this left-to-right
@@ -65,7 +67,14 @@ const subnetPadding = "[top=36,left=12,bottom=12,right=12]";
 const layoutOptionsFor = (node: Node, parentType: string | undefined): Pick<ElkNode, "layoutOptions"> => {
   if (node.type === "ec2:subnet") {
     // Room for the header (name and Public/Private badge) above the children (decision H3).
-    return { layoutOptions: { "elk.padding": subnetPadding } };
+    // The label (name, cue, CIDR) is drawn in one line in the exports, so the box is at least that wide (decision H4).
+    return {
+      layoutOptions: {
+        "elk.padding": subnetPadding,
+        "elk.nodeSize.constraints": "MINIMUM_SIZE",
+        "elk.nodeSize.minimum": `(${subnetMinimumWidth(node)},0)`,
+      },
+    };
   }
   if (node.type === "container:region") {
     return { layoutOptions: { "elk.partitioning.activate": "true" } };

@@ -89,7 +89,7 @@ describe("toSvg", () => {
     const cueView: Graph = {
       nodes: [
         ...view.nodes.filter((entry) => entry.id !== web),
-        node({ id: publicSubnet, type: "ec2:subnet", name: "web-a", parentId: region, attrs: { mapPublicIpOnLaunch: true } }),
+        node({ id: publicSubnet, type: "ec2:subnet", name: "web-a", parentId: region, attrs: { mapPublicIpOnLaunch: true, cidr: "10.0.1.0/24" } }),
         node({ id: named, type: "ec2:instance", name: "web-01", parentId: publicSubnet, attrs: { resourceId: "i-0abc123" } }),
       ],
       edges: [],
@@ -100,7 +100,7 @@ describe("toSvg", () => {
       { id: named, x: 10, y: 40, width: 168, height: 72, parentId: publicSubnet },
     ];
     const svg = toSvg(input({ geometry: exportGeometry(cueView, cueBoxes, []) }));
-    expect(svg).toContain("web-a \u00b7 Public</text>");
+    expect(svg).toContain("web-a \u00b7 Public \u00b7 10.0.1.0/24</text>");
     expect(svg).toContain("app &lt;subnet&gt; \u00b7 Private</text>");
     expect(svg).toContain(">web-01</text>");
     expect(svg).toContain(">i-0abc123</text>");

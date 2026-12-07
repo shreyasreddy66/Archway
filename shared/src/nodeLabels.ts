@@ -14,10 +14,30 @@ export const subnetAccess = (node: Pick<Node, "type" | "attrs">): SubnetAccess |
 /** The text cue for a subnet ("Public" or "Private"), so it never relies on color alone. */
 export const subnetAccessText = (access: SubnetAccess): string => (access === "public" ? "Public" : "Private");
 
-/** The subnet container label used by the exports: name plus the cue. */
+/**
+ * A subnet's IPv4 CIDR block (decision H4), from `attrs.cidr`. `undefined` for
+ * non-subnets and for subnets with a missing, empty, or non-string value.
+ */
+export const subnetCidr = (node: Pick<Node, "type" | "attrs">): string | undefined => {
+  if (node.type !== "ec2:subnet") return undefined;
+  const cidr = node.attrs.cidr;
+  return typeof cidr === "string" && cidr.trim() !== "" ? cidr.trim() : undefined;
+};
+
+/** The subnet container label used by the exports: name, the cue, then the CIDR when known. */
 export const subnetLabel = (node: Pick<Node, "type" | "name" | "attrs">): string => {
   const access = subnetAccess(node);
-  return access === undefined ? node.name : `${node.name} \u00b7 ${subnetAccessText(access)}`;
+  if (access === undefined) return node.name;
+  const cidr = subnetCidr(node);
+  return [node.name, subnetAccessText(access), ...(cidr === undefined ? [] : [cidr])].join(" \u00b7 ");
+};
+
+/** The screen-reader cue for a subnet, e.g. "private, 10.0.1.0/24". `undefined` for non-subnets. */
+export const subnetAriaCue = (node: Pick<Node, "type" | "attrs">): string | undefined => {
+  const access = subnetAccess(node);
+  if (access === undefined) return undefined;
+  const cidr = subnetCidr(node);
+  return cidr === undefined ? subnetAccessText(access).toLowerCase() : `${subnetAccessText(access).toLowerCase()}, ${cidr}`;
 };
 
 /**

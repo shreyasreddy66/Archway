@@ -1,4 +1,4 @@
-import { groupNodeTypes, secondaryLine, subnetAccess, subnetAccessText, type Graph, type Node, type ViewEntry } from "@aws-diagrammer/shared";
+import { groupNodeTypes, secondaryLine, subnetAccess, subnetAccessText, subnetAriaCue, subnetCidr, type Graph, type Node, type ViewEntry } from "@aws-diagrammer/shared";
 import { MarkerType, type Edge as FlowEdge, type Node as FlowNode } from "@xyflow/react";
 
 import { iconUrlFor } from "./awsIcons.js";
@@ -11,6 +11,8 @@ export type DiagramNodeData = {
   secondary?: string;
   /** "Public" or "Private" on subnets. */
   cue?: string;
+  /** The subnet's IPv4 CIDR block, when known. */
+  cidr?: string;
   variant: string;
   icon: string | undefined;
   /** Sub-system view role, flag, and the shared node's own sub-system (Task 3.5). */
@@ -130,6 +132,8 @@ export const toFlowNodes = (
       const typeLabel = typeLabelFor(node.type);
       const access = subnetAccess(node);
       const cue = access === undefined ? undefined : subnetAccessText(access);
+      const cidr = subnetCidr(node);
+      const ariaCue = subnetAriaCue(node);
       const secondary = secondaryLine(node, typeLabel);
       const isGroup = groupNodeTypes.includes(node.type);
       const memberCount = groups?.memberCounts.get(node.id);
@@ -161,7 +165,7 @@ export const toFlowNodes = (
           ariaLabel: `${
             isGroup && memberCount !== undefined
               ? `${typeLabel} ${node.name}, ${memberCount} instance${memberCount === 1 ? "" : "s"}`
-              : `${typeLabel} ${node.name}${cue === undefined ? "" : `, ${cue.toLowerCase()}`}${secondary === typeLabel ? "" : `, ${secondary}`}`
+              : `${typeLabel} ${node.name}${ariaCue === undefined ? "" : `, ${ariaCue}`}${secondary === typeLabel ? "" : `, ${secondary}`}`
           }${roleDescription(entry)}`,
           ...(entry === undefined ? {} : { className: `diagram-node--${entry.role}` }),
           focusable: true,
@@ -172,6 +176,7 @@ export const toFlowNodes = (
             typeLabel,
             secondary,
             ...(cue === undefined ? {} : { cue }),
+            ...(cidr === undefined ? {} : { cidr }),
             variant: variantFor(node),
             icon: iconUrlFor(node),
             ...roleData,

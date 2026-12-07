@@ -122,6 +122,13 @@ describe("toDrawio resources", () => {
     const xml = toDrawio(input({ geometry: exportGeometry(withId, drawioBoxes, []), typeLabel: () => "EC2 instance" }));
     expect(cellFor(xml, subnet)).toContain('value="app \u00b7 Public"');
     expect(cellFor(xml, web)).toContain('value="web-01&lt;br&gt;i-0abc123"');
+    const cidrView: Graph = {
+      nodes: drawioView.nodes.map((entry) => (entry.id === subnet ? { ...entry, attrs: { ...entry.attrs, cidr: "10.0.1.0/24" } } : entry)),
+      edges: [],
+    };
+    expect(cellFor(toDrawio(input({ geometry: exportGeometry(cidrView, drawioBoxes, []) })), subnet)).toContain(
+      'value="app \u00b7 Public \u00b7 10.0.1.0/24"',
+    );
     const privateView: Graph = {
       nodes: drawioView.nodes.map((entry) => (entry.id === subnet ? { ...entry, attrs: {} } : entry)),
       edges: [],
