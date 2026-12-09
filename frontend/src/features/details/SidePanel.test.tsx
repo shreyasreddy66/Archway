@@ -52,6 +52,18 @@ describe("SidePanel", () => {
     expect(screen.getByRole("table", { name: "Outbound" }).textContent).toContain("0.0.0.0/0");
   });
 
+  test("lists a VPC's ID and CIDR in its attributes", () => {
+    render(
+      <SidePanel
+        node={base({ type: "ec2:vpc", name: "egis-vpc", attrs: { resourceId: "vpc-0abc123", cidr: "10.0.0.0/16" } })}
+        onClose={() => undefined}
+      />,
+    );
+    expect(screen.getByText("resourceId")).not.toBeNull();
+    expect(screen.getByText("vpc-0abc123")).not.toBeNull();
+    expect(screen.getByText("cidr")).not.toBeNull();
+    expect(screen.getByText("10.0.0.0/16")).not.toBeNull();
+  });
   test("distinguishes unknown tags from no tags", () => {
     const { rerender } = render(<SidePanel node={base({ tags: {}, tagReadState: "unknown" })} onClose={() => undefined} />);
     expect(screen.getByText(/Tags unknown/u)).not.toBeNull();

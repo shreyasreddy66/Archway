@@ -219,3 +219,26 @@ describe("toDrawio markings and coverage note", () => {
     expect(toDrawio(input({ stamp }))).not.toMatch(/https?:/u);
   });
 });
+
+describe("toDrawio VPC label", () => {
+  const withVpc = (name: string, attrs: Record<string, string | number | boolean>): string => {
+    const view: Graph = { nodes: drawioView.nodes.map((entry) => (entry.id === vpc ? { ...entry, name, attrs } : entry)), edges: [] };
+    return cellFor(toDrawio(input({ geometry: exportGeometry(view, drawioBoxes, []) })), vpc) ?? "";
+  };
+
+  test("shows the name, VPC ID, and CIDR", () => {
+    expect(withVpc("egis-vpc", { resourceId: "vpc-0abc123", cidr: "10.0.0.0/16" })).toContain(
+      'value="egis-vpc \u00b7 vpc-0abc123 \u00b7 10.0.0.0/16"',
+    );
+  });
+
+  test("does not repeat the ID without a Name tag, and omits a missing CIDR", () => {
+    expect(withVpc("vpc-0abc123", { resourceId: "vpc-0abc123", cidr: "10.0.0.0/16" })).toContain('value="vpc-0abc123 \u00b7 10.0.0.0/16"');
+    expect(withVpc("egis-vpc", { resourceId: "vpc-0abc123" })).toContain('value="egis-vpc \u00b7 vpc-0abc123"');
+    expect(withVpc("egis-vpc", {})).toContain('value="egis-vpc"');
+  });
+
+  test("escapes the name once for HTML and once for XML", () => {
+    expect(withVpc("a <b>", { resourceId: "vpc-1" })).toContain('value="a &amp;lt;b&amp;gt; \u00b7 vpc-1"');
+  });
+});

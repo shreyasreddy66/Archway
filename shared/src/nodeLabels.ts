@@ -40,6 +40,42 @@ export const subnetAriaCue = (node: Pick<Node, "type" | "attrs">): string | unde
   return cidr === undefined ? subnetAccessText(access).toLowerCase() : `${subnetAccessText(access).toLowerCase()}, ${cidr}`;
 };
 
+const trimmedString = (value: unknown): string | undefined =>
+  typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
+
+/**
+ * A VPC's ID to show beside its name (decision H5), from `attrs.resourceId`.
+ * `undefined` for non-VPCs, a missing or empty value, and when the name already
+ * is the ID (an untagged VPC is named by its ID), so the ID is never printed twice.
+ */
+export const vpcId = (node: Pick<Node, "type" | "name" | "attrs">): string | undefined => {
+  if (node.type !== "ec2:vpc") return undefined;
+  const id = trimmedString(node.attrs.resourceId);
+  return id === node.name.trim() ? undefined : id;
+};
+
+/** A VPC's primary IPv4 CIDR block (decision H5), from `attrs.cidr`. `undefined` for non-VPCs and missing values. */
+export const vpcCidr = (node: Pick<Node, "type" | "attrs">): string | undefined =>
+  node.type === "ec2:vpc" ? trimmedString(node.attrs.cidr) : undefined;
+
+/** The VPC container label used by the exports: name, the VPC ID, then the CIDR, each only when known. */
+export const vpcLabel = (node: Pick<Node, "type" | "name" | "attrs">): string => {
+  if (node.type !== "ec2:vpc") return node.name;
+  const id = vpcId(node);
+  const cidr = vpcCidr(node);
+  return [node.name, ...(id === undefined ? [] : [id]), ...(cidr === undefined ? [] : [cidr])].join(" \u00b7 ");
+};
+
+/** The screen-reader cue for a VPC, e.g. "vpc-0abc123, 10.0.0.0/16". `undefined` for non-VPCs or when both are unknown. */
+export const vpcAriaCue = (node: Pick<Node, "type" | "name" | "attrs">): string | undefined => {
+  const parts = [vpcId(node), vpcCidr(node)].filter((part): part is string => part !== undefined);
+  return parts.length === 0 ? undefined : parts.join(", ");
+};
+
+/** The container label every export draws: subnet and VPC rules live here, other nodes show their name. */
+export const containerLabel = (node: Pick<Node, "type" | "name" | "attrs">): string =>
+  node.type === "ec2:subnet" ? subnetLabel(node) : node.type === "ec2:vpc" ? vpcLabel(node) : node.name;
+
 /**
  * The line under a resource's name. An EC2 instance shows its instance ID
  * (its name is the Name tag, or the ID when untagged, so the type label

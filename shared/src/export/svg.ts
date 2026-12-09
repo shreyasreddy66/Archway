@@ -1,4 +1,4 @@
-import { secondaryLine, subnetAccess, subnetLabel } from "../nodeLabels.js";
+import { containerLabel, secondaryLine, subnetAccess } from "../nodeLabels.js";
 import type { Node } from "../schema/node.js";
 import type { ViewEntry } from "../subsystems/subsystemView.js";
 import type { ExportStamp } from "./exportStamp.js";
@@ -84,7 +84,7 @@ const containerSvg = (input: SvgExportInput, box: ExportBox): string => {
     `<g class="container" data-id="${escapeXml(box.node.id)}"${roleAttributes(entry)}>`,
     `<rect x="${n(box.x)}" y="${n(box.y)}" width="${n(box.width)}" height="${n(box.height)}" fill="${style.fill ?? "none"}" stroke="${style.stroke}" stroke-width="2"${style.dash === undefined ? "" : ` stroke-dasharray="${style.dash}"`}/>`,
     iconUse(input, box.node, box.x + 4, box.y + 4, 24),
-    `<text x="${n(box.x + 32)}" y="${n(box.y + 20)}" fill="${style.stroke}" font-size="13">${escapeXml(subnetLabel(box.node))}</text>`,
+    `<text x="${n(box.x + 32)}" y="${n(box.y + 20)}" fill="${style.stroke}" font-size="13">${escapeXml(containerLabel(box.node))}</text>`,
     "</g>",
   ].join("");
 };

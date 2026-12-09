@@ -1,4 +1,4 @@
-import { groupNodeTypes, secondaryLine, subnetAccess, subnetAccessText, subnetAriaCue, subnetCidr, type Graph, type Node, type ViewEntry } from "@aws-diagrammer/shared";
+import { groupNodeTypes, secondaryLine, subnetAccess, subnetAccessText, subnetAriaCue, subnetCidr, vpcAriaCue, vpcCidr, vpcId, type Graph, type Node, type ViewEntry } from "@aws-diagrammer/shared";
 import { MarkerType, type Edge as FlowEdge, type Node as FlowNode } from "@xyflow/react";
 
 import { iconUrlFor } from "./awsIcons.js";
@@ -11,8 +11,10 @@ export type DiagramNodeData = {
   secondary?: string;
   /** "Public" or "Private" on subnets. */
   cue?: string;
-  /** The subnet's IPv4 CIDR block, when known. */
+  /** The subnet's or VPC's IPv4 CIDR block, when known. */
   cidr?: string;
+  /** The VPC ID shown beside a VPC's name; omitted when the name already is the ID. */
+  resourceId?: string;
   variant: string;
   icon: string | undefined;
   /** Sub-system view role, flag, and the shared node's own sub-system (Task 3.5). */
@@ -132,8 +134,9 @@ export const toFlowNodes = (
       const typeLabel = typeLabelFor(node.type);
       const access = subnetAccess(node);
       const cue = access === undefined ? undefined : subnetAccessText(access);
-      const cidr = subnetCidr(node);
-      const ariaCue = subnetAriaCue(node);
+      const cidr = subnetCidr(node) ?? vpcCidr(node);
+      const ariaCue = subnetAriaCue(node) ?? vpcAriaCue(node);
+      const resourceId = vpcId(node);
       const secondary = secondaryLine(node, typeLabel);
       const isGroup = groupNodeTypes.includes(node.type);
       const memberCount = groups?.memberCounts.get(node.id);
@@ -176,6 +179,7 @@ export const toFlowNodes = (
             typeLabel,
             secondary,
             ...(cue === undefined ? {} : { cue }),
+            ...(resourceId === undefined ? {} : { resourceId }),
             ...(cidr === undefined ? {} : { cidr }),
             variant: variantFor(node),
             icon: iconUrlFor(node),

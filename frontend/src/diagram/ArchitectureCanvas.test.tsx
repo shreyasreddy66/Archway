@@ -529,3 +529,51 @@ describe("ArchitectureCanvas", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("Unable to lay out the diagram");
   });
 });
+
+describe("VPC ID and CIDR on the canvas", () => {
+  const vpcWith = async (name: string, attrs: Node["attrs"]): Promise<{ graph: Graph; id: string }> => {
+    const graph = await loadGoldenGraph();
+    const vpc = graph.nodes.find((node) => node.type === "ec2:vpc");
+    if (vpc === undefined) {
+      throw new Error("golden graph lacks a VPC");
+    }
+    return {
+      id: vpc.id,
+      graph: graphSchema.parse({ ...graph, nodes: graph.nodes.map((node) => (node.id === vpc.id ? { ...node, name, attrs } : node)) }),
+    };
+  };
+
+  test("puts the name, VPC ID, and CIDR on the VPC node and in its accessible name", async () => {
+    const { graph, id } = await vpcWith("egis-vpc", { resourceId: "vpc-0abc123", cidr: "10.0.0.0/16" });
+    const vpc = toFlowNodes(graph, await layoutNetworkGraph(graph, deterministicLayout)).find((node) => node.id === id);
+    expect(vpc?.data.label).toBe("egis-vpc");
+    expect(vpc?.data.resourceId).toBe("vpc-0abc123");
+    expect(vpc?.data.cidr).toBe("10.0.0.0/16");
+    expect(vpc?.ariaLabel).toBe("VPC egis-vpc, vpc-0abc123, 10.0.0.0/16");
+  });
+
+  test("does not repeat the ID when the VPC has no Name tag, and omits a missing CIDR", async () => {
+    const { graph, id } = await vpcWith("vpc-0abc123", { resourceId: "vpc-0abc123" });
+    const vpc = toFlowNodes(graph, await layoutNetworkGraph(graph, deterministicLayout)).find((node) => node.id === id);
+    expect(vpc?.data.resourceId).toBeUndefined();
+    expect(vpc?.data.cidr).toBeUndefined();
+    expect(vpc?.ariaLabel).toBe("VPC vpc-0abc123");
+  });
+
+  test("renders the ID and CIDR in the VPC header, each only when known", async () => {
+    const full = await vpcWith("egis-vpc", { resourceId: "vpc-0abc123", cidr: "10.0.0.0/16" });
+    const { container, unmount } = render(<ArchitectureCanvas graph={full.graph} layout={deterministicLayout} />);
+    await screen.findByText("egis-vpc");
+    const header = container.querySelector(`[data-id="${full.id}"]`);
+    expect(header?.querySelector(".diagram-container__id")?.textContent).toBe("vpc-0abc123");
+    expect(header?.querySelector(".diagram-container__id")?.getAttribute("title")).toBe("vpc-0abc123");
+    expect(header?.querySelector(".diagram-container__cidr")?.textContent).toBe("10.0.0.0/16");
+    unmount();
+    const bare = await vpcWith("vpc-0abc123", { resourceId: "vpc-0abc123" });
+    const second = render(<ArchitectureCanvas graph={bare.graph} layout={deterministicLayout} />);
+    await screen.findByText("vpc-0abc123");
+    const bareNode = second.container.querySelector(`[data-id="${bare.id}"]`);
+    expect(bareNode?.querySelector(".diagram-container__id")).toBeNull();
+    expect(bareNode?.querySelector(".diagram-container__cidr")).toBeNull();
+  });
+});

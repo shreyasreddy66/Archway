@@ -1,4 +1,4 @@
-import { secondaryLine, subnetLabel } from "../nodeLabels.js";
+import { containerLabel, secondaryLine } from "../nodeLabels.js";
 import type { ViewEntry } from "../subsystems/subsystemView.js";
 import { drawioContainerTypes, drawioStyleFor } from "./drawioShapes.js";
 import type { ExportStamp } from "./exportStamp.js";
@@ -151,7 +151,7 @@ export const toDrawio = (input: DrawioExportInput): string => {
   const placed = new Set<string>();
   const cells: string[] = [];
   for (const box of containers) {
-    cells.push(placedCell(box, escapeXml(subnetLabel(box.node)), roleStyle(drawioStyleFor(box.node), input.roles?.get(box.node.id)), origin, placed));
+    cells.push(placedCell(box, escapeXml(containerLabel(box.node)), roleStyle(drawioStyleFor(box.node), input.roles?.get(box.node.id)), origin, placed));
     placed.add(box.node.id);
   }
   // Resources after every container, inside the container the layout placed them in.

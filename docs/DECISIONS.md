@@ -1179,3 +1179,13 @@ the instance in the console. The cue is text, so it does not rely on color alone
 **CSV:** unchanged. The inventory header is `type,id,name,region,az,vpc,subnet,tags,compliance`; subnet is the ID of the subnet a resource sits in, and there is no CIDR column. A new column would change every row and golden beyond the spec's list.
 **IPv6:** not collected (the collector reads only CidrBlock), so only IPv4 is shown.
 **Deviation from spec:** none.
+
+### H5 — VPC ID and CIDR on labels (PROVISIONAL – review)
+
+**Decision:** Each VPC container shows its name, VPC ID and IPv4 CIDR on the canvas header (two small spans after the name, each truncated with an ellipsis and a tooltip with the full value) and as "egis-vpc · vpc-0abc123 · 10.0.0.0/16" in the SVG, draw.io, PNG and PowerPoint exports (PNG and PPTX derive from the SVG). The screen-reader label reads "VPC egis-vpc, vpc-0abc123, 10.0.0.0/16". The ID is left out when the name already is the ID (a VPC with no Name tag is named by its ID), so it is never printed twice. A VPC with no CIDR shows no CIDR text and no separator. The rule lives once in `shared/src/nodeLabels.ts` (`vpcId`, `vpcCidr`, `vpcLabel`, `vpcAriaCue`, and `containerLabel`, which the SVG and draw.io exporters now call for every container). Values come from `attrs.resourceId` and `attrs.cidr`, which the EC2 collector already sets from DescribeVpcs. No collector, fixture, allowed-command or IAM policy change.
+**Side panel:** unchanged. It already lists every node attribute, so a selected VPC shows `resourceId` and `cidr`; a test was added.
+**CSV:** unchanged. The `vpc` column already holds the plain VPC ID for every resource inside a VPC. VPCs are not inventory rows and there is no CIDR column; a new column would change every row and golden beyond the spec's list.
+**Layout:** unchanged (no minimum width for VPCs). A VPC's width is set by its availability zones and subnets and is far wider than the label. The canvas spans truncate with an ellipsis if a header is ever narrow.
+**IPv6 and secondary CIDRs:** not collected (the collector reads only CidrBlock), so only the primary IPv4 CIDR is shown.
+**Goldens:** `WRITE_GOLDEN=1` regenerated `arcgis-enterprise-maritime.svg` and `.drawio`; the only difference is the VPC label text. The PPTX slide XML golden does not contain container text (the diagram is an image) and did not change.
+**Deviation from spec:** none.

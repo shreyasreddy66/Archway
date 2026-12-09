@@ -136,6 +136,7 @@ calcite-shell {
   white-space: nowrap;
 }
 /* Subnet CIDR beside the cue: one line, truncated before the name. */
+.diagram-container__id,
 .diagram-container__cidr {
   flex: 0 1 auto;
   min-width: 0;

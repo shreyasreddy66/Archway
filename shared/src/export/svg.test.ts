@@ -111,3 +111,35 @@ describe("toSvg", () => {
     expect(escapeXml(`a<b>&"c'`)).toBe("a&lt;b&gt;&amp;&quot;c&apos;");
   });
 });
+
+describe("toSvg VPC label", () => {
+  const vpcId = ec2Arn("vpc/vpc-a");
+  const vpcView = (name: string, attrs: Record<string, string | number | boolean>): SvgExportInput => ({
+    ...input(),
+    geometry: exportGeometry(
+      { nodes: [node({ id: region, type: "container:region", name: "us-gov-west-1" }), node({ id: vpcId, type: "ec2:vpc", name, parentId: region, attrs })], edges: [] },
+      [
+        { id: region, x: 0, y: 0, width: 600, height: 300 },
+        { id: vpcId, x: 20, y: 40, width: 500, height: 200, parentId: region },
+      ],
+      [],
+    ),
+  });
+
+  test("shows the name, VPC ID, and CIDR", () => {
+    expect(toSvg(vpcView("egis-vpc", { resourceId: "vpc-0abc123", cidr: "10.0.0.0/16" }))).toContain(
+      "egis-vpc \u00b7 vpc-0abc123 \u00b7 10.0.0.0/16</text>",
+    );
+  });
+
+  test("does not repeat the ID when the VPC has no Name tag, and escapes names", () => {
+    const svg = toSvg(vpcView("vpc-0abc123", { resourceId: "vpc-0abc123", cidr: "10.0.0.0/16" }));
+    expect(svg).toContain(">vpc-0abc123 \u00b7 10.0.0.0/16</text>");
+    expect(svg).not.toContain("vpc-0abc123 \u00b7 vpc-0abc123");
+    expect(toSvg(vpcView("a & <b>", { resourceId: "vpc-1" }))).toContain("a &amp; &lt;b&gt; \u00b7 vpc-1</text>");
+  });
+
+  test("shows no CIDR text or separator when the CIDR is unknown", () => {
+    expect(toSvg(vpcView("egis-vpc", { resourceId: "vpc-0abc123" }))).toContain(">egis-vpc \u00b7 vpc-0abc123</text>");
+  });
+});
