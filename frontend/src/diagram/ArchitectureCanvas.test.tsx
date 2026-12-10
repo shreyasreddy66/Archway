@@ -577,3 +577,55 @@ describe("VPC ID and CIDR on the canvas", () => {
     expect(bareNode?.querySelector(".diagram-container__cidr")).toBeNull();
   });
 });
+
+describe("Name tag only on the canvas", () => {
+  const sentinelTags = (): Record<string, string> =>
+    Object.fromEntries([...Array(45).keys()].map((i) => [`SENTINEL-KEY-${i}`, `SENTINEL-VALUE-${i}`]));
+
+  const taggedGraph = async (): Promise<{ graph: Graph; named: Node; bare: Node }> => {
+    const graph = await loadGoldenGraph();
+    const subnet = graph.nodes.find((node) => node.type === "ec2:subnet");
+    const vpc = graph.nodes.find((node) => node.type === "ec2:vpc");
+    if (subnet === undefined || vpc === undefined) {
+      throw new Error("golden graph lacks a VPC and subnet");
+    }
+    const prefix = "arn:aws-us-gov:ec2:us-gov-west-1:111122223333:instance/";
+    const named: Node = {
+      ...resource(`${prefix}i-named`, "ec2:instance", subnet.id, { resourceId: "i-named" }),
+      name: "web-named",
+      tags: { ...sentinelTags(), Name: "web-named" },
+      tagReadState: "known",
+    };
+    const bare: Node = {
+      ...resource(`${prefix}i-0fallback`, "ec2:instance", subnet.id, { resourceId: "i-0fallback" }),
+      tags: sentinelTags(),
+      tagReadState: "known",
+    };
+    const nodes = graph.nodes.map((node) =>
+      node.id === vpc.id || node.id === subnet.id ? { ...node, tags: { ...sentinelTags(), Name: node.name } } : node,
+    );
+    return { graph: graphSchema.parse({ nodes: [...nodes, named, bare], edges: [] }), named, bare };
+  };
+
+  test("flow model data and accessible names carry the Name tag or resource ID and no other tag", async () => {
+    const { graph, named, bare } = await taggedGraph();
+    const nodes = toFlowNodes(graph, await layoutNetworkGraph(graph, deterministicLayout));
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+    expect(byId.get(named.id)?.data.label).toBe("web-named");
+    expect(byId.get(named.id)?.ariaLabel).toContain("web-named");
+    expect(byId.get(bare.id)?.data.label).toBe("i-0fallback");
+    expect(byId.get(bare.id)?.ariaLabel).toContain("i-0fallback");
+    const text = JSON.stringify(nodes.map((node) => [node.data, node.ariaLabel]));
+    for (const [key, value] of Object.entries(sentinelTags())) {
+      expect(text).not.toContain(key);
+      expect(text).not.toContain(value);
+    }
+  });
+
+  test("the rendered canvas shows no tag text", async () => {
+    const { graph } = await taggedGraph();
+    const { container } = render(<ArchitectureCanvas graph={graph} layout={deterministicLayout} />);
+    await screen.findByText("web-named");
+    expect(container.innerHTML).not.toContain("SENTINEL");
+  });
+});

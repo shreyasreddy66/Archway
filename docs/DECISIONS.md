@@ -1189,3 +1189,11 @@ the instance in the console. The cue is text, so it does not rely on color alone
 **IPv6 and secondary CIDRs:** not collected (the collector reads only CidrBlock), so only the primary IPv4 CIDR is shown.
 **Goldens:** `WRITE_GOLDEN=1` regenerated `arcgis-enterprise-maritime.svg` and `.drawio`; the only difference is the VPC label text. The PPTX slide XML golden does not contain container text (the diagram is an image) and did not change.
 **Deviation from spec:** none.
+
+### H6 — Name tag only on the diagram (PROVISIONAL – review)
+**Decision:** The diagram shows only the `Name` tag. A node's `name` is the trimmed `Name` tag, else the resource ID (`nameFrom` in `backend/src/collectors/common/collect.ts`), and every renderer (canvas nodes, screen-reader labels, SVG, PNG, PPTX, draw.io) draws `node.name` and never `node.tags`. The label rules stay in `shared/src/nodeLabels.ts`.
+**Audit result:** no leak was found, so there is no source change. The full tag set remains only in the side panel (`frontend/src/features/details`) and the CSV inventory tags column; both are unchanged. Search matches tag values but shows only the word "tag" as the match reason, never a tag key or value.
+**Documented exceptions that stay:** the sub-system label on shared nodes, the "Needs a sub-system tag" and "Tags unreadable" flag text, the Public/Private cue, the instance ID, the VPC ID, and the CIDR.
+**Guard tests:** a node with 45 sentinel tags (`SENTINEL-KEY-n` / `SENTINEL-VALUE-n`) plus a `Name` tag, and one with sentinel tags and no `Name`, are checked in the canvas flow model (data and aria label, plus one rendered canvas), `toSvg`, and `toDrawio`. Each output must contain the Name (or the resource ID as fallback) and no sentinel key or value.
+**Goldens:** none changed.
+**Deviation from spec:** none.

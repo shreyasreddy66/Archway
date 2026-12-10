@@ -143,3 +143,38 @@ describe("toSvg VPC label", () => {
     expect(toSvg(vpcView("egis-vpc", { resourceId: "vpc-0abc123" }))).toContain(">egis-vpc \u00b7 vpc-0abc123</text>");
   });
 });
+
+describe("toSvg Name tag only", () => {
+  const sentinelTags = (): Record<string, string> =>
+    Object.fromEntries([...Array(45).keys()].map((i) => [`SENTINEL-KEY-${i}`, `SENTINEL-VALUE-${i}`]));
+  const vpcId = ec2Arn("vpc/vpc-a");
+  const named = ec2Arn("instance/i-named");
+  const bare = ec2Arn("instance/i-0fallback");
+  const tagView: Graph = {
+    nodes: [
+      node({ id: region, type: "container:region", name: "us-gov-west-1" }),
+      node({ id: vpcId, type: "ec2:vpc", name: "vpc-named", parentId: region, tags: { ...sentinelTags(), Name: "vpc-named" } }),
+      node({ id: subnet, type: "ec2:subnet", name: "subnet-named", parentId: vpcId, tags: { ...sentinelTags(), Name: "subnet-named" } }),
+      node({ id: named, type: "ec2:instance", name: "web-named", parentId: subnet, tags: { ...sentinelTags(), Name: "web-named" } }),
+      node({ id: bare, type: "ec2:instance", name: "i-0fallback", parentId: subnet, tags: sentinelTags() }),
+    ],
+    edges: [],
+  };
+  const tagBoxes: LayoutBox[] = [
+    { id: region, x: 0, y: 0, width: 700, height: 400 },
+    { id: vpcId, x: 20, y: 40, width: 640, height: 320, parentId: region },
+    { id: subnet, x: 20, y: 40, width: 560, height: 220, parentId: vpcId },
+    { id: named, x: 10, y: 40, width: 168, height: 72, parentId: subnet },
+    { id: bare, x: 200, y: 40, width: 168, height: 72, parentId: subnet },
+  ];
+
+  test("draws the Name tag, falls back to the resource ID, and prints no other tag key or value", () => {
+    const svg = toSvg(input({ geometry: exportGeometry(tagView, tagBoxes, []) }));
+    expect(svg).toContain(">web-named</text>");
+    expect(svg).toContain(">i-0fallback</text>");
+    for (const [key, value] of Object.entries(sentinelTags())) {
+      expect(svg).not.toContain(key);
+      expect(svg).not.toContain(value);
+    }
+  });
+});

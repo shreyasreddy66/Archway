@@ -242,3 +242,37 @@ describe("toDrawio VPC label", () => {
     expect(withVpc("a <b>", { resourceId: "vpc-1" })).toContain('value="a &amp;lt;b&amp;gt; \u00b7 vpc-1"');
   });
 });
+
+describe("toDrawio Name tag only", () => {
+  const sentinelTags = (): Record<string, string> =>
+    Object.fromEntries([...Array(45).keys()].map((i) => [`SENTINEL-KEY-${i}`, `SENTINEL-VALUE-${i}`]));
+  const named = ec2Arn("instance/i-named");
+  const bare = ec2Arn("instance/i-0fallback");
+  const tagView: Graph = {
+    nodes: [
+      node({ id: region, type: "container:region", name: "us-gov-west-1" }),
+      node({ id: vpc, type: "ec2:vpc", name: "vpc-named", parentId: region, tags: { ...sentinelTags(), Name: "vpc-named" } }),
+      node({ id: az, type: "container:availability-zone", name: "us-gov-west-1a", parentId: vpc }),
+      node({ id: subnet, type: "ec2:subnet", name: "subnet-named", parentId: az, tags: { ...sentinelTags(), Name: "subnet-named" } }),
+      node({ id: named, type: "ec2:instance", name: "web-named", parentId: subnet, tags: { ...sentinelTags(), Name: "web-named" } }),
+      node({ id: bare, type: "ec2:instance", name: "i-0fallback", parentId: subnet, tags: sentinelTags() }),
+    ],
+    edges: [],
+  };
+  const tagBoxes: LayoutBox[] = [
+    ...drawioBoxes.filter((box) => box.id !== web),
+    { id: named, x: 20, y: 40, width: 168, height: 72, parentId: subnet },
+    { id: bare, x: 200, y: 40, width: 168, height: 72, parentId: subnet },
+  ];
+
+  test("labels cells with the Name tag, falls back to the resource ID, and writes no other tag key or value", () => {
+    const xml = toDrawio(input({ geometry: exportGeometry(tagView, tagBoxes, []) }));
+    expect(cellFor(xml, named)).toContain('value="web-named&lt;br&gt;ec2:instance"');
+    expect(cellFor(xml, bare)).toContain('value="i-0fallback&lt;br&gt;ec2:instance"');
+    expect(cellFor(xml, vpc)).toContain("vpc-named");
+    for (const [key, value] of Object.entries(sentinelTags())) {
+      expect(xml).not.toContain(key);
+      expect(xml).not.toContain(value);
+    }
+  });
+});
